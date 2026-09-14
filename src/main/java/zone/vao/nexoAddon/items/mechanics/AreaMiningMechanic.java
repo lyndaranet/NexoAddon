@@ -1,6 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
+import com.nexomc.protectionlib.ProtectionLib;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -13,6 +14,8 @@ import org.bukkit.util.RayTraceResult;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.utils.BlockUtil;
+import zone.vao.nexoAddon.utils.EventUtil;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -33,6 +36,7 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
     };
 
     public static class AreaMiningMechanicListener implements Listener {
+        private static int activeBlockBreaks = 0;
 
         @EventHandler(ignoreCancelled = true)
         public void onBreak(BlockBreakEvent event) {
@@ -46,6 +50,11 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
 
             Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(nexoItemId);
             if (mechanics == null || mechanics.getAreaMiningMechanic() == null) {
+                return;
+            }
+
+            if (activeBlockBreaks > 0) {
+                activeBlockBreaks--;
                 return;
             }
 
@@ -79,13 +88,33 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
                 if (mechanic.deniedBlocks() != null && mechanic.deniedBlocks().contains(block.getType())) {
                     continue;
                 }
+                if (isUnbreakableBlock(player, block)) {
+                    continue;
+                }
 
-                block.breakNaturally(tool);
+                activeBlockBreaks++;
+                BlockBreakEvent blockBreakEvent = new BlockBreakEvent(block, player);
+                if (!EventUtil.callEvent(blockBreakEvent)) {
+                    continue;
+                }
+
+                if (blockBreakEvent.isDropItems()) {
+                    block.breakNaturally(tool, true, true);
+                } else {
+                    block.setType(Material.AIR);
+                }
 
                 if (mechanic.consumeDurability()) {
                     tool.damage(1, player);
                 }
             }
+            activeBlockBreaks = 0;
+        }
+
+        private static boolean isUnbreakableBlock(Player player, Block block) {
+            return block.isLiquid()
+                   || BlockUtil.UNBREAKABLE_BLOCKS.contains(block.getType())
+                   || !ProtectionLib.canBreak(player, block.getLocation());
         }
 
         private static BlockFace resolveFace(Player player) {
