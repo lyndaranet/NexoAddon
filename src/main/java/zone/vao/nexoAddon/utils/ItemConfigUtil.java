@@ -46,6 +46,7 @@ import zone.vao.nexoAddon.items.mechanics.JobBoostMechanic;
 import zone.vao.nexoAddon.items.mechanics.JobTriggerMechanic;
 import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
 import zone.vao.nexoAddon.items.mechanics.EventTriggerMechanic;
+import zone.vao.nexoAddon.items.mechanics.IncomingDamageConfig;
 import zone.vao.nexoAddon.items.mechanics.GrowthMechanic;
 import zone.vao.nexoAddon.items.mechanics.ModeSwitchMechanic;
 import zone.vao.nexoAddon.items.mechanics.TotemMechanic;
@@ -2216,10 +2217,12 @@ public class ItemConfigUtil {
             }
         }
 
-        if (onKill == null && damageModifier == null) {
+        EventTriggerMechanic.OnDamage onDamage = IncomingDamageConfig.load(section, mechanic.getId(),
+            ItemConfigUtil::resolvePotionEffectType, message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (onKill == null && damageModifier == null && onDamage == null) {
             return;
         }
-        mechanic.setEventTriggerMechanic(onKill, damageModifier);
+        mechanic.setEventTriggerMechanic(onKill, damageModifier, onDamage);
     }
 
     private static void loadGrowthMechanic(ConfigurationSection section, Mechanics mechanic) {

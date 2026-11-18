@@ -1,0 +1,34 @@
+# Incoming damage: duration/cooldown are seconds; amplifier 0 is level I.
+regenerationsbrust:
+  material: IRON_CHESTPLATE
+  Mechanics:
+    event_trigger:
+      on_damage:
+        slot: armor_chest
+        causes: [ENTITY_ATTACK, ENTITY_SWEEP_ATTACK]
+        min_damage: 2.0
+        chance: 0.25
+        cooldown: 20s
+        effects:
+          - type: REGENERATION
+            amplifier: 0
+            duration: 5
+        uses:
+          max: 50
+          on_empty: keep
+          lore: '<gray>Reaktionen: <white>{uses}/{max}'
+
+fallstiefel:
+  material: LEATHER_BOOTS
+  Mechanics:
+    event_trigger:
+      on_damage:
+        slot: armor_feet
+        causes: [FALL]
+        min_damage: 1.0
+        chance: 1.0
+        cooldown: 10s
+        effects:
+          - type: SPEED
+            amplifier: 1
+            duration: 8

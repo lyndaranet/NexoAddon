@@ -11,6 +11,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -27,17 +28,26 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Event-basierte Trigger für Waffen: {@code on_kill} (Effekte/Befehle beim Kill) und
- * {@code damage_modifier} (Schadensmultiplikator unter Bedingungen). Beide Teile sind optional,
- * mindestens einer ist gesetzt.
+ * Unabhängige Event-Trigger: {@code on_kill}, {@code damage_modifier} und
+ * {@code on_damage} (Reaktionen auf abgeschlossenen eingehenden Spielerschaden).
  */
-public record EventTriggerMechanic(@Nullable OnKill onKill, @Nullable DamageModifier damageModifier) {
+public record EventTriggerMechanic(@Nullable OnKill onKill, @Nullable DamageModifier damageModifier,
+                                  @Nullable OnDamage onDamage) {
+
+    public EventTriggerMechanic(@Nullable OnKill onKill, @Nullable DamageModifier damageModifier) {
+        this(onKill, damageModifier, null);
+    }
 
     public static final String TIME_ANY = "any";
     public static final String TIME_DAY = "day";
     public static final String TIME_NIGHT = "night";
 
     public record KillEffect(PotionEffectType type, int amplifier, int durationSeconds, double chance) {
+    }
+
+    /** Incoming damage: one roll for the entire reaction, effects always target the injured player. */
+    public record OnDamage(String slot, Set<DamageCause> causes, double minDamage, double chance,
+                           int cooldownSeconds, List<OnHitMechanic.OnHitEffect> effects, MechanicLimits limits) {
     }
 
     /** Leerer {@code mobFilter} bedeutet alle Wesen. */

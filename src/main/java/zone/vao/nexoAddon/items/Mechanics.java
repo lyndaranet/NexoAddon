@@ -428,6 +428,11 @@ public class Mechanics {
         this.eventTriggerMechanic = new EventTriggerMechanic(onKill, damageModifier);
     }
 
+    public void setEventTriggerMechanic(EventTriggerMechanic.OnKill onKill,
+        EventTriggerMechanic.DamageModifier damageModifier, EventTriggerMechanic.OnDamage onDamage) {
+        this.eventTriggerMechanic = new EventTriggerMechanic(onKill, damageModifier, onDamage);
+    }
+
     public void setTotemMechanic(String slot, double healTo, int invulnerableTicks, int cooldownSeconds,
         boolean preferOverVanilla, List<TotemMechanic.TotemEffect> effects, Sound sound, Particle particle,
         MechanicLimits limits) {
@@ -543,6 +548,7 @@ public class Mechanics {
         registerListener(new ContainerSortMechanic.ContainerSortMechanicListener(), plugin);
         registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);
         registerListener(new EventTriggerMechanic.EventTriggerMechanicListener(), plugin);
+        registerListener(new IncomingDamageListener(), plugin);
         registerListener(new TotemMechanic.TotemMechanicListener(), plugin);
         registerListener(new GrowthMechanic.GrowthMechanicListener(), plugin);
         registerListener(new ModeSwitchMechanic.ModeSwitchMechanicListener(), plugin);
