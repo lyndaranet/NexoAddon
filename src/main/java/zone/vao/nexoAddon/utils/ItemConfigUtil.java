@@ -33,6 +33,8 @@ import zone.vao.nexoAddon.items.mechanics.BetterMineMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTriggerLaunchMechanic;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
+import zone.vao.nexoAddon.items.mechanics.ContainerSortMechanic;
+import zone.vao.nexoAddon.items.mechanics.ContainerSortPlanner;
 import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
 import zone.vao.nexoAddon.items.mechanics.BeamMechanic;
 import zone.vao.nexoAddon.items.mechanics.BowMechanic;
@@ -201,6 +203,7 @@ public class ItemConfigUtil {
                 loadBetterMineMechanic(itemSection, mechanic);
                 loadBlockTransformMechanic(itemSection, mechanic);
                 loadInventoryTransformMechanic(itemSection, mechanic);
+                loadContainerSortMechanic(itemSection, mechanic);
                 loadDurabilityRegenMechanic(itemSection, mechanic);
                 loadEventTriggerMechanic(itemSection, mechanic);
                 loadTotemMechanic(itemSection, mechanic);
@@ -2055,6 +2058,27 @@ public class ItemConfigUtil {
         }
 
         mechanic.setModeSwitchMechanic(trigger, cooldownSeconds, modes);
+    }
+
+    private static void loadContainerSortMechanic(ConfigurationSection section, Mechanics mechanic) {
+        ConfigurationSection base = section.getConfigurationSection("Mechanics.container_sort");
+        if (base == null) return;
+        ContainerSortPlanner.Mode mode;
+        try {
+            mode = ContainerSortPlanner.Mode.valueOf(base.getString("mode", "type").toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            NexoAddon.getInstance().getLogger().warning("Invalid container_sort.mode for '" + section.getName()
+                + "' (expected type or amount) - mechanic not loaded");
+            return;
+        }
+        Map<String, String> messages = new HashMap<>();
+        for (String key : ContainerSortMechanic.DEFAULT_MESSAGES.keySet()) {
+            if (base.isString("messages." + key)) messages.put(key, base.getString("messages." + key));
+        }
+        String permission = base.getString("permission");
+        mechanic.setContainerSortMechanic(new ContainerSortMechanic(mode,
+            parseCooldownSeconds(base, "cooldown", 0), permission == null || permission.isBlank() ? null : permission,
+            resolveSound(base.getString("sound"), "container_sort"), Map.copyOf(messages), MechanicLimits.fromSection(base)));
     }
 
     private static void loadPortableInventoryMechanic(ConfigurationSection section, Mechanics mechanic) {

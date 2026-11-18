@@ -51,3 +51,23 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    QuickShop-Hikari:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    QuickShop:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    LWC:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    LockettePro:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    language-spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true

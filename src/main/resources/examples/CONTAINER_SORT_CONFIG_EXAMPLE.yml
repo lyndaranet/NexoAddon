@@ -1,0 +1,35 @@
+# In eine Nexo-Itemdatei kopieren. Pro Rechtsklick auf Truhe/Doppelkiste/Fass maximal eine Aktion.
+# Erfolgreiche Änderung: eine Nutzung + Cooldown. Bereits sortiert/abgelehnt/Konflikt: kein Verbrauch.
+
+test_container_sort_type:
+  material: STICK
+  itemname: "<green>Sortierstab: Typ"
+  Mechanics:
+    container_sort:
+      mode: type
+      cooldown: 2s
+      sound: BLOCK_NOTE_BLOCK_PLING
+      # Keine uses-Sektion: unbegrenzt. Leerer Text unterdrückt diese Meldung.
+      messages:
+        unchanged: ""
+
+test_container_sort_amount:
+  material: BLAZE_ROD
+  itemname: "<gold>Sortierstab: Menge"
+  Mechanics:
+    container_sort:
+      mode: amount
+      cooldown: 5s
+      permission: lyndara.container_sort
+      uses:
+        max: 25
+        on_empty: keep
+        lore: "<gray>Nutzungen: <white>{uses}/{max}"
+      worlds:
+        deny: [event]
+      # Optional, benötigt Lyndara-JobSystem; ansonsten weglassen:
+      # requires:
+      #   job: graeber
+      #   min_level: 20
+      #   min_prestige: 0
+      #   message: "<red>Gräber Level <level> nötig."

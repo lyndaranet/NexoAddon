@@ -74,6 +74,7 @@ public class Mechanics {
     private BetterMineMechanic betterMineMechanic;
     private BlockTransformMechanic blockTransformMechanic;
     private InventoryTransformMechanic inventoryTransformMechanic;
+    private ContainerSortMechanic containerSortMechanic;
     private DurabilityRegenMechanic durabilityRegenMechanic;
     private EventTriggerMechanic eventTriggerMechanic;
     private TotemMechanic totemMechanic;
@@ -411,6 +412,10 @@ public class Mechanics {
             successMessage, missingMessage, noSpaceMessage, limits);
     }
 
+    public void setContainerSortMechanic(ContainerSortMechanic mechanic) {
+        this.containerSortMechanic = mechanic;
+    }
+
     public void setDurabilityRegenMechanic(String slot, String target, int intervalSeconds, int amount,
         boolean excludeSelf, DurabilityRegenMechanic.ItemFilter whitelist, DurabilityRegenMechanic.ItemFilter blacklist,
         MechanicLimits limits) {
@@ -535,6 +540,7 @@ public class Mechanics {
         registerListener(new BetterMineMechanic.BetterMineMechanicListener(), plugin);
         registerListener(new BlockTransformMechanic.BlockTransformMechanicListener(), plugin);
         registerListener(new InventoryTransformMechanic.InventoryTransformMechanicListener(), plugin);
+        registerListener(new ContainerSortMechanic.ContainerSortMechanicListener(), plugin);
         registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);
         registerListener(new EventTriggerMechanic.EventTriggerMechanicListener(), plugin);
         registerListener(new TotemMechanic.TotemMechanicListener(), plugin);
