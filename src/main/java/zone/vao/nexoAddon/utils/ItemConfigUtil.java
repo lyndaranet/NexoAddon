@@ -31,6 +31,7 @@ import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
 import zone.vao.nexoAddon.items.mechanics.BeamMechanic;
 import zone.vao.nexoAddon.items.mechanics.BowMechanic;
 import zone.vao.nexoAddon.items.mechanics.ConsumableMechanic;
+import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.DashMechanic;
 import zone.vao.nexoAddon.items.mechanics.DurabilityRegenMechanic;
 import zone.vao.nexoAddon.items.mechanics.JobBoostMechanic;
@@ -197,6 +198,7 @@ public class ItemConfigUtil {
                 loadEventTriggerMechanic(itemSection, mechanic);
                 loadTotemMechanic(itemSection, mechanic);
                 loadGrowthMechanic(itemSection, mechanic);
+                loadInventoryTransformMechanic(itemSection, mechanic);
                 loadModeSwitchMechanic(itemSection, mechanic);
                 loadPortableInventoryMechanic(itemSection, mechanic);
                 loadJobBoostMechanic(itemSection, mechanic);
@@ -1820,6 +1822,116 @@ public class ItemConfigUtil {
             if (entry.get("enchantments") instanceof Map<?, ?> rawEnchants) {
                 for (Map.Entry<?, ?> e : rawEnchants.entrySet()) {
                     String key = String.valueOf(e.getKey()).toLowerCase();
+    private static void loadInventoryTransformMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.inventory_transform")) {
+            return;
+        }
+        String itemName = section.getName();
+        ConfigurationSection base = section.getConfigurationSection("Mechanics.inventory_transform");
+        if (base == null) {
+            NexoAddon.getInstance().getLogger().warning("inventory_transform of '" + itemName
+                + "' must be a section with 'recipes' - mechanic not loaded");
+            return;
+        }
+
+        List<InventoryTransformMechanic.Recipe> recipes = new ArrayList<>();
+        int index = 0;
+        for (Map<?, ?> entry : base.getMapList("recipes")) {
+            index++;
+            String name = entry.get("name") != null ? entry.get("name").toString() : "#" + index;
+            String where = "inventory_transform of '" + itemName + "', recipe '" + name + "'";
+            List<InventoryTransformMechanic.Entry> inputs = parseInventoryEntries(entry.get("inputs"), "inputs", where);
+            List<InventoryTransformMechanic.Entry> outputs = parseInventoryEntries(entry.get("outputs"), "outputs", where);
+            if (inputs == null || outputs == null) {
+                NexoAddon.getInstance().getLogger().warning(where + " skipped");
+                continue;
+            }
+            recipes.add(new InventoryTransformMechanic.Recipe(name, inputs, outputs));
+        }
+        if (recipes.isEmpty()) {
+            NexoAddon.getInstance().getLogger().warning("inventory_transform of '" + itemName
+                + "' has no valid recipes - mechanic not loaded");
+            return;
+        }
+
+        int cooldownSeconds = parseCooldownSeconds(section, "Mechanics.inventory_transform.cooldown", 0);
+        Sound sound = resolveSound(base.getString("sound"), "inventory_transform");
+        MechanicLimits limits = MechanicLimits.fromSection(base);
+        mechanic.setInventoryTransformMechanic(cooldownSeconds, recipes, sound,
+            inventoryMessage(base, "success", InventoryTransformMechanic.DEFAULT_SUCCESS),
+            inventoryMessage(base, "missing", InventoryTransformMechanic.DEFAULT_MISSING),
+            inventoryMessage(base, "no_space", InventoryTransformMechanic.DEFAULT_NO_SPACE), limits);
+    }
+
+    /** {@code messages.<key>}: fehlt der Key, gilt der Default; ein leerer Text schaltet die Meldung ab. */
+    private static String inventoryMessage(ConfigurationSection base, String key, String defaultText) {
+        String text = base.getString("messages." + key, defaultText);
+        return text == null || text.isBlank() ? null : text;
+    }
+
+    /**
+     * Liest {@code inputs}/{@code outputs} eines Rezepts. Ein einziger ungültiger Eintrag macht das ganze Rezept
+     * ungültig ({@code null}) - ein verworfener Eintrag würde sonst Zutaten gratis machen oder Ausgaben verschlucken.
+     * Gleiche Items innerhalb einer Liste werden zusammengezählt.
+     */
+    private static List<InventoryTransformMechanic.Entry> parseInventoryEntries(Object raw, String key, String where) {
+        if (!(raw instanceof List<?> list) || list.isEmpty()) {
+            NexoAddon.getInstance().getLogger().warning(where + ": '" + key + "' must be a non-empty list");
+            return null;
+        }
+        Map<String, InventoryTransformMechanic.Entry> merged = new LinkedHashMap<>();
+        int position = 0;
+        for (Object element : list) {
+            position++;
+            String entryWhere = where + ", " + key + " entry #" + position;
+            if (!(element instanceof Map<?, ?> map)) {
+                NexoAddon.getInstance().getLogger().warning(entryWhere + ": expected 'item' and 'amount'");
+                return null;
+            }
+            InventoryTransformMechanic.ItemRef item;
+            try {
+                item = InventoryTransformMechanic.ItemRef.parse(map.get("item"));
+            } catch (IllegalArgumentException e) {
+                NexoAddon.getInstance().getLogger().warning(entryWhere + ": " + e.getMessage());
+                return null;
+            }
+            Integer amount = parsePositiveAmount(map.get("amount"));
+            if (amount == null) {
+                NexoAddon.getInstance().getLogger().warning(entryWhere + ": 'amount' must be a positive whole number"
+                    + " (got " + map.get("amount") + ")");
+                return null;
+            }
+            String id = item.toString();
+            InventoryTransformMechanic.Entry previous = merged.get(id);
+            long total = previous != null ? (long) previous.amount() + amount : amount;
+            if (total > 100_000) {
+                NexoAddon.getInstance().getLogger().warning(entryWhere + ": total amount of " + id + " exceeds 100000");
+                return null;
+            }
+            merged.put(id, new InventoryTransformMechanic.Entry(item, (int) total));
+        }
+        return new ArrayList<>(merged.values());
+    }
+
+    private static Integer parsePositiveAmount(Object raw) {
+        int value;
+        if (raw instanceof Number number) {
+            if (number.doubleValue() != Math.rint(number.doubleValue())) {
+                return null;
+            }
+            value = number.intValue();
+        } else if (raw instanceof String text) {
+            try {
+                value = Integer.parseInt(text.trim());
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        } else {
+            return null;
+        }
+        return value > 0 ? value : null;
+    }
+
                     NamespacedKey namespacedKey = NamespacedKey.fromString(key.contains(":") ? key : "minecraft:" + key);
                     Enchantment enchantment = namespacedKey == null ? null : Registry.ENCHANTMENT.get(namespacedKey);
                     int level = e.getValue() instanceof Number number ? number.intValue() : 0;

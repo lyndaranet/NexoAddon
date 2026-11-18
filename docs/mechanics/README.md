@@ -114,6 +114,7 @@ Custom-Waffen und Skill-Items.
 | [Wither Skull](witherskull.md) | Schießt per Trigger einen (optional aufgeladenen) Witherkopf in Blickrichtung, mit Cooldown. |
 | [Thor](thor.md) | Schlägt per Trigger einen oder mehrere Blitze an der anvisierten Stelle ein, mit Streuung und Cooldown. |
 | [Block Transform](block_transform.md) | Wandelt per Rechtsklick Blöcke anhand einer from→to-Liste um (Vanilla/Nexo, Radius, Flüssigkeiten). |
+| [Inventory Transform](inventory_transform.md) | Wandelt per Rechtsklick Zutaten im Inventar nach Rezepten um (z. B. 9 Kohle zu Kohleblock), atomar mit Platzprüfung, Vanilla/Nexo-ID, Cooldown und `uses`. |
 | [Durability Regen](durability_regen.md) | Repariert passiv im Takt Haltbarkeit an Werkzeugen in Haupt-/Nebenhand, solange das Item im Slot liegt. |
 | [Event Trigger](event_trigger.md) | Kill-Belohnungen (Effekte/Befehle) und bedingter Schadensmultiplikator (Tag/Nacht, Mob, Biom). |
 | [Totem](totem.md) | Fängt tödliche Treffer ab, heilt auf `heal_to` und verbraucht eine Nutzung (mehrfach nutzbares Totem). |
