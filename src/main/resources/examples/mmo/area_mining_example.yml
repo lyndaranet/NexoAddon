@@ -44,3 +44,50 @@ HAMMER:
         - OBSIDIAN
         - CRYING_OBSIDIAN
         - BEDROCK
+
+# Test 1 - 3x3 Steinhammer: nur Stein-Materialien, hoechstens 8 Zusatzbloecke (= volle 3x3-Flaeche)
+STEIN_HAMMER:
+  displayname: "<gray>Steinhammer"
+  Mechanics:
+    area_mining:
+      shape: cube
+      radius: 1
+      depth: 1
+      max_extra_blocks: 8
+      consume_durability: true
+      tool_types:
+        - pickaxe
+      materials:
+        - STONE
+        - COBBLESTONE
+        - ANDESITE
+        - DIORITE
+        - GRANITE
+        - DEEPSLATE
+        - COBBLED_DEEPSLATE
+        - TUFF
+
+# Test 2 - Laubschneider: 5 breit x 5 hoch x 3 tief, nur Laub, hoechstens 24 Zusatzbloecke
+LAUB_SENSE:
+  displayname: "<green>Laubsense"
+  Mechanics:
+    area_mining:
+      shape: cube
+      radius_width: 2
+      radius_height: 2
+      depth: 3
+      max_extra_blocks: 24
+      consume_durability: true
+      tool_types:
+        - hoe
+      materials:
+        - OAK_LEAVES
+        - SPRUCE_LEAVES
+        - BIRCH_LEAVES
+        - JUNGLE_LEAVES
+        - ACACIA_LEAVES
+        - DARK_OAK_LEAVES
+        - MANGROVE_LEAVES
+        - CHERRY_LEAVES
+        - AZALEA_LEAVES
+        - FLOWERING_AZALEA_LEAVES

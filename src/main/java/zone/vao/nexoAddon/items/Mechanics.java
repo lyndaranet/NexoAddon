@@ -269,9 +269,10 @@ public class Mechanics {
     }
 
     public void setAreaMiningMechanic(AreaMiningMechanic.Shape shape, boolean consumeDurability, int length,
-        int maxBlocks, int radius, int depth, List<String> toolTypes, java.util.Set<Material> deniedBlocks) {
+        int maxBlocks, int radius, int depth, List<String> toolTypes, java.util.Set<Material> deniedBlocks,
+        java.util.Set<Material> allowedBlocks, int radiusWidth, int radiusHeight, int maxExtraBlocks) {
         this.areaMiningMechanic = new AreaMiningMechanic(shape, consumeDurability, length, maxBlocks, radius, depth,
-            toolTypes, deniedBlocks);
+            toolTypes, deniedBlocks, allowedBlocks, radiusWidth, radiusHeight, maxExtraBlocks);
     }
 
     public void setPassiveEffectMechanic(String slot, int reapplyTicks,

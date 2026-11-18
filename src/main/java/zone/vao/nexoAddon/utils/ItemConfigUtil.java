@@ -28,6 +28,7 @@ import zone.vao.nexoAddon.items.Components;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.AreaAbilityMechanic;
 import zone.vao.nexoAddon.items.mechanics.AreaMiningMechanic;
+import zone.vao.nexoAddon.items.mechanics.AreaMiningPlanner;
 import zone.vao.nexoAddon.items.mechanics.BetterMineMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTriggerLaunchMechanic;
@@ -983,8 +984,34 @@ public class ItemConfigUtil {
             }
         }
 
+        // Neue optionale Schlüssel; ohne sie bleibt das bisherige Verhalten unverändert.
+        // Ungültige Werte laden die Mechanic nicht (fail-closed), damit nichts stillschweigend aufgeweitet wird.
+        String base = "Mechanics.area_mining.";
+        Set<Material> allowedBlocks = null;
+        if (section.contains(base + "materials")) {
+            try {
+                allowedBlocks = AreaMiningPlanner.parseMaterials(section.get(base + "materials"),
+                    Material::matchMaterial);
+            } catch (IllegalArgumentException e) {
+                NexoAddon.getInstance().getLogger().warning(
+                    "area_mining of '" + section.getName() + "' not loaded (materials): " + e.getMessage());
+                return;
+            }
+        }
+        int radiusWidth = section.getInt(base + "radius_width", radius);
+        int radiusHeight = section.getInt(base + "radius_height", radius);
+        int maxExtraBlocks = 0;
+        if (section.contains(base + "max_extra_blocks")) {
+            maxExtraBlocks = section.getInt(base + "max_extra_blocks", 0);
+            if (maxExtraBlocks < 1) {
+                NexoAddon.getInstance().getLogger().warning("area_mining of '" + section.getName()
+                    + "' not loaded: max_extra_blocks must be a whole number >= 1");
+                return;
+            }
+        }
+
         mechanic.setAreaMiningMechanic(shape, consumeDurability, length, maxBlocks, radius, depth, toolTypes,
-            deniedBlocks);
+            deniedBlocks, allowedBlocks, radiusWidth, radiusHeight, maxExtraBlocks);
     }
 
     private static void loadPassiveEffectMechanic(ConfigurationSection section, Mechanics mechanic) {

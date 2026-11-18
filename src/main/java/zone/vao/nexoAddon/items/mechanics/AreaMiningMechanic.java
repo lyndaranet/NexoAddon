@@ -5,8 +5,10 @@ import com.nexomc.protectionlib.ProtectionLib;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
@@ -23,9 +25,19 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * @param allowedBlocks  Material-Allowlist für Zusatzblöcke ({@code null} = alle); {@code deniedBlocks} hat Vorrang
+ * @param radiusWidth    nur CUBE: Radius der Breite (Standard = {@code radius})
+ * @param radiusHeight   nur CUBE: Radius der Höhe (Standard = {@code radius})
+ * @param maxExtraBlocks Limit erfolgreich abgebauter Zusatzblöcke je Abbau ({@code 0} = unbegrenzt)
+ */
 public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int length, int maxBlocks, int radius,
-                                 int depth, @Nullable List<String> toolTypes, @Nullable Set<Material> deniedBlocks) {
+                                 int depth, @Nullable List<String> toolTypes, @Nullable Set<Material> deniedBlocks,
+                                 @Nullable Set<Material> allowedBlocks, int radiusWidth, int radiusHeight,
+                                 int maxExtraBlocks) {
 
     public enum Shape {
         LINE, VEIN, CUBE
@@ -36,9 +48,15 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
     };
 
     public static class AreaMiningMechanicListener implements Listener {
-        private static int activeBlockBreaks = 0;
+        /** Spieler, deren Zusatzabbau gerade läuft: ihre eigenen BlockBreakEvents lösen nichts Neues aus. */
+        private static final Set<UUID> ACTIVE = ConcurrentHashMap.newKeySet();
 
-        @EventHandler(ignoreCancelled = true)
+        /**
+         * MONITOR erfasst nur den Hauptabbau (Event bleibt unverändert, späte Abbrüche auf HIGH/HIGHEST sind
+         * entschieden). Die Zusatzblöcke starten erst im nächsten Tick, wenn der Hauptblock wirklich entfernt ist
+         * (auch bei {@code setDropItems(false)}) und das auslösende Werkzeug noch gültig ist.
+         */
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBreak(BlockBreakEvent event) {
             Player player = event.getPlayer();
             ItemStack tool = player.getInventory().getItemInMainHand();
@@ -53,8 +71,7 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
                 return;
             }
 
-            if (activeBlockBreaks > 0) {
-                activeBlockBreaks--;
+            if (!AreaMiningPlanner.shouldStart(event.isCancelled(), ACTIVE.contains(player.getUniqueId()))) {
                 return;
             }
 
@@ -69,48 +86,99 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
                 }
             }
 
+            // Nur erfassen: Der Hauptblock ist erst nach Abschluss des Events entfernt. Alles, was vom Spielerzustand
+            // zum Abbauzeitpunkt abhängt (Blickseite, Blickrichtung, Blocktyp), wird jetzt festgehalten.
             Block origin = event.getBlock();
+            Material originType = origin.getType();
             BlockFace face = resolveFace(player);
+            BlockFace facing = player.getFacing();
+            NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(
+                task -> runArea(player, origin, originType, face, facing, nexoItemId, mechanic));
+        }
+
+        /** Verzögerter Start (nach dem Event): Hauptblock entfernt, Spieler da, auslösendes Werkzeug noch gültig. */
+        private static void runArea(Player player, Block origin, Material originType, BlockFace face,
+                                    BlockFace facing, String triggerToolId, AreaMiningMechanic mechanic) {
+            ItemStack tool = player.getInventory().getItemInMainHand();
+            String currentToolId = tool.getType().isAir() ? null : NexoItems.idFromItem(tool);
+            // Entfernung bestätigt, egal ob mit oder ohne Drops (setDropItems(false) entfernt den Block ebenfalls)
+            boolean mainRemoved = origin.getType() != originType;
+            if (!AreaMiningPlanner.shouldRunDelayed(mainRemoved, player.isOnline(), triggerToolId, currentToolId)) {
+                return;
+            }
 
             List<Block> extraBlocks = switch (mechanic.shape()) {
                 case LINE -> getLineBlocks(origin, face, mechanic.length());
-                case VEIN -> getVeinBlocks(origin, mechanic.maxBlocks());
-                case CUBE -> getCubeBlocks(origin, face, mechanic.radius(), mechanic.depth());
+                case VEIN -> getVeinBlocks(origin, originType, mechanic.maxBlocks());
+                case CUBE -> getCubeBlocks(origin, face, facing, mechanic);
             };
 
-            for (Block block : extraBlocks) {
-                if (block.equals(origin)) {
-                    continue;
-                }
-                if (block.getType().isAir() || block.getType().getHardness() < 0) {
-                    continue;
-                }
-                if (mechanic.deniedBlocks() != null && mechanic.deniedBlocks().contains(block.getType())) {
-                    continue;
-                }
-                if (isUnbreakableBlock(player, block)) {
-                    continue;
-                }
-
-                activeBlockBreaks++;
-                BlockBreakEvent blockBreakEvent = new BlockBreakEvent(block, player);
-                if (!EventUtil.callEvent(blockBreakEvent)) {
-                    continue;
-                }
-
-                if (Telekinesis.completeExtraBreak(player, block, tool, blockBreakEvent)) {
-                    // Telekinesis hat den Block abgeschlossen
-                } else if (blockBreakEvent.isDropItems()) {
-                    block.breakNaturally(tool, true, true);
-                } else {
-                    block.setType(Material.AIR);
-                }
-
-                if (mechanic.consumeDurability()) {
-                    tool.damage(1, player);
-                }
+            ACTIVE.add(player.getUniqueId());
+            try {
+                AreaMiningPlanner.breakUpTo(extraBlocks, mechanic.maxExtraBlocks(),
+                    () -> !tool.getType().isAir(), // Werkzeug zerbrochen -> keine weiteren Blöcke
+                    block -> tryBreakExtra(player, block, origin, tool, mechanic));
+            } finally {
+                ACTIVE.remove(player.getUniqueId());
             }
-            activeBlockBreaks = 0;
+        }
+
+        /**
+         * Ein Zusatzblock über den vorhandenen Abbaupfad: Filter, Schutz-Recht, BlockBreakEvent, dann genau ein
+         * Abschluss (Telekinese ODER normale Drops ODER drop-loser Abbau). Haltbarkeit nur, wenn der Block
+         * tatsächlich entfernt wurde.
+         *
+         * @return ob der Block abgebaut wurde (zählt für {@code max_extra_blocks})
+         */
+        private static boolean tryBreakExtra(Player player, Block block, Block origin, ItemStack tool,
+                                             AreaMiningMechanic mechanic) {
+            if (block.equals(origin)) {
+                return false;
+            }
+            Material before = block.getType();
+            if (before.isAir() || before.getHardness() < 0) {
+                return false;
+            }
+            if (!AreaMiningPlanner.acceptsMaterial(before, mechanic.allowedBlocks(), mechanic.deniedBlocks())) {
+                return false;
+            }
+            if (isUnbreakableBlock(player, block)) {
+                return false;
+            }
+
+            BlockBreakEvent blockBreakEvent = new BlockBreakEvent(block, player);
+            if (!EventUtil.callEvent(blockBreakEvent)) {
+                return false;
+            }
+
+            if (Telekinesis.completeExtraBreak(player, block, tool, blockBreakEvent)) {
+                // Telekinesis hat Drops gutgeschrieben und den Block entfernt (Entfernung unten geprüft)
+                if (block.getType() != before) {
+                    dropExperience(block, blockBreakEvent.getExpToDrop());
+                }
+            } else if (blockBreakEvent.isDropItems()) {
+                // Vanilla-Erfahrung kommt hier von breakNaturally selbst (einmal)
+                block.breakNaturally(tool, true, true);
+            } else {
+                block.setType(Material.AIR);
+                dropExperience(block, blockBreakEvent.getExpToDrop());
+            }
+
+            if (block.getType() == before) {
+                return false; // nicht entfernt: kein Verschleiß, zählt nicht
+            }
+            if (mechanic.consumeDurability()) {
+                tool.damage(1, player);
+            }
+            return true;
+        }
+
+        /** Von Plugins im Event gesetzte Erfahrung (Standard 0); Vanilla-Erfahrung übernimmt breakNaturally. */
+        private static void dropExperience(Block block, int amount) {
+            if (amount > 0) {
+                block.getWorld().spawn(block.getLocation().add(0.5, 0.5, 0.5), ExperienceOrb.class,
+                    orb -> orb.setExperience(amount));
+            }
         }
 
         private static boolean isUnbreakableBlock(Player player, Block block) {
@@ -137,8 +205,7 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
             return blocks;
         }
 
-        private static List<Block> getVeinBlocks(Block origin, int maxBlocks) {
-            Material targetType = origin.getType();
+        private static List<Block> getVeinBlocks(Block origin, Material targetType, int maxBlocks) {
             List<Block> result = new ArrayList<>();
             Set<Block> visited = new HashSet<>();
             Queue<Block> queue = new ArrayDeque<>();
@@ -165,31 +232,12 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
             return result;
         }
 
-        private static List<Block> getCubeBlocks(Block origin, BlockFace face, int radius, int depth) {
-            // Inward direction = opposite the hit face; the flat layer is perpendicular to this axis
-            BlockFace inward = face.getOppositeFace();
-            int dirX = inward.getModX();
-            int dirY = inward.getModY();
-            int dirZ = inward.getModZ();
-
+        private static List<Block> getCubeBlocks(Block origin, BlockFace face, BlockFace playerFacing,
+                                                  AreaMiningMechanic mechanic) {
             List<Block> blocks = new ArrayList<>();
-            for (int u = -radius; u <= radius; u++) {
-                for (int v = -radius; v <= radius; v++) {
-                    for (int d = 0; d < depth; d++) {
-                        Block block;
-                        if (dirY != 0) {
-                            // hit face is on the Y axis → flat layer spans X/Z, depth along Y
-                            block = origin.getRelative(u, dirY * d, v);
-                        } else if (dirX != 0) {
-                            // hit face is on the X axis → flat layer spans Y/Z, depth along X
-                            block = origin.getRelative(dirX * d, u, v);
-                        } else {
-                            // hit face is on the Z axis → flat layer spans X/Y, depth along Z
-                            block = origin.getRelative(u, v, dirZ * d);
-                        }
-                        blocks.add(block);
-                    }
-                }
+            for (int[] o : AreaMiningPlanner.areaOffsets(face, playerFacing, mechanic.radiusWidth(),
+                mechanic.radiusHeight(), mechanic.depth(), mechanic.maxExtraBlocks() > 0)) {
+                blocks.add(origin.getRelative(o[0], o[1], o[2]));
             }
             return blocks;
         }
