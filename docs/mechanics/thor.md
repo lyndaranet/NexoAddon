@@ -15,7 +15,7 @@ Beim konfigurierten Trigger (Standard: Rechtsklick) ermittelt die Mechanic per R
 
 ## Wann einsetzen?
 
-- Donner-/Blitz-Stäbe oder Thor-Hammer, die gezielt Blitze auf die anvisierte Stelle rufen
+- Donner-/Blitz-Stäbe oder Hämmer, die gezielt Blitze auf die anvisierte Stelle rufen
 - Flächen-Angriffe durch mehrere gestreute Einschläge (`lightning_bolts_amount` + `random_location_variation`)
 - Reine Show-/Effekt-Items ohne Schaden per `visual_only: true`
 
@@ -37,7 +37,7 @@ Beim konfigurierten Trigger (Standard: Rechtsklick) ermittelt die Mechanic per R
 
 ```yaml
 THOR_HAMMER:
-  displayname: "<yellow>Mjölnir"
+  displayname: "<yellow>Donnerhammer"
   Mechanics:
     thor:
       trigger: right_click

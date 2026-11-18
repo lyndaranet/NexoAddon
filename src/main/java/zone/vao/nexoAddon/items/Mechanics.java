@@ -14,6 +14,7 @@ import zone.vao.nexoAddon.items.mechanics.InfiniteBucket;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Getter
 public class Mechanics {
@@ -71,6 +72,15 @@ public class Mechanics {
     private WitherSkullMechanic witherSkullMechanic;
     private ThorMechanic thorMechanic;
     private BetterMineMechanic betterMineMechanic;
+    private BlockTransformMechanic blockTransformMechanic;
+    private DurabilityRegenMechanic durabilityRegenMechanic;
+    private EventTriggerMechanic eventTriggerMechanic;
+    private TotemMechanic totemMechanic;
+    private GrowthMechanic growthMechanic;
+    private ModeSwitchMechanic modeSwitchMechanic;
+    private PortableInventoryMechanic portableInventoryMechanic;
+    private JobBoostMechanic jobBoostMechanic;
+    private JobTriggerMechanic jobTriggerMechanic;
 
     public Mechanics(String id) {
         this.id = id;
@@ -384,6 +394,58 @@ public class Mechanics {
         this.betterMineMechanic = new BetterMineMechanic(enabled, fasterMining, bonusDrops);
     }
 
+    public void setBlockTransformMechanic(int cooldownSeconds, int radius, int maxBlocks,
+        List<BlockTransformMechanic.Transform> transforms, Sound sound, Particle particle, MechanicLimits limits) {
+        this.blockTransformMechanic = new BlockTransformMechanic(cooldownSeconds, radius, maxBlocks, transforms,
+            sound, particle, limits);
+    }
+
+    public void setDurabilityRegenMechanic(String slot, String target, int intervalSeconds, int amount,
+        boolean excludeSelf, DurabilityRegenMechanic.ItemFilter whitelist, DurabilityRegenMechanic.ItemFilter blacklist,
+        MechanicLimits limits) {
+        this.durabilityRegenMechanic = new DurabilityRegenMechanic(slot, target, intervalSeconds, amount,
+            excludeSelf, whitelist, blacklist, limits);
+    }
+
+    public void setEventTriggerMechanic(EventTriggerMechanic.OnKill onKill,
+        EventTriggerMechanic.DamageModifier damageModifier) {
+        this.eventTriggerMechanic = new EventTriggerMechanic(onKill, damageModifier);
+    }
+
+    public void setTotemMechanic(String slot, double healTo, int invulnerableTicks, int cooldownSeconds,
+        boolean preferOverVanilla, List<TotemMechanic.TotemEffect> effects, Sound sound, Particle particle,
+        MechanicLimits limits) {
+        this.totemMechanic = new TotemMechanic(slot, healTo, invulnerableTicks, cooldownSeconds, preferOverVanilla,
+            effects, sound, particle, limits);
+    }
+
+    public void setGrowthMechanic(int cooldownSeconds, int radius, int maxBlocks, double chance, int stages,
+        Set<Material> targets, Sound sound, Particle particle, MechanicLimits limits) {
+        this.growthMechanic = new GrowthMechanic(cooldownSeconds, radius, maxBlocks, chance, stages, targets,
+            sound, particle, limits);
+    }
+
+    public void setModeSwitchMechanic(String trigger, int cooldownSeconds, List<ModeSwitchMechanic.Mode> modes) {
+        this.modeSwitchMechanic = new ModeSwitchMechanic(trigger, cooldownSeconds, modes);
+    }
+
+    public void setPortableInventoryMechanic(InventoryType inventory, int cooldownSeconds,
+        boolean cancelBlockInteraction, String permission, MechanicLimits limits) {
+        this.portableInventoryMechanic = new PortableInventoryMechanic(inventory, cooldownSeconds,
+            cancelBlockInteraction, permission, limits);
+    }
+
+    public void setJobBoostMechanic(String slot, Set<String> jobs, double xpMultiplier, double moneyMultiplier,
+        double perkChanceMultiplier, int minLevel, int minPrestige, JobBoostMechanic.BlockFilter blockFilter,
+        Set<String> actionFilter, JobBoostMechanic.StackMode stackMode, double cap, MechanicLimits limits) {
+        this.jobBoostMechanic = new JobBoostMechanic(slot, jobs, xpMultiplier, moneyMultiplier, perkChanceMultiplier,
+            minLevel, minPrestige, blockFilter, actionFilter, stackMode, cap, limits);
+    }
+
+    public void setJobTriggerMechanic(String slot, List<JobTriggerMechanic.Trigger> triggers, MechanicLimits limits) {
+        this.jobTriggerMechanic = new JobTriggerMechanic(slot, triggers, limits);
+    }
+
     public static void registerListeners(NexoAddon plugin) {
 
         registerListener(new AutoCatch.AutoCatchListener(), plugin);
@@ -460,6 +522,17 @@ public class Mechanics {
         registerListener(new WitherSkullMechanic.WitherSkullMechanicListener(), plugin);
         registerListener(new ThorMechanic.ThorMechanicListener(), plugin);
         registerListener(new BetterMineMechanic.BetterMineMechanicListener(), plugin);
+        registerListener(new BlockTransformMechanic.BlockTransformMechanicListener(), plugin);
+        registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);
+        registerListener(new EventTriggerMechanic.EventTriggerMechanicListener(), plugin);
+        registerListener(new TotemMechanic.TotemMechanicListener(), plugin);
+        registerListener(new GrowthMechanic.GrowthMechanicListener(), plugin);
+        registerListener(new ModeSwitchMechanic.ModeSwitchMechanicListener(), plugin);
+        registerListener(new PortableInventoryMechanic.PortableInventoryMechanicListener(), plugin);
+        TotemMechanic.TotemMechanicListener.startLoreInitTask();
+        // Lyndara-JobSystem (optional): hooks first so config validation can check job names.
+        JobBoostMechanic.registerHook(plugin);
+        JobTriggerMechanic.registerHook(plugin);
     }
 
     private static void registerListener(Listener listener, NexoAddon plugin) {

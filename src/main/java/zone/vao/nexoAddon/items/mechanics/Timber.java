@@ -10,6 +10,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -280,6 +281,10 @@ public record Timber(int limit, int maxHeight, boolean toggleable, boolean break
                 return;
             }
             if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+                return;
+            }
+            // Block-Klick bereits von einer anderen Mechanic (z. B. growth) verbraucht -> nicht umschalten
+            if (event.getAction() == Action.RIGHT_CLICK_BLOCK && event.useInteractedBlock() == Event.Result.DENY) {
                 return;
             }
             if (event.getClickedBlock() != null && isInteractable(event.getClickedBlock())) {

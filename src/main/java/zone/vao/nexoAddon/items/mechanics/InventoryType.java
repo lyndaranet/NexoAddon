@@ -18,6 +18,62 @@ import java.lang.reflect.Method;
 
 public record InventoryType(org.bukkit.event.inventory.InventoryType type, Component title) {
 
+  /** Öffnet das Inventar dieses Typs für den Spieler (gemeinsam genutzt von Block/Furniture und portable_inventory). */
+  public void open(Player p) {
+    switch (type) {
+      case ENDER_CHEST -> {
+        p.openInventory(p.getEnderChest());
+      }
+      case WORKBENCH -> {
+        p.openWorkbench(p.getLocation(), true);
+      }
+      case CARTOGRAPHY -> {
+        p.openCartographyTable(p.getLocation(), true);
+      }
+      case GRINDSTONE -> {
+        p.openGrindstone(p.getLocation(), true);
+      }
+      case ANVIL -> {
+        p.openAnvil(p.getLocation(), true);
+      }
+      case ENCHANTING -> {
+        p.openEnchanting(p.getLocation(), true);
+      }
+      case SMITHING -> {
+        p.openSmithingTable(p.getLocation(), true);
+      }
+      case STONECUTTER -> {
+        p.openStonecutter(p.getLocation(), true);
+      }
+      case LOOM -> {
+        p.openLoom(p.getLocation(), true);
+      }
+      default -> {
+        Inventory inv = Bukkit.createInventory(null, type, title);
+        p.openInventory(inv);
+      }
+    }
+    setTitleIfSupported(p, title);
+  }
+
+  private static void setTitleIfSupported(
+      Player player,
+      Component title
+  ) {
+    try {
+      Object openInventory = player.getOpenInventory();
+
+      Method setTitleMethod = openInventory.getClass().getMethod("setTitle", String.class);
+
+      String serializedTitle = MiniMessage.miniMessage().serialize(title);
+      setTitleMethod.invoke(openInventory, serializedTitle);
+    } catch (NoSuchMethodException e) {
+      // `setTitle` does not exist or is not supported in this version
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+
   public static class InventoryTypeListener implements Listener {
 
     @EventHandler
@@ -42,66 +98,7 @@ public record InventoryType(org.bukkit.event.inventory.InventoryType type, Compo
       if (mechanics == null || mechanics.getInventoryType() == null)
         return;
 
-      org.bukkit.event.inventory.InventoryType type = mechanics.getInventoryType().type();
-      Component title = mechanics.getInventoryType().title();
-
-      openVirtualInventory(player, type, title);
-    }
-
-    private void openVirtualInventory(
-        Player p,
-        org.bukkit.event.inventory.InventoryType type,
-        Component title
-    ) {
-      switch (type) {
-        case ENDER_CHEST -> {
-          p.openInventory(p.getEnderChest());
-        }
-        case WORKBENCH -> {
-          p.openWorkbench(p.getLocation(), true);
-        }
-        case CARTOGRAPHY -> {
-          p.openCartographyTable(p.getLocation(), true);
-        }
-        case GRINDSTONE -> {
-          p.openGrindstone(p.getLocation(), true);
-        }
-        case ANVIL -> {
-          p.openAnvil(p.getLocation(), true);
-        }
-        case ENCHANTING -> {
-          p.openEnchanting(p.getLocation(), true);
-        }
-        case SMITHING -> {
-          p.openSmithingTable(p.getLocation(), true);
-        }
-        case STONECUTTER -> {
-          p.openStonecutter(p.getLocation(), true);
-        }
-        default -> {
-          Inventory inv = Bukkit.createInventory(null, type, title);
-          p.openInventory(inv);
-        }
-      }
-      setTitleIfSupported(p, title);
-    }
-
-    private void setTitleIfSupported(
-        Player player,
-        Component title
-    ) {
-      try {
-        Object openInventory = player.getOpenInventory();
-
-        Method setTitleMethod = openInventory.getClass().getMethod("setTitle", String.class);
-
-        String serializedTitle = MiniMessage.miniMessage().serialize(title);
-        setTitleMethod.invoke(openInventory, serializedTitle);
-      } catch (NoSuchMethodException e) {
-        // `setTitle` does not exist or is not supported in this version
-      } catch (Exception e) {
-        e.printStackTrace();
-      }
+      mechanics.getInventoryType().open(player);
     }
   }
 }

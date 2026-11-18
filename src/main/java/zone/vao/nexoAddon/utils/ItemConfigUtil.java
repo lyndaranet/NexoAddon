@@ -25,11 +25,21 @@ import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.AreaAbilityMechanic;
 import zone.vao.nexoAddon.items.mechanics.AreaMiningMechanic;
 import zone.vao.nexoAddon.items.mechanics.BetterMineMechanic;
+import zone.vao.nexoAddon.items.mechanics.BlockTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTriggerLaunchMechanic;
+import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
 import zone.vao.nexoAddon.items.mechanics.BeamMechanic;
 import zone.vao.nexoAddon.items.mechanics.BowMechanic;
 import zone.vao.nexoAddon.items.mechanics.ConsumableMechanic;
 import zone.vao.nexoAddon.items.mechanics.DashMechanic;
+import zone.vao.nexoAddon.items.mechanics.DurabilityRegenMechanic;
+import zone.vao.nexoAddon.items.mechanics.JobBoostMechanic;
+import zone.vao.nexoAddon.items.mechanics.JobTriggerMechanic;
+import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
+import zone.vao.nexoAddon.items.mechanics.EventTriggerMechanic;
+import zone.vao.nexoAddon.items.mechanics.GrowthMechanic;
+import zone.vao.nexoAddon.items.mechanics.ModeSwitchMechanic;
+import zone.vao.nexoAddon.items.mechanics.TotemMechanic;
 import zone.vao.nexoAddon.items.mechanics.OnHitMechanic;
 import zone.vao.nexoAddon.items.mechanics.ParticleAuraMechanic;
 import zone.vao.nexoAddon.items.mechanics.ProjectileMechanic;
@@ -182,6 +192,15 @@ public class ItemConfigUtil {
                 loadWitherSkullMechanic(itemSection, mechanic);
                 loadThorMechanic(itemSection, mechanic);
                 loadBetterMineMechanic(itemSection, mechanic);
+                loadBlockTransformMechanic(itemSection, mechanic);
+                loadDurabilityRegenMechanic(itemSection, mechanic);
+                loadEventTriggerMechanic(itemSection, mechanic);
+                loadTotemMechanic(itemSection, mechanic);
+                loadGrowthMechanic(itemSection, mechanic);
+                loadModeSwitchMechanic(itemSection, mechanic);
+                loadPortableInventoryMechanic(itemSection, mechanic);
+                loadJobBoostMechanic(itemSection, mechanic);
+                loadJobTriggerMechanic(itemSection, mechanic);
             });
         }
     }
@@ -1732,6 +1751,570 @@ public class ItemConfigUtil {
         }
 
         mechanic.setBetterMineMechanic(enabled, fasterMining, bonusDrops);
+    }
+
+    private static void loadBlockTransformMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.block_transform")) {
+            return;
+        }
+        String base = "Mechanics.block_transform.";
+        int cooldownSeconds = parseCooldownSeconds(section, base + "cooldown", 0);
+        int radius = Math.max(0, Math.min(BlockTransformMechanic.MAX_RADIUS, section.getInt(base + "radius", 0)));
+        int plane = (2 * radius + 1) * (2 * radius + 1);
+        int maxBlocks = Math.max(1, Math.min(plane, section.getInt(base + "max_blocks", plane)));
+
+        List<BlockTransformMechanic.Transform> transforms = new ArrayList<>();
+        for (Map<?, ?> entry : section.getMapList(base + "transforms")) {
+            BlockTransformMechanic.Target from = parseBlockTarget(entry.get("from"));
+            BlockTransformMechanic.Target to = parseBlockTarget(entry.get("to"));
+            if (from == null || to == null) {
+                NexoAddon.getInstance().getLogger().warning("Invalid block_transform entry (from="
+                    + entry.get("from") + ", to=" + entry.get("to") + ") - skipped");
+                continue;
+            }
+            transforms.add(new BlockTransformMechanic.Transform(from, to));
+        }
+        if (transforms.isEmpty()) {
+            NexoAddon.getInstance().getLogger().warning("block_transform has no valid transforms - mechanic not loaded");
+            return;
+        }
+
+        Sound sound = resolveSound(section.getString(base + "sound"), "block_transform");
+        Particle particle = resolveParticle(section.getString(base + "particle"), "block_transform");
+        if (particle != null && particle.getDataType() != Void.class) {
+            NexoAddon.getInstance().getLogger().warning("block_transform particle " + particle
+                + " needs extra data and is not supported - particle disabled");
+            particle = null;
+        }
+        MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.block_transform"));
+
+        mechanic.setBlockTransformMechanic(cooldownSeconds, radius, maxBlocks, transforms, sound, particle, limits);
+    }
+
+    private static void loadModeSwitchMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.mode_switch")) {
+            return;
+        }
+        String base = "Mechanics.mode_switch.";
+        String trigger = section.getString(base + "trigger", ModeSwitchMechanic.TRIGGER_SHIFT_RIGHT_CLICK).toLowerCase();
+        if (!trigger.equals(ModeSwitchMechanic.TRIGGER_RIGHT_CLICK)
+            && !trigger.equals(ModeSwitchMechanic.TRIGGER_SHIFT_RIGHT_CLICK)) {
+            NexoAddon.getInstance().getLogger().warning("Invalid mode_switch trigger '" + trigger
+                + "' (right_click|shift_right_click) - mechanic not loaded");
+            return;
+        }
+        int cooldownSeconds = parseCooldownSeconds(section, base + "cooldown", 1);
+
+        List<ModeSwitchMechanic.Mode> modes = new ArrayList<>();
+        Set<String> names = new HashSet<>();
+        for (Map<?, ?> entry : section.getMapList(base + "modes")) {
+            Object rawName = entry.get("name");
+            String name = rawName == null ? "" : String.valueOf(rawName);
+            if (name.isBlank() || !names.add(name)) {
+                NexoAddon.getInstance().getLogger().warning("mode_switch mode without unique name ('" + name
+                    + "') - skipped");
+                continue;
+            }
+
+            Map<Enchantment, Integer> enchantments = new LinkedHashMap<>();
+            if (entry.get("enchantments") instanceof Map<?, ?> rawEnchants) {
+                for (Map.Entry<?, ?> e : rawEnchants.entrySet()) {
+                    String key = String.valueOf(e.getKey()).toLowerCase();
+                    NamespacedKey namespacedKey = NamespacedKey.fromString(key.contains(":") ? key : "minecraft:" + key);
+                    Enchantment enchantment = namespacedKey == null ? null : Registry.ENCHANTMENT.get(namespacedKey);
+                    int level = e.getValue() instanceof Number number ? number.intValue() : 0;
+                    if (enchantment == null || level <= 0) {
+                        NexoAddon.getInstance().getLogger().warning("Invalid mode_switch enchantment '" + e.getKey()
+                            + ": " + e.getValue() + "' in mode '" + name + "' - skipped");
+                        continue;
+                    }
+                    enchantments.put(enchantment, level);
+                }
+            }
+
+            Object rawLore = entry.get("lore");
+            String lore = rawLore == null || String.valueOf(rawLore).isBlank() ? null : String.valueOf(rawLore);
+            Sound sound = resolveSound(entry.get("sound") == null ? null : String.valueOf(entry.get("sound")),
+                "mode_switch");
+            modes.add(new ModeSwitchMechanic.Mode(name, enchantments, lore, sound));
+        }
+        if (modes.size() < 2) {
+            NexoAddon.getInstance().getLogger().warning("mode_switch needs at least 2 valid modes - mechanic not loaded");
+            return;
+        }
+
+        mechanic.setModeSwitchMechanic(trigger, cooldownSeconds, modes);
+    }
+
+    private static void loadPortableInventoryMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.portable_inventory")) {
+            return;
+        }
+        String base = "Mechanics.portable_inventory.";
+        String typeRaw = section.getString(base + "type", "WORKBENCH");
+        InventoryType type;
+        try {
+            type = InventoryType.valueOf(typeRaw.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            NexoAddon.getInstance().getLogger().warning("Invalid portable_inventory type '" + typeRaw
+                + "' - mechanic not loaded");
+            return;
+        }
+
+        String titleRaw = section.getString(base + "title");
+        Component title = titleRaw == null || titleRaw.isEmpty()
+            ? type.defaultTitle() : MiniMessage.miniMessage().deserialize(titleRaw);
+
+        if (section.contains(base + "require_not_in_combat")) {
+            NexoAddon.getInstance().getLogger().warning("portable_inventory.require_not_in_combat is not supported "
+                + "(no combat tag in NexoAddon) - ignored");
+        }
+
+        int cooldownSeconds = parseCooldownSeconds(section, base + "cooldown", 0);
+        boolean cancelBlockInteraction = section.getBoolean(base + "cancel_block_interaction", false);
+        String permission = section.getString(base + "permission", section.getString(base + "require_permission", ""));
+        MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.portable_inventory"));
+
+        mechanic.setPortableInventoryMechanic(
+            new zone.vao.nexoAddon.items.mechanics.InventoryType(type, title), cooldownSeconds,
+            cancelBlockInteraction, permission == null || permission.isBlank() ? null : permission, limits);
+    }
+
+    private static void loadDurabilityRegenMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.durability_regen")) {
+            return;
+        }
+        String base = "Mechanics.durability_regen.";
+        String slot = section.getString(base + "slot", "offhand").toLowerCase();
+        if (!DurabilityRegenMechanic.SLOTS.contains(slot)) {
+            NexoAddon.getInstance().getLogger().warning("Invalid durability_regen slot '" + slot
+                + "' (mainhand|offhand|armor_head|armor_chest|armor_legs|armor_feet) - mechanic not loaded");
+            return;
+        }
+        String target = section.getString(base + "target", "mainhand").toLowerCase();
+        if (!DurabilityRegenMechanic.TARGETS.contains(target)) {
+            NexoAddon.getInstance().getLogger().warning("Invalid durability_regen target '" + target
+                + "' (mainhand|offhand|both) - mechanic not loaded");
+            return;
+        }
+        int intervalSeconds = Math.max(1, section.getInt(base + "interval_seconds", 10));
+        int amount = Math.max(1, section.getInt(base + "amount", 1));
+        boolean excludeSelf = section.getBoolean(base + "exclude_self", true);
+
+        DurabilityRegenMechanic.ItemFilter whitelist = parseItemFilter(section.getStringList(base + "whitelist"), "whitelist");
+        DurabilityRegenMechanic.ItemFilter blacklist = parseItemFilter(section.getStringList(base + "blacklist"), "blacklist");
+        MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.durability_regen"));
+
+        mechanic.setDurabilityRegenMechanic(slot, target, intervalSeconds, amount, excludeSelf, whitelist, blacklist, limits);
+    }
+
+    private static void loadEventTriggerMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.event_trigger")) {
+            return;
+        }
+        String base = "Mechanics.event_trigger.";
+
+        EventTriggerMechanic.OnKill onKill = null;
+        if (section.contains(base + "on_kill")) {
+            String kill = base + "on_kill.";
+            List<EventTriggerMechanic.KillEffect> effects = new ArrayList<>();
+            for (Map<?, ?> entry : section.getMapList(kill + "effects")) {
+                Object typeRaw = entry.get("type");
+                if (typeRaw == null) {
+                    continue;
+                }
+                PotionEffectType type = resolvePotionEffectType(String.valueOf(typeRaw));
+                if (type == null) {
+                    NexoAddon.getInstance().getLogger().warning("Invalid PotionEffectType for event_trigger: " + typeRaw);
+                    continue;
+                }
+                int amplifier = (entry.get("amplifier") instanceof Number n) ? n.intValue() : 0;
+                int duration = (entry.get("duration") instanceof Number n) ? n.intValue() : 1;
+                double chance = (entry.get("chance") instanceof Number n) ? n.doubleValue() : 1.0;
+                effects.add(new EventTriggerMechanic.KillEffect(type, amplifier, duration, chance));
+            }
+            List<String> commands = section.getStringList(kill + "commands");
+            List<String> rawFilter = section.getStringList(kill + "mob_filter");
+            Set<EntityType> filter = parseEntityTypes(rawFilter);
+            if (effects.isEmpty() && commands.isEmpty()) {
+                NexoAddon.getInstance().getLogger()
+                    .warning("event_trigger.on_kill has no valid effects or commands - on_kill not loaded");
+            } else if (!rawFilter.isEmpty() && filter.isEmpty()) {
+                // An all-invalid filter must not silently become "all mobs".
+                NexoAddon.getInstance().getLogger()
+                    .warning("event_trigger.on_kill.mob_filter has no valid entity types - on_kill not loaded");
+            } else {
+                onKill = new EventTriggerMechanic.OnKill(filter,
+                    section.getBoolean(kill + "include_players", false),
+                    parseCooldownSeconds(section, kill + "cooldown", 0), effects, commands);
+            }
+        }
+
+        EventTriggerMechanic.DamageModifier damageModifier = null;
+        if (section.contains(base + "damage_modifier")) {
+            String mod = base + "damage_modifier.";
+            String worldTime = section.getString(mod + "world_time", EventTriggerMechanic.TIME_ANY).toLowerCase();
+            double factor = section.getDouble(mod + "factor", 1.0);
+            List<String> rawModFilter = section.getStringList(mod + "mob_filter");
+            Set<EntityType> modFilter = parseEntityTypes(rawModFilter);
+            if (!Set.of(EventTriggerMechanic.TIME_ANY, EventTriggerMechanic.TIME_DAY, EventTriggerMechanic.TIME_NIGHT)
+                .contains(worldTime)) {
+                NexoAddon.getInstance().getLogger().warning("Invalid event_trigger world_time '" + worldTime
+                    + "' (day|night|any) - damage_modifier not loaded");
+            } else if (factor < 0) {
+                NexoAddon.getInstance().getLogger()
+                    .warning("event_trigger.damage_modifier.factor must be >= 0 - damage_modifier not loaded");
+            } else if (!rawModFilter.isEmpty() && modFilter.isEmpty()) {
+                NexoAddon.getInstance().getLogger()
+                    .warning("event_trigger.damage_modifier.mob_filter has no valid entity types - damage_modifier not loaded");
+            } else {
+                Set<Biome> biomes = new HashSet<>();
+                for (String raw : section.getStringList(mod + "biomes")) {
+                    Biome biome = resolveBiome(raw);
+                    if (biome != null) {
+                        biomes.add(biome);
+                    } else {
+                        NexoAddon.getInstance().getLogger().warning("Invalid Biome for event_trigger: " + raw);
+                    }
+                }
+                damageModifier = new EventTriggerMechanic.DamageModifier(worldTime, factor, modFilter, biomes);
+            }
+        }
+
+        if (onKill == null && damageModifier == null) {
+            return;
+        }
+        mechanic.setEventTriggerMechanic(onKill, damageModifier);
+    }
+
+    private static void loadGrowthMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.growth")) {
+            return;
+        }
+        String base = "Mechanics.growth.";
+        int cooldownSeconds = parseCooldownSeconds(section, base + "cooldown", 0);
+        int radius = Math.max(0, Math.min(GrowthMechanic.MAX_RADIUS, section.getInt(base + "radius", 1)));
+        int area = (2 * radius + 1) * (2 * radius + 1);
+        int maxBlocks = Math.max(1, Math.min(GrowthMechanic.MAX_BLOCKS, section.getInt(base + "max_blocks", area)));
+        double chance = Math.max(0.0, Math.min(1.0, section.getDouble(base + "chance", 1.0)));
+        int stages = Math.max(1, Math.min(GrowthMechanic.MAX_STAGES, section.getInt(base + "stages", 1)));
+
+        Set<Material> targets = EnumSet.noneOf(Material.class);
+        for (String raw : section.getStringList(base + "targets")) {
+            Material material = Material.matchMaterial(raw);
+            if (material == null || !material.isBlock()) {
+                NexoAddon.getInstance().getLogger().warning("Invalid growth target '" + raw + "' - skipped");
+                continue;
+            }
+            targets.add(material);
+        }
+        if (!section.getStringList(base + "targets").isEmpty() && targets.isEmpty()) {
+            NexoAddon.getInstance().getLogger().warning("growth has no valid targets - mechanic not loaded");
+            return;
+        }
+
+        Sound sound = resolveSound(section.getString(base + "sound"), "growth");
+        Particle particle = resolveParticle(section.getString(base + "particle"), "growth");
+        if (particle != null && particle.getDataType() != Void.class) {
+            NexoAddon.getInstance().getLogger().warning("growth particle " + particle
+                + " needs extra data and is not supported - particle disabled");
+            particle = null;
+        }
+        MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.growth"));
+
+        mechanic.setGrowthMechanic(cooldownSeconds, radius, maxBlocks, chance, stages, targets, sound, particle, limits);
+    }
+
+    private static void loadTotemMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.totem")) {
+            return;
+        }
+        String base = "Mechanics.totem.";
+        String slot = section.getString(base + "slot", TotemMechanic.SLOT_OFFHAND).toLowerCase();
+        if (!TotemMechanic.SLOTS.contains(slot)) {
+            NexoAddon.getInstance().getLogger().warning("Invalid totem slot '" + slot
+                + "' (offhand|mainhand|any|inventory) - mechanic not loaded");
+            return;
+        }
+        double healTo = section.getDouble(base + "heal_to", 1.0);
+        int invulnerableTicks = Math.max(0, section.getInt(base + "invulnerable_ticks", 0));
+        int cooldownSeconds = parseCooldownSeconds(section, base + "cooldown", 0);
+        boolean preferOverVanilla = section.getBoolean(base + "prefer_over_vanilla", false);
+
+        List<TotemMechanic.TotemEffect> effects = new ArrayList<>();
+        for (Map<?, ?> entry : section.getMapList(base + "effects")) {
+            Object typeRaw = entry.get("type");
+            if (typeRaw == null) {
+                continue;
+            }
+            PotionEffectType type = resolvePotionEffectType(String.valueOf(typeRaw));
+            if (type == null) {
+                NexoAddon.getInstance().getLogger().warning("Invalid PotionEffectType for totem: " + typeRaw);
+                continue;
+            }
+            int amplifier = (entry.get("amplifier") instanceof Number n) ? n.intValue() : 0;
+            int duration = (entry.get("duration") instanceof Number n) ? n.intValue() : 1;
+            effects.add(new TotemMechanic.TotemEffect(type, amplifier, duration));
+        }
+
+        Sound sound = resolveSound(section.getString(base + "sound"), "totem");
+        Particle particle = resolveParticle(section.getString(base + "particle"), "totem");
+        MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.totem"));
+
+        mechanic.setTotemMechanic(slot, healTo, invulnerableTicks, cooldownSeconds, preferOverVanilla, effects,
+            sound, particle, limits);
+    }
+
+    private static void loadJobBoostMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.job_boost")) {
+            return;
+        }
+        var log = NexoAddon.getInstance().getLogger();
+        String base = "Mechanics.job_boost.";
+
+        String slot = section.getString(base + "slot", "mainhand").toLowerCase();
+        if (!JobBoostMechanic.SLOTS.contains(slot)) {
+            log.warning("Invalid job_boost slot '" + slot
+                + "' (mainhand|offhand|armor_head|armor_chest|armor_legs|armor_feet|any) - mechanic not loaded");
+            return;
+        }
+
+        Set<String> jobs = parseJobKeys(section, base + "job", "job_boost");
+        if (jobs == null) {
+            return;
+        }
+
+        double xpMultiplier = section.getDouble(base + "xp_multiplier", 1.0);
+        double moneyMultiplier = section.getDouble(base + "money_multiplier", 1.0);
+        double perkChanceMultiplier = section.getDouble(base + "perk_chance_multiplier", 1.0);
+        if (!Double.isFinite(xpMultiplier) || !Double.isFinite(moneyMultiplier)
+            || !Double.isFinite(perkChanceMultiplier)
+            || xpMultiplier < 1.0 || moneyMultiplier < 1.0 || perkChanceMultiplier < 1.0) {
+            log.warning("job_boost xp_multiplier/money_multiplier/perk_chance_multiplier must be >= 1.0 - mechanic not loaded");
+            return;
+        }
+        if (xpMultiplier == 1.0 && moneyMultiplier == 1.0 && perkChanceMultiplier == 1.0) {
+            log.warning("job_boost has no multiplier above 1.0 - mechanic not loaded");
+            return;
+        }
+        int minLevel = Math.max(1, section.getInt(base + "min_level", 1));
+        int minPrestige = Math.max(0, section.getInt(base + "min_prestige", 0));
+
+        JobBoostMechanic.StackMode stackMode = JobBoostMechanic.StackMode.parse(
+            section.getString(base + "stack_mode", "highest"));
+        if (stackMode == null) {
+            log.warning("Invalid job_boost stack_mode (highest|sum) - mechanic not loaded");
+            return;
+        }
+        double cap = section.getDouble(base + "cap", JobBoostMechanic.DEFAULT_CAP);
+        cap = Double.isFinite(cap) ? Math.max(1.0, cap) : JobBoostMechanic.DEFAULT_CAP;
+
+        List<String> rawBlocks = section.getStringList(base + "block_filter");
+        JobBoostMechanic.BlockFilter blockFilter = parseJobBoostBlockFilter(rawBlocks);
+        if (blockFilter == null) {
+            log.warning("job_boost block_filter has no valid entry - mechanic not loaded");
+            return;
+        }
+
+        Set<String> actionFilter = new HashSet<>();
+        for (String action : section.getStringList(base + "action_filter")) {
+            if (!action.isBlank()) {
+                actionFilter.add(action.trim().toUpperCase());
+            }
+        }
+
+        MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.job_boost"));
+        mechanic.setJobBoostMechanic(slot, jobs, xpMultiplier, moneyMultiplier, perkChanceMultiplier, minLevel,
+            minPrestige, blockFilter, Set.copyOf(actionFilter), stackMode, cap, limits);
+    }
+
+    /**
+     * Liest einen oder mehrere Jobnamen (String oder Liste). {@code any}/{@code all} oder fehlender Key = jeder Job
+     * (leere Menge). {@code null} = es wurden Jobs angegeben, aber keiner ist gültig (Mechanic soll nicht laden).
+     */
+    private static Set<String> parseJobKeys(ConfigurationSection section, String path, String mechanicName) {
+        var log = NexoAddon.getInstance().getLogger();
+        List<String> rawJobs = section.isList(path)
+            ? section.getStringList(path) : List.of(section.getString(path, "any"));
+        boolean anyJob = false;
+        Set<String> jobs = new HashSet<>();
+        for (String raw : rawJobs) {
+            String key = JobSystemHook.normalize(raw);
+            if (key.isEmpty()) {
+                continue;
+            }
+            if (key.equals("any") || key.equals("all")) {
+                anyJob = true;
+            } else if (Boolean.FALSE.equals(JobSystemHook.isKnownJob(key))) {
+                log.warning("Unknown job '" + raw + "' in " + mechanicName + " - ignored");
+            } else {
+                jobs.add(key);
+            }
+        }
+        if (!anyJob && jobs.isEmpty()) {
+            log.warning(mechanicName + " has no valid 'job' (use a job id or 'any') - not loaded");
+            return null;
+        }
+        return anyJob ? Set.of() : Set.copyOf(jobs);
+    }
+
+    private static void loadJobTriggerMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.job_trigger")) {
+            return;
+        }
+        var log = NexoAddon.getInstance().getLogger();
+        String base = "Mechanics.job_trigger.";
+        String slot = section.getString(base + "slot", "any").toLowerCase();
+        if (!JobBoostMechanic.SLOTS.contains(slot)) {
+            log.warning("Invalid job_trigger slot '" + slot
+                + "' (mainhand|offhand|armor_head|armor_chest|armor_legs|armor_feet|any) - mechanic not loaded");
+            return;
+        }
+
+        List<JobTriggerMechanic.Trigger> triggers = new ArrayList<>();
+        int index = 0;
+        for (Map<?, ?> entry : section.getMapList(base + "triggers")) {
+            index++;
+            String where = "job_trigger trigger #" + index;
+            JobSystemHook.Kind kind = JobSystemHook.Kind.parse(String.valueOf(entry.get("on")));
+            if (kind == null) {
+                log.warning(where + ": 'on' must be level_up, prestige or order_complete - skipped");
+                continue;
+            }
+            // Job: eigene Section-Kopie, damit dieselbe Parser-Logik wie bei job_boost gilt
+            org.bukkit.configuration.MemoryConfiguration holder = new org.bukkit.configuration.MemoryConfiguration();
+            holder.set("job", entry.get("job"));
+            Set<String> jobs = parseJobKeys(holder, "job", where);
+            if (jobs == null) {
+                continue;
+            }
+            List<String> commands = new ArrayList<>();
+            if (entry.get("commands") instanceof List<?> rawCommands) {
+                for (Object command : rawCommands) {
+                    if (command != null && !command.toString().isBlank()) {
+                        commands.add(command.toString().trim());
+                    }
+                }
+            }
+            String message = entry.get("message") == null ? null : entry.get("message").toString();
+            Sound sound = entry.get("sound") == null ? null : resolveSound(entry.get("sound").toString(), "job_trigger");
+            if (commands.isEmpty() && (message == null || message.isBlank()) && sound == null) {
+                log.warning(where + " has no commands, message or sound - skipped");
+                continue;
+            }
+            triggers.add(new JobTriggerMechanic.Trigger(kind, jobs, parseIntSet(entry.get("levels")),
+                parseIntSet(entry.get("prestiges")), List.copyOf(commands), message, sound));
+        }
+        if (triggers.isEmpty()) {
+            log.warning("job_trigger has no valid trigger - mechanic not loaded");
+            return;
+        }
+        MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.job_trigger"));
+        mechanic.setJobTriggerMechanic(slot, List.copyOf(triggers), limits);
+    }
+
+    private static Set<Integer> parseIntSet(Object raw) {
+        Set<Integer> values = new HashSet<>();
+        if (raw instanceof List<?> list) {
+            for (Object value : list) {
+                if (value instanceof Number number) {
+                    values.add(number.intValue());
+                }
+            }
+        } else if (raw instanceof Number number) {
+            values.add(number.intValue());
+        }
+        return Set.copyOf(values);
+    }
+
+    /** Vanilla-Block hat Vorrang, sonst Nexo-ID; {@code nexo:<id>} erzwingt Nexo. {@code null} = Liste ohne gültigen Eintrag. */
+    private static JobBoostMechanic.BlockFilter parseJobBoostBlockFilter(List<String> raw) {
+        if (raw.isEmpty()) {
+            return JobBoostMechanic.BlockFilter.EMPTY;
+        }
+        Set<Material> materials = new HashSet<>();
+        Set<String> nexoIds = new HashSet<>();
+        for (String entry : raw) {
+            String text = entry.trim();
+            if (text.toLowerCase().startsWith("nexo:")) {
+                text = text.substring(5);
+            } else {
+                Material material = Material.matchMaterial(text);
+                if (material != null && material.isBlock()) {
+                    materials.add(material);
+                    continue;
+                }
+            }
+            if (NexoItems.exists(text)) {
+                nexoIds.add(text);
+            } else {
+                NexoAddon.getInstance().getLogger()
+                    .warning("Unknown block '" + entry + "' in job_boost block_filter - ignored");
+            }
+        }
+        if (materials.isEmpty() && nexoIds.isEmpty()) {
+            return null;
+        }
+        return new JobBoostMechanic.BlockFilter(Set.copyOf(materials), Set.copyOf(nexoIds));
+    }
+
+    private static Set<EntityType> parseEntityTypes(List<String> raw) {
+        Set<EntityType> types = new HashSet<>();
+        for (String value : raw) {
+            try {
+                types.add(EntityType.valueOf(value.trim().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                NexoAddon.getInstance().getLogger().warning("Invalid EntityType for event_trigger: " + value);
+            }
+        }
+        return types;
+    }
+
+    /** Vanilla-Material hat Vorrang, sonst Nexo-ID; {@code nexo:<id>} erzwingt Nexo. */
+    private static DurabilityRegenMechanic.ItemFilter parseItemFilter(List<String> raw, String name) {
+        if (raw.isEmpty()) {
+            return DurabilityRegenMechanic.ItemFilter.EMPTY;
+        }
+        Set<Material> materials = new HashSet<>();
+        Set<String> nexoIds = new HashSet<>();
+        for (String entry : raw) {
+            String text = entry.trim();
+            boolean forceNexo = text.toLowerCase().startsWith("nexo:");
+            if (forceNexo) {
+                text = text.substring(5);
+            } else {
+                Material material = Material.matchMaterial(text);
+                if (material != null) {
+                    materials.add(material);
+                    continue;
+                }
+            }
+            if (NexoItems.exists(text)) {
+                nexoIds.add(text);
+            } else {
+                NexoAddon.getInstance().getLogger()
+                    .warning("Unknown item '" + entry + "' in durability_regen " + name + " - ignored");
+            }
+        }
+        return new DurabilityRegenMechanic.ItemFilter(Set.copyOf(materials), Set.copyOf(nexoIds));
+    }
+
+    /** Vanilla-Material (auch {@code minecraft:}-Präfix) hat Vorrang, sonst Nexo-ID; {@code nexo:<id>} erzwingt Nexo. */
+    private static BlockTransformMechanic.Target parseBlockTarget(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        String text = raw.toString().trim();
+        boolean forceNexo = text.toLowerCase().startsWith("nexo:");
+        if (forceNexo) {
+            text = text.substring(5);
+        } else {
+            Material material = Material.matchMaterial(text);
+            if (material != null && material.isBlock()) {
+                return new BlockTransformMechanic.Target(material, null);
+            }
+        }
+        return NexoItems.exists(text) ? new BlockTransformMechanic.Target(null, text) : null;
     }
 
     private static double numberOr(Object raw, double def) {

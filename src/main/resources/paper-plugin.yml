@@ -47,3 +47,7 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    JobSystem:
+      load: BEFORE
+      required: false
+      join-classpath: true

@@ -113,10 +113,19 @@ Custom-Waffen und Skill-Items.
 | [Block Trigger Launch](block_trigger_launch.md) | Aktivierter Zeit-Buff: jeder Schritt auf einen konfigurierten Block löst einen Launch aus. |
 | [Wither Skull](witherskull.md) | Schießt per Trigger einen (optional aufgeladenen) Witherkopf in Blickrichtung, mit Cooldown. |
 | [Thor](thor.md) | Schlägt per Trigger einen oder mehrere Blitze an der anvisierten Stelle ein, mit Streuung und Cooldown. |
+| [Block Transform](block_transform.md) | Wandelt per Rechtsklick Blöcke anhand einer from→to-Liste um (Vanilla/Nexo, Radius, Flüssigkeiten). |
+| [Durability Regen](durability_regen.md) | Repariert passiv im Takt Haltbarkeit an Werkzeugen in Haupt-/Nebenhand, solange das Item im Slot liegt. |
+| [Event Trigger](event_trigger.md) | Kill-Belohnungen (Effekte/Befehle) und bedingter Schadensmultiplikator (Tag/Nacht, Mob, Biom). |
+| [Totem](totem.md) | Fängt tödliche Treffer ab, heilt auf `heal_to` und verbraucht eine Nutzung (mehrfach nutzbares Totem). |
+| [Growth](growth.md) | Lässt per Rechtsklick auf einen Block Pflanzen im Radius wachsen (Gießkanne, Setzling-Axt) mit Chance, Stufen und Knochenmehl-Effekt. |
+| [Mode Switch](mode_switch.md) | Schaltet per Klick zwischen Modi um, die jeweils feste Verzauberungen setzen (Behutsamkeit ↔ Glück). |
+| [Job Boost](job_boost.md) | Erhöht XP, Job-Geld und Perk-Chance des Lyndara-JobSystems, solange das Item im Slot liegt (Soft-Dependency, Stacking `highest`/`sum`, `min_level`). |
+| [Job Trigger](job_trigger.md) | Befehle, Nachricht und Sound bei Level-Up, Prestige oder erledigtem Tagesauftrag des JobSystems, solange das Item im Slot liegt. |
+| [Portable Inventory](portable_inventory.md) | Öffnet per Rechtsklick mit dem Item ein Vanilla-Inventar (mobile Werkbank, Amboss, Endertruhe, ...), Variante von InventoryType zum Mitnehmen. |
 
 ---
 
-**Alle 52 Mechaniken** dieses Ordners sind 1:1 aus den Loader-Methoden in
+**Alle 61 Mechaniken** dieses Ordners sind 1:1 aus den Loader-Methoden in
 `src/main/java/zone/vao/nexoAddon/utils/ItemConfigUtil.java` sowie den zugehörigen Klassen in
 `src/main/java/zone/vao/nexoAddon/items/mechanics/` dokumentiert – Config-Keys und Defaults sind
 daher verbindlich. Bekannte Code-Eigenheiten (z. B. tote Config-Keys, nicht durchgesetzte Filter)

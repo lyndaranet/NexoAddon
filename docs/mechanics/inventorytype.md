@@ -11,7 +11,7 @@
 
 ## Was macht sie?
 
-Interagiert ein Spieler mit der Haupthand mit einem Nexo Custom Block (Rechtsklick auf den Block) oder einem Nexo Furniture, das diese Mechanic besitzt, öffnet sich für ihn ein Inventar des konfigurierten `InventoryType`. Bei den Typen `ENDER_CHEST`, `WORKBENCH`, `CARTOGRAPHY`, `GRINDSTONE`, `ANVIL`, `ENCHANTING`, `SMITHING` und `STONECUTTER` wird das **echte, funktionsfähige** Vanilla-Menü an der Spielerposition geöffnet (inkl. Enderkiste des Spielers). Bei allen anderen `InventoryType`-Werten wird stattdessen eine leere, generische Inventar-GUI mit diesem Typ erstellt – rein für eigene Zwecke, ohne Vanilla-Funktionalität dahinter. Der Titel wird, sofern serverseitig unterstützt, nachträglich gesetzt.
+Interagiert ein Spieler mit der Haupthand mit einem Nexo Custom Block (Rechtsklick auf den Block) oder einem Nexo Furniture, das diese Mechanic besitzt, öffnet sich für ihn ein Inventar des konfigurierten `InventoryType`. Bei den Typen `ENDER_CHEST`, `WORKBENCH`, `CARTOGRAPHY`, `GRINDSTONE`, `ANVIL`, `ENCHANTING`, `SMITHING`, `STONECUTTER` und `LOOM` wird das **echte, funktionsfähige** Vanilla-Menü an der Spielerposition geöffnet (inkl. Enderkiste des Spielers). Bei allen anderen `InventoryType`-Werten wird stattdessen eine leere, generische Inventar-GUI mit diesem Typ erstellt – rein für eigene Zwecke, ohne Vanilla-Funktionalität dahinter. Der Titel wird, sofern serverseitig unterstützt, nachträglich gesetzt.
 
 ## Wann einsetzen?
 
@@ -43,6 +43,7 @@ fantasy_enderchest:
 
 ## Hinweise & Besonderheiten
 
+- Als Item zum Mitnehmen (Rechtsklick in der Hand statt auf einen Block): siehe [Portable Inventory](portable_inventory.md). Beide Mechanics nutzen dieselbe Öffnungs-Logik (`InventoryType.open`).
 - Bei Custom Blocks reagiert die Mechanic nur auf `RIGHT_CLICK_BLOCK` mit der Haupthand; bei Furniture auf jede Interaktion mit der Haupthand.
 - Nur bei den genannten "echten" Typen (Werkbank, Amboss usw.) funktionieren Crafting/Reparatur/Verzaubern tatsächlich wie gewohnt – alle anderen Typen liefern nur eine leere GUI ohne Hintergrundlogik.
 - Die Titel-Anpassung funktioniert nur, sofern die Serverversion das nachträgliche Setzen des Inventartitels unterstützt; andernfalls bleibt der Standardtitel des Inventartyps sichtbar.
