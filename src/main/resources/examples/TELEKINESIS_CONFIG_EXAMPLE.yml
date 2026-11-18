@@ -96,6 +96,20 @@ super_shovel:
         - SAND
         - GRAVEL
 
+# Example: Drop filter - every drop stack is checked individually (after the block whitelist).
+# Rejected stacks drop on the ground as usual. mode: allowlist | denylist,
+# items: Vanilla materials (STONE, mc:STONE) and exact Nexo IDs (nexo:<id>).
+filtered_pickaxe:
+  material: DIAMOND_PICKAXE
+  Mechanics:
+    telekinesis:
+      enabled: true
+      drop_filter:
+        mode: denylist
+        items:
+          - COBBLESTONE
+          - nexo:slag
+
 # How it works:
 # 1. When a player breaks a block with a telekinesis tool, the drops are calculated
 # 2. Instead of dropping on the ground, items are added directly to the player's inventory

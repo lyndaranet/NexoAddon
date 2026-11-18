@@ -98,7 +98,9 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
                     continue;
                 }
 
-                if (blockBreakEvent.isDropItems()) {
+                if (Telekinesis.completeExtraBreak(player, block, tool, blockBreakEvent)) {
+                    // Telekinesis hat den Block abgeschlossen
+                } else if (blockBreakEvent.isDropItems()) {
                     block.breakNaturally(tool, true, true);
                 } else {
                     block.setType(Material.AIR);

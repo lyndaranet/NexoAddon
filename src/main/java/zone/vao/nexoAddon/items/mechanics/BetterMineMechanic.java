@@ -93,6 +93,11 @@ public record BetterMineMechanic(boolean enabled, @Nullable FasterMining fasterM
             if (bonusDrops == null || !bonusDrops.appliesTo(event.getBlockState().getType())) {
                 return;
             }
+            // Telekinesis übernimmt diese Drops (sie werden aus der Liste entfernt): wie bisher kein Bonus,
+            // sonst entstünden Bonus-Entities, die nie einem Abbau-Drop gegenüberstehen
+            if (Telekinesis.claimsDrops(player, event.getBlock(), event.getItems())) {
+                return;
+            }
             if (ThreadLocalRandom.current().nextDouble(100) >= bonusDrops.chance()) {
                 return;
             }

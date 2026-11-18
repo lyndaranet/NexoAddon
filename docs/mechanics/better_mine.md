@@ -70,3 +70,4 @@ better_mining_pickaxe:
 - Feedback (Sound/Partikel/Actionbar) triggert ausschließlich bei tatsächlichem Bonus-Drop (Extra-Menge > 0), nicht bei jedem Break.
 - Der Sound ist per `SoundCategory.PLAYERS` + `player.playSound(...)` nur für den brechenden Spieler hörbar; die Partikel sind world-basiert und für alle Nahestehenden sichtbar.
 - Leere/fehlende Blocklisten lassen den jeweiligen Effekt nirgends greifen, ohne zu crashen.
+- `bonus_drops` greift nicht, wenn eine Telekinesis-Mechanic des Werkzeugs die Drops übernimmt (kein Bonus auf Items, die direkt ins Inventar wandern). Zusatzblöcke von BigMining/VeinMiner/Timber/AreaMining lösen ohnehin kein `BlockDropItemEvent` aus und bekommen keinen Bonus.

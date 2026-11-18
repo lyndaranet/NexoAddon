@@ -190,6 +190,10 @@ public record VeinMiner(int distance, boolean toggleable, boolean sameMaterial, 
                 return;
             }
 
+            if (Telekinesis.completeExtraBreak(player, block, tool, blockBreakEvent)) {
+                return;
+            }
+
             if (blockBreakEvent.isDropItems()) {
                 block.breakNaturally(tool, true, true);
             } else {

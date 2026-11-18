@@ -188,8 +188,9 @@ public class Mechanics {
         this.inventoryType = new InventoryType(inventoryType, title);
     }
 
-    public void setTelekinesis(boolean enabled, List<Material> materials, List<String> nexoIds) {
-        this.telekinesis = new Telekinesis(enabled, materials, nexoIds);
+    public void setTelekinesis(boolean enabled, List<Material> materials, List<String> nexoIds,
+        DropFilter dropFilter) {
+        this.telekinesis = new Telekinesis(enabled, materials, nexoIds, dropFilter);
     }
 
     public void setLifeSteal(double percentage, double minHeal, double maxHeal, boolean affectUndead) {
@@ -234,9 +235,11 @@ public class Mechanics {
 
     public void setMagnet(boolean enabled, int radius, double pullSpeed,
         String particleType, int particleAmount, String soundType, float soundVolume, float soundPitch,
-        String activeLore, String inactiveLore, boolean plotOnly, boolean trustedPlots, boolean wildernessOnly) {
+        String activeLore, String inactiveLore, boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
+        DropFilter dropFilter) {
         this.magnet = new Magnet(enabled, radius, pullSpeed, particleType, particleAmount,
-            soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly);
+            soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly,
+            dropFilter);
     }
 
     public void setGrapplingHook(boolean enabled, int maxDistance, double pullSpeed, int cooldown,

@@ -1,5 +1,9 @@
 package zone.vao.nexoAddon.utils;
 
+import com.nexomc.nexo.api.NexoBlocks;
+import com.nexomc.nexo.mechanics.custom_block.noteblock.NoteBlockMechanic;
+import com.nexomc.nexo.mechanics.custom_block.stringblock.StringBlockMechanic;
+import com.nexomc.nexo.mechanics.storage.StorageType;
 import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -27,12 +31,13 @@ import zone.vao.nexoAddon.items.mechanics.AreaMiningMechanic;
 import zone.vao.nexoAddon.items.mechanics.BetterMineMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTriggerLaunchMechanic;
+import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
 import zone.vao.nexoAddon.items.mechanics.BeamMechanic;
 import zone.vao.nexoAddon.items.mechanics.BowMechanic;
 import zone.vao.nexoAddon.items.mechanics.ConsumableMechanic;
-import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.DashMechanic;
+import zone.vao.nexoAddon.items.mechanics.DropFilter;
 import zone.vao.nexoAddon.items.mechanics.DurabilityRegenMechanic;
 import zone.vao.nexoAddon.items.mechanics.JobBoostMechanic;
 import zone.vao.nexoAddon.items.mechanics.JobTriggerMechanic;
@@ -194,11 +199,11 @@ public class ItemConfigUtil {
                 loadThorMechanic(itemSection, mechanic);
                 loadBetterMineMechanic(itemSection, mechanic);
                 loadBlockTransformMechanic(itemSection, mechanic);
+                loadInventoryTransformMechanic(itemSection, mechanic);
                 loadDurabilityRegenMechanic(itemSection, mechanic);
                 loadEventTriggerMechanic(itemSection, mechanic);
                 loadTotemMechanic(itemSection, mechanic);
                 loadGrowthMechanic(itemSection, mechanic);
-                loadInventoryTransformMechanic(itemSection, mechanic);
                 loadModeSwitchMechanic(itemSection, mechanic);
                 loadPortableInventoryMechanic(itemSection, mechanic);
                 loadJobBoostMechanic(itemSection, mechanic);
@@ -639,7 +644,39 @@ public class ItemConfigUtil {
 
         List<String> nexoIds = section.getStringList("Mechanics.telekinesis.nexo_ids");
 
-        mechanic.setTelekinesis(enabled, materials, nexoIds);
+        DropFilter dropFilter;
+        try {
+            dropFilter = parseDropFilter(section, "Mechanics.telekinesis.drop_filter");
+        } catch (IllegalArgumentException e) {
+            NexoAddon.getInstance().getLogger().warning("telekinesis of '" + section.getName() + "': " + e.getMessage()
+                + " - mechanic not loaded");
+            return;
+        }
+
+        mechanic.setTelekinesis(enabled, materials, nexoIds, dropFilter);
+    }
+
+    /**
+     * Liest den optionalen {@code drop_filter}-Abschnitt. {@code null} = kein Filter (altes Verhalten).
+     *
+     * @throws IllegalArgumentException mit Config-Pfad und Grund (ohne Item-ID; die ergänzt der Aufrufer)
+     */
+    private static DropFilter parseDropFilter(ConfigurationSection section, String path) {
+        if (!section.contains(path)) {
+            return null;
+        }
+        ConfigurationSection filter = section.getConfigurationSection(path);
+        if (filter == null) {
+            throw new IllegalArgumentException("invalid drop_filter at '" + section.getCurrentPath() + "." + path
+                + "': must be a section with 'mode' and 'items'");
+        }
+        try {
+            return DropFilter.parse(filter.get("mode"), filter.get("items"),
+                InventoryTransformMechanic.ItemRef::parse);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("invalid drop_filter at '" + section.getCurrentPath() + "." + path
+                + "': " + e.getMessage());
+        }
     }
 
     private static void loadLifeStealMechanic(ConfigurationSection section, Mechanics mechanic) {
@@ -800,8 +837,18 @@ public class ItemConfigUtil {
         boolean trustedPlots = section.getBoolean("Mechanics.magnet.trusted_plots", false);
         boolean wildernessOnly = section.getBoolean("Mechanics.magnet.wilderness_only", false);
 
+        DropFilter dropFilter;
+        try {
+            dropFilter = parseDropFilter(section, "Mechanics.magnet.drop_filter");
+        } catch (IllegalArgumentException e) {
+            NexoAddon.getInstance().getLogger().warning("magnet of '" + section.getName() + "': " + e.getMessage()
+                + " - mechanic not loaded");
+            return;
+        }
+
         mechanic.setMagnet(enabled, radius, pullSpeed, particleType, particleAmount,
-            soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly);
+            soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly,
+            dropFilter);
     }
 
     private static void loadGrapplingHookMechanic(ConfigurationSection section, Mechanics mechanic) {
@@ -1765,19 +1812,44 @@ public class ItemConfigUtil {
         int plane = (2 * radius + 1) * (2 * radius + 1);
         int maxBlocks = Math.max(1, Math.min(plane, section.getInt(base + "max_blocks", plane)));
 
+        String itemName = section.getName();
         List<BlockTransformMechanic.Transform> transforms = new ArrayList<>();
+        int index = 0;
         for (Map<?, ?> entry : section.getMapList(base + "transforms")) {
+            index++;
+            String where = "block_transform of '" + itemName + "', transforms entry #" + index;
             BlockTransformMechanic.Target from = parseBlockTarget(entry.get("from"));
             BlockTransformMechanic.Target to = parseBlockTarget(entry.get("to"));
             if (from == null || to == null) {
-                NexoAddon.getInstance().getLogger().warning("Invalid block_transform entry (from="
-                    + entry.get("from") + ", to=" + entry.get("to") + ") - skipped");
+                if (from == null) {
+                    NexoAddon.getInstance().getLogger().warning(where + ": invalid 'from' ("
+                        + blockTargetProblem(entry.get("from")) + ") - entry skipped");
+                }
+                if (to == null) {
+                    NexoAddon.getInstance().getLogger().warning(where + ": invalid 'to' ("
+                        + blockTargetProblem(entry.get("to")) + ") - entry skipped");
+                }
+                continue;
+            }
+            if (from.equals(to)) {
+                NexoAddon.getInstance().getLogger().warning(where + ": 'from' and 'to' are identical ("
+                    + entry.get("from") + ") - entry skipped");
+                continue;
+            }
+            if (from.material() != null && from.material().isAir()) {
+                NexoAddon.getInstance().getLogger().warning(where + ": 'from' must not be air - entry skipped");
+                continue;
+            }
+            String unsupported = unsupportedNexoSource(from, to);
+            if (unsupported != null) {
+                NexoAddon.getInstance().getLogger().warning(where + ": " + unsupported + " - entry skipped");
                 continue;
             }
             transforms.add(new BlockTransformMechanic.Transform(from, to));
         }
         if (transforms.isEmpty()) {
-            NexoAddon.getInstance().getLogger().warning("block_transform has no valid transforms - mechanic not loaded");
+            NexoAddon.getInstance().getLogger().warning("block_transform of '" + itemName
+                + "' has no valid transforms - mechanic not loaded");
             return;
         }
 
@@ -1793,35 +1865,6 @@ public class ItemConfigUtil {
         mechanic.setBlockTransformMechanic(cooldownSeconds, radius, maxBlocks, transforms, sound, particle, limits);
     }
 
-    private static void loadModeSwitchMechanic(ConfigurationSection section, Mechanics mechanic) {
-        if (!section.contains("Mechanics.mode_switch")) {
-            return;
-        }
-        String base = "Mechanics.mode_switch.";
-        String trigger = section.getString(base + "trigger", ModeSwitchMechanic.TRIGGER_SHIFT_RIGHT_CLICK).toLowerCase();
-        if (!trigger.equals(ModeSwitchMechanic.TRIGGER_RIGHT_CLICK)
-            && !trigger.equals(ModeSwitchMechanic.TRIGGER_SHIFT_RIGHT_CLICK)) {
-            NexoAddon.getInstance().getLogger().warning("Invalid mode_switch trigger '" + trigger
-                + "' (right_click|shift_right_click) - mechanic not loaded");
-            return;
-        }
-        int cooldownSeconds = parseCooldownSeconds(section, base + "cooldown", 1);
-
-        List<ModeSwitchMechanic.Mode> modes = new ArrayList<>();
-        Set<String> names = new HashSet<>();
-        for (Map<?, ?> entry : section.getMapList(base + "modes")) {
-            Object rawName = entry.get("name");
-            String name = rawName == null ? "" : String.valueOf(rawName);
-            if (name.isBlank() || !names.add(name)) {
-                NexoAddon.getInstance().getLogger().warning("mode_switch mode without unique name ('" + name
-                    + "') - skipped");
-                continue;
-            }
-
-            Map<Enchantment, Integer> enchantments = new LinkedHashMap<>();
-            if (entry.get("enchantments") instanceof Map<?, ?> rawEnchants) {
-                for (Map.Entry<?, ?> e : rawEnchants.entrySet()) {
-                    String key = String.valueOf(e.getKey()).toLowerCase();
     private static void loadInventoryTransformMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.inventory_transform")) {
             return;
@@ -1932,6 +1975,35 @@ public class ItemConfigUtil {
         return value > 0 ? value : null;
     }
 
+    private static void loadModeSwitchMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.mode_switch")) {
+            return;
+        }
+        String base = "Mechanics.mode_switch.";
+        String trigger = section.getString(base + "trigger", ModeSwitchMechanic.TRIGGER_SHIFT_RIGHT_CLICK).toLowerCase();
+        if (!trigger.equals(ModeSwitchMechanic.TRIGGER_RIGHT_CLICK)
+            && !trigger.equals(ModeSwitchMechanic.TRIGGER_SHIFT_RIGHT_CLICK)) {
+            NexoAddon.getInstance().getLogger().warning("Invalid mode_switch trigger '" + trigger
+                + "' (right_click|shift_right_click) - mechanic not loaded");
+            return;
+        }
+        int cooldownSeconds = parseCooldownSeconds(section, base + "cooldown", 1);
+
+        List<ModeSwitchMechanic.Mode> modes = new ArrayList<>();
+        Set<String> names = new HashSet<>();
+        for (Map<?, ?> entry : section.getMapList(base + "modes")) {
+            Object rawName = entry.get("name");
+            String name = rawName == null ? "" : String.valueOf(rawName);
+            if (name.isBlank() || !names.add(name)) {
+                NexoAddon.getInstance().getLogger().warning("mode_switch mode without unique name ('" + name
+                    + "') - skipped");
+                continue;
+            }
+
+            Map<Enchantment, Integer> enchantments = new LinkedHashMap<>();
+            if (entry.get("enchantments") instanceof Map<?, ?> rawEnchants) {
+                for (Map.Entry<?, ?> e : rawEnchants.entrySet()) {
+                    String key = String.valueOf(e.getKey()).toLowerCase();
                     NamespacedKey namespacedKey = NamespacedKey.fromString(key.contains(":") ? key : "minecraft:" + key);
                     Enchantment enchantment = namespacedKey == null ? null : Registry.ENCHANTMENT.get(namespacedKey);
                     int level = e.getValue() instanceof Number number ? number.intValue() : 0;
@@ -2426,7 +2498,49 @@ public class ItemConfigUtil {
                 return new BlockTransformMechanic.Target(material, null);
             }
         }
-        return NexoItems.exists(text) ? new BlockTransformMechanic.Target(null, text) : null;
+        return NexoBlocks.isCustomBlock(text) ? new BlockTransformMechanic.Target(null, text) : null;
+    }
+
+    /**
+     * Nexo-Quellblöcke, die sich nicht sicher ersetzen lassen, mit Begründung; sonst {@code null}.
+     * Storage-Blöcke würden ihren Inhalt droppen/verlieren. Stringblöcke räumt Nexo erst einen Tick später fertig
+     * auf (Block darüber), ein sofort gesetzter Nexo-Zielblock würde dabei beschädigt - dafür wäre ein
+     * Tick-Abstand mit Zwischenzustand nötig.
+     */
+    private static String unsupportedNexoSource(BlockTransformMechanic.Target from, BlockTransformMechanic.Target to) {
+        if (from.nexoId() == null) {
+            return null;
+        }
+        Object mechanic = NexoBlocks.customBlockMechanic(from.nexoId());
+        if (mechanic instanceof NoteBlockMechanic note && note.storage() != null
+            && note.storage().getStorageType() == StorageType.STORAGE) {
+            return "'from' " + from.nexoId() + " is a storage block (contents would be lost)";
+        }
+        if (mechanic instanceof StringBlockMechanic && to.nexoId() != null) {
+            return "'from' " + from.nexoId() + " is a string block; replacing it with another Nexo block is not supported";
+        }
+        return null;
+    }
+
+    /** Begründung, warum {@link #parseBlockTarget} für den Wert {@code null} liefert (für die Config-Meldung). */
+    private static String blockTargetProblem(Object raw) {
+        if (raw == null) {
+            return "missing";
+        }
+        String text = raw.toString().trim();
+        boolean forceNexo = text.toLowerCase().startsWith("nexo:");
+        if (forceNexo) {
+            text = text.substring(5);
+        } else {
+            Material material = Material.matchMaterial(text);
+            if (material != null && !material.isBlock()) {
+                return "'" + text + "' is an item, not a placeable block";
+            }
+        }
+        if (NexoItems.exists(text)) {
+            return "Nexo item '" + text + "' is not a custom block";
+        }
+        return "'" + text + "' is neither a vanilla block material nor a Nexo block id";
     }
 
     private static double numberOr(Object raw, double def) {

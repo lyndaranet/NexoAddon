@@ -26,6 +26,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
+import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 
@@ -33,7 +34,8 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
                      String particleType, int particleAmount,
                      String soundType, float soundVolume, float soundPitch,
                      String activeLore, String inactiveLore,
-                     boolean plotOnly, boolean trustedPlots, boolean wildernessOnly) {
+                     boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
+                     @Nullable DropFilter dropFilter) {
 
     private static final NamespacedKey ACTIVE_KEY = new NamespacedKey(NexoAddon.getInstance(), "magnet_active");
     private static final MiniMessage MINI = MiniMessage.builder()
@@ -185,6 +187,22 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
 
                 Item item = (Item) entity;
 
+                // Item-Owner (Paper): nur der Berechtigte darf es aufnehmen; unendliche Pickup-Verzögerung = nie aufnehmbar
+                java.util.UUID owner = item.getOwner();
+                if ((owner != null && !owner.equals(player.getUniqueId())) || item.getPickupDelay() == Short.MAX_VALUE) {
+                    continue;
+                }
+
+                // Plot-Schutz an der Position der Item-Entity (nicht des Spielers): fremde Plots bleiben unberührt
+                if (!mayPullFromPlotAt(player, item.getLocation(), magnet.trustedPlots())) {
+                    continue;
+                }
+
+                // Drop-Filter: abgewiesene Items bleiben unberührt am Boden (kein Zug, keine Effekte)
+                if (!DropFilter.allows(magnet.dropFilter(), item.getItemStack())) {
+                    continue;
+                }
+
                 Vector direction = player.getLocation().toVector()
                     .subtract(item.getLocation().toVector());
 
@@ -214,6 +232,35 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
                         magnet.soundVolume(), magnet.soundPitch());
                 } catch (IllegalArgumentException ignored) {
                 }
+            }
+        }
+
+        /** Darf der Spieler das Item an dieser Position anziehen? Ohne PlotSquared bzw. außerhalb von Plotwelten: ja. */
+        private static boolean mayPullFromPlotAt(Player player, org.bukkit.Location at, boolean allowTrusted) {
+            if (!org.bukkit.Bukkit.getPluginManager().isPluginEnabled("PlotSquared")) {
+                return true;
+            }
+            try {
+                com.plotsquared.core.location.Location psLoc = com.plotsquared.core.location.Location.at(
+                    at.getWorld().getName(), at.getBlockX(), at.getBlockY(), at.getBlockZ());
+                com.plotsquared.core.plot.PlotArea area = com.plotsquared.core.PlotSquared.get()
+                    .getPlotAreaManager().getApplicablePlotArea(psLoc);
+                if (area == null) {
+                    return MagnetPlotRules.mayPull(MagnetPlotRules.Where.NOT_PLOT_WORLD, false, false, allowTrusted);
+                }
+                // getPlot liefert das Basis-Plot (zusammengeführte Plots inkl. zusammengeführter Straßen)
+                com.plotsquared.core.plot.Plot plot = area.getPlot(psLoc);
+                if (plot == null) {
+                    return MagnetPlotRules.mayPull(MagnetPlotRules.Where.ROAD, false, false, allowTrusted);
+                }
+                if (!plot.hasOwner()) {
+                    return MagnetPlotRules.mayPull(MagnetPlotRules.Where.UNCLAIMED, false, false, allowTrusted);
+                }
+                java.util.UUID uuid = player.getUniqueId();
+                return MagnetPlotRules.mayPull(MagnetPlotRules.Where.CLAIMED, plot.isOwner(uuid),
+                    plot.getTrusted().contains(uuid), allowTrusted);
+            } catch (RuntimeException e) {
+                return false; // unklare Plot-Lage: fail closed
             }
         }
 

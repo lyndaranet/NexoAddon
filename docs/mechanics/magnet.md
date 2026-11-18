@@ -39,6 +39,19 @@ Ein serverweiter Task läuft alle 2 Ticks über alle Onlinespieler und sucht in 
 | `Mechanics.magnet.trusted_plots` | `bool` | `false` | Falls `plot_only: true` – zusätzlich auf Plots wirksam, auf denen der Spieler als Trusted eingetragen ist |
 | `Mechanics.magnet.wilderness_only` | `bool` | `false` | Magnet wirkt nur außerhalb von PlotSquared-Plots |
 
+
+## Drop-Filter (`drop_filter`, optional)
+
+| Key | Beschreibung |
+|---|---|
+| `mode` | `allowlist` (nur gelistete Items) oder `denylist` (alle außer den gelisteten) |
+| `items` | Liste aus Vanilla-Materialien (`STONE`, `mc:STONE`, `minecraft:stone`) und exakten Nexo-IDs (`nexo:<id>`) |
+
+- Ohne `drop_filter` bleibt das Verhalten unverändert. Leere Allowlist lässt nichts durch, leere Denylist alles.
+- Vanilla-Einträge prüfen den Materialtyp von Nicht-Nexo-Items (Name/Lore egal). Nexo-Items werden nur über ihre ID zugeordnet – ihr Trägermaterial zählt nicht (`PAPER` trifft kein Nexo-Item auf Papier-Basis).
+- Nexo-Items müssen als `nexo:<id>` geschrieben werden; ein fehlerhafter Filter (fehlender/ungültiger `mode`, `items` keine Liste, unbekanntes Item) wird mit Item-ID, Config-Pfad und Grund geloggt und die **ganze Mechanic wird nicht geladen**.
+- Magnet: Abgewiesene Items werden weder angezogen noch lösen sie Partikel/Sound aus; sie bleiben am Boden (normales Aufsammeln beim Drüberlaufen bleibt möglich).
+
 ## Beispiel
 
 ```yaml
@@ -62,6 +75,11 @@ magnet_ring:
       plot_only: false
       trusted_plots: false
       wilderness_only: false
+      drop_filter:            # optional
+        mode: allowlist
+        items:
+          - DIAMOND
+          - nexo:ruby
 ```
 
 ## Hinweise & Besonderheiten
@@ -70,3 +88,6 @@ magnet_ring:
 - Der Task läuft alle 2 Ticks über alle Onlinespieler; ein sehr großer `radius` auf vielen gleichzeitig aktiven Magneten kann Performance kosten.
 - `plot_only`/`wilderness_only` benötigen PlotSquared. Ist das Plugin nicht installiert, greift `plot_only` faktisch nie (kein Plot gefunden) und `wilderness_only` wirkt dann überall.
 - Der Toggle-Status wird direkt im Item (PersistentDataContainer) gespeichert, gilt also pro Item-Stack, nicht global pro Spieler.
+- **Plot-Schutz an der Item-Position:** Mit PlotSquared prüft der Magnet pro Item die Position der Item-Entity (unabhängig von `plot_only`). Auf einem beanspruchten Plot zieht er nur an, wenn der Spieler dort Owner ist (auch bei zusammengeführten Plots) oder – mit `trusted_plots: true` – Trusted. Straßen, unbeanspruchte Plots und Welten ohne Plots sind frei. Ein Plot-Fehler wird als „verweigert“ behandelt.
+- Items mit fremdem Item-Owner (Paper `Item#getOwner`) oder unendlicher Pickup-Verzögerung werden nicht angezogen.
+- Der Magnet setzt nur die Velocity; die Aufnahme macht Vanilla (bzw. PlotSquareds `drop-protection`-Flag).

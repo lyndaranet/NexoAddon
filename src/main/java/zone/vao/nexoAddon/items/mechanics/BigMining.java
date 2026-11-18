@@ -163,6 +163,10 @@ public record BigMining(int radius, int depth, boolean switchable, List<Material
                         return;
                     }
 
+                    if (Telekinesis.completeExtraBreak(player, block, tool, blockBreakEvent)) {
+                        return;
+                    }
+
                     if (blockBreakEvent.isDropItems()) {
                         block.breakNaturally(tool, true, true);
                     } else {
