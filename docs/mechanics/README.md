@@ -51,6 +51,7 @@ Utility-Mechaniken, die den Umgang mit einzelnen Items komfortabler machen.
 |---|---|
 | [Repair](repair.md) | Repariert ein Item, wenn ein Reparatur-Item per Linksklick darauf abgelegt wird. |
 | [Container Sort](container_sort.md) | Sortiert Truhen, Doppelkisten und Fässer per Rechtsklick unter Beachtung der Containerrechte. |
+| [Block Locator](block_locator.md) | Sucht per Rechtsklick budgetiert nach dem nächsten Vanilla- oder exakten Nexo-Zielblock in geladenen Chunks. |
 | [Enchantify](enchantify.md) | Überträgt fest konfigurierte Verzauberungen auf ein anderes Item. |
 | [BottledExp](bottledexp.md) | Wandelt Spieler-Erfahrung per Klick in Erfahrungsflaschen um. |
 | [AutoCatch](autocatch.md) | Automatisiert das Angeln (Anschlag bei Biss, optional automatisches Neuauswerfen). |

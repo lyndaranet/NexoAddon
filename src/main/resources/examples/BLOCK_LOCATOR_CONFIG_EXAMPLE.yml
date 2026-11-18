@@ -1,0 +1,43 @@
+# In eine Nexo-Itemdatei übernehmen. Farmwelt-Namen an die freigegebenen Welten anpassen.
+# uses ist pro Stack gespeichert: Locator als einzelne Exemplare ausgeben.
+amethyst_locator:
+  material: COMPASS
+  itemname: "<light_purple>Amethystsucher"
+  Mechanics:
+    block_locator:
+      radius: 24
+      vertical_range: 12
+      positions_per_tick: 512
+      cooldown: 15 # ganze Sekunden, keine Einheit
+      targets: [BUDDING_AMETHYST, AMETHYST_CLUSTER]
+      worlds:
+        allow: [farmwelt]
+      uses:
+        max: 25
+        on_empty: keep
+        lore: "<gray>Funde: <white>{uses}/{max}"
+
+nexo_crystal_locator:
+  material: COMPASS
+  itemname: "<aqua>Kristallsucher"
+  Mechanics:
+    block_locator:
+      radius: 32
+      vertical_range: 16
+      positions_per_tick: 1024
+      cooldown: 20
+      # Beispiel-ID: muss bereits exakt so als Nexo-Block konfiguriert sein.
+      # Ein gleichnamiges Item ohne Block-Mechanic genügt nicht.
+      targets: ["nexo:lyndara_crystal_ore"]
+      worlds:
+        allow: [farmwelt]
+      uses:
+        max: 40
+        on_empty: destroy
+        lore: "<gray>Funde: <white>{uses}/{max}"
+      # Optional; nur aktivieren, wenn der Job auf dem Server existiert:
+      # requires:
+      #   job: graeber
+      #   min_level: 20
+      #   min_prestige: 0
+      #   message: "<red>Du brauchst Gräber-Level <level>."

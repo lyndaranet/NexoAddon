@@ -55,6 +55,7 @@ public class Mechanics {
     private WideHoe wideHoe;
     private Magnet magnet;
     private GrapplingHook grapplingHook;
+    private BlockLocatorMechanic blockLocatorMechanic;
     private SpiderMan spiderMan;
     private OnHitMechanic onHitMechanic;
     private AreaMiningMechanic areaMiningMechanic;
@@ -416,6 +417,10 @@ public class Mechanics {
         this.containerSortMechanic = mechanic;
     }
 
+    public void setBlockLocatorMechanic(BlockLocatorMechanic mechanic) {
+        this.blockLocatorMechanic = mechanic;
+    }
+
     public void setDurabilityRegenMechanic(String slot, String target, int intervalSeconds, int amount,
         boolean excludeSelf, DurabilityRegenMechanic.ItemFilter whitelist, DurabilityRegenMechanic.ItemFilter blacklist,
         MechanicLimits limits) {
@@ -520,6 +525,7 @@ public class Mechanics {
         Magnet.MagnetListener.startMagnetTask();
 
         registerListener(new GrapplingHook.GrapplingHookListener(), plugin);
+        registerListener(new BlockLocatorListener(), plugin);
 
         SpiderMan.SpiderManListener spiderManListener = new SpiderMan.SpiderManListener();
         registerListener(spiderManListener, plugin);

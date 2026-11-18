@@ -31,6 +31,7 @@ import zone.vao.nexoAddon.items.mechanics.AreaMiningMechanic;
 import zone.vao.nexoAddon.items.mechanics.AreaMiningPlanner;
 import zone.vao.nexoAddon.items.mechanics.BetterMineMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTransformMechanic;
+import zone.vao.nexoAddon.items.mechanics.BlockLocatorMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTriggerLaunchMechanic;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.ContainerSortMechanic;
@@ -185,6 +186,7 @@ public class ItemConfigUtil {
                 loadWideHoeMechanic(itemSection, mechanic);
                 loadMagnetMechanic(itemSection, mechanic);
                 loadGrapplingHookMechanic(itemSection, mechanic);
+                loadBlockLocatorMechanic(itemSection, mechanic);
                 loadSpiderManMechanic(itemSection, mechanic);
                 loadOnHitMechanic(itemSection, mechanic);
                 loadAreaMiningMechanic(itemSection, mechanic);
@@ -2080,6 +2082,19 @@ public class ItemConfigUtil {
         mechanic.setContainerSortMechanic(new ContainerSortMechanic(mode,
             parseCooldownSeconds(base, "cooldown", 0), permission == null || permission.isBlank() ? null : permission,
             resolveSound(base.getString("sound"), "container_sort"), Map.copyOf(messages), MechanicLimits.fromSection(base)));
+    }
+
+    private static void loadBlockLocatorMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.block_locator")) return;
+        try {
+            ConfigurationSection base = section.getConfigurationSection("Mechanics.block_locator");
+            if (base == null) throw new IllegalArgumentException("block_locator must be a section");
+            Set<String> blockIds = new HashSet<>(Arrays.asList(NexoBlocks.blockIDs()));
+            mechanic.setBlockLocatorMechanic(BlockLocatorMechanic.fromSection(base, blockIds::contains));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid block_locator for item '" + section.getName()
+                + "' at Mechanics.block_locator: " + error.getMessage() + " - mechanic not loaded");
+        }
     }
 
     private static void loadPortableInventoryMechanic(ConfigurationSection section, Mechanics mechanic) {
