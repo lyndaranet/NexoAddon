@@ -102,6 +102,12 @@ public record Telekinesis(boolean enabled, List<Material> materials, List<String
      * @return {@code true}, wenn Telekinesis den Block abgeschlossen hat; sonst muss der Aufrufer normal abbauen
      */
     public static boolean completeExtraBreak(Player player, Block block, ItemStack tool, BlockBreakEvent event) {
+        if (TemporaryBlocks.isTemporary(block)) {
+            event.setCancelled(true);
+            event.setDropItems(false);
+            event.setExpToDrop(0);
+            return true; // claim the path without removal/credit; never fall through to breakNaturally
+        }
         PENDING.discard(BreakKey.of(player, block)); // der Zusatz-Event hat einen Eintrag hinterlassen, hier erledigt
         if (!event.isDropItems()) {
             return false;

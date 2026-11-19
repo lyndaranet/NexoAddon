@@ -58,6 +58,7 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
          */
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBreak(BlockBreakEvent event) {
+            if (TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             ItemStack tool = player.getInventory().getItemInMainHand();
 
@@ -132,6 +133,7 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
          */
         private static boolean tryBreakExtra(Player player, Block block, Block origin, ItemStack tool,
                                              AreaMiningMechanic mechanic) {
+            if (TemporaryBlocks.isTemporary(block)) return false;
             if (block.equals(origin)) {
                 return false;
             }
@@ -182,7 +184,7 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
         }
 
         private static boolean isUnbreakableBlock(Player player, Block block) {
-            return block.isLiquid()
+            return TemporaryBlocks.isTemporary(block) || block.isLiquid()
                    || BlockUtil.UNBREAKABLE_BLOCKS.contains(block.getType())
                    || !ProtectionLib.canBreak(player, block.getLocation());
         }

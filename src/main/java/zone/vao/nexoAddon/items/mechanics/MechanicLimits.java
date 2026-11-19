@@ -371,6 +371,19 @@ public final class MechanicLimits {
         return UseResult.LAST_USE;
     }
 
+    /** Verify a staged debit on a detached clone before committing its associated world change. */
+    public boolean isPreparedUse(ItemStack original, ItemStack charged, UseResult result) {
+        if (!hasUses()) return true;
+        if (result == UseResult.USED || (result == UseResult.LAST_USE && uses.onEmpty() == OnEmpty.KEEP)) {
+            return charged.getAmount() == original.getAmount() && getUses(charged) == getUses(original) - 1;
+        }
+        if (result != UseResult.LAST_USE) return false;
+        if (uses.onEmpty() == OnEmpty.CONSUME && original.getAmount() > 1) {
+            return charged.getAmount() == original.getAmount() - 1 && getUses(charged) == getMax(original);
+        }
+        return charged.getAmount() == 0;
+    }
+
     // -------------------------------------------------------------- internal
 
     @Nullable

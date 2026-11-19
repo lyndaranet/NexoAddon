@@ -70,6 +70,7 @@ public record InfiniteBucket(boolean enabled, int uses) {
 
         @EventHandler(priority = EventPriority.HIGH)
         public void onBucketEmpty(PlayerBucketEmptyEvent event) {
+            if (event.isCancelled() || TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             ItemStack bucket = player.getInventory().getItemInMainHand();
 

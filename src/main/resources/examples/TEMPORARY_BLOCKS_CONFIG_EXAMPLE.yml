@@ -1,0 +1,42 @@
+# Freeze only source water at the aimed surface; no flowing water or custom blocks.
+temporary_ice_wand:
+  material: STICK
+  Mechanics:
+    temporary_blocks:
+      mode: replace
+      material: ICE
+      replace_materials: [WATER]
+      shape: platform
+      size: 5 # square side length, odd
+      block_limit: 25
+      duration: 15 # whole seconds
+      cooldown: 5
+      uses:
+        max: 50
+        on_empty: keep
+        lore: '<gray>Nutzungen: <white>{uses}/{max}'
+      worlds:
+        allow: [farmwelt]
+
+# Right-click the top of a support block; only air above/around it is filled.
+temporary_slime_wand:
+  material: STICK
+  Mechanics:
+    temporary_blocks:
+      mode: place
+      material: SLIME_BLOCK
+      shape: platform
+      size: 3
+      block_limit: 9
+      duration: 10
+      cooldown: 3
+      uses:
+        max: 50
+        on_empty: keep
+      worlds:
+        allow: [farmwelt]
+      # Optional (requires an existing JobSystem job):
+      # requires:
+      #   job: baumeister
+      #   min_level: 20
+      #   min_prestige: 0

@@ -111,6 +111,7 @@ public record WideHoe(int radius, boolean switchable, boolean tillGrass, int dur
             for (int dx = -half; dx <= half; dx++) {
                 for (int dz = -half; dz <= half; dz++) {
                     Block target = origin.getRelative(dx, 0, dz);
+                    if (TemporaryBlocks.isTemporary(target)) continue;
 
                     if (!mechanic.canTill(target.getType())) {
                         continue;

@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /**
  * Totem: fängt einen tödlichen Treffer ab, solange das Item im konfigurierten Slot liegt, und verbraucht
@@ -60,6 +61,17 @@ public record TotemMechanic(String slot, double healTo, int invulnerableTicks, i
     }
 
     public static class TotemMechanicListener implements Listener {
+        private final Function<ItemStack, String> itemId;
+        private final Function<String, Mechanics> definitions;
+
+        public TotemMechanicListener() {
+            this(NexoItems::idFromItem, id -> NexoAddon.getInstance().getMechanics().get(id));
+        }
+
+        TotemMechanicListener(Function<ItemStack, String> itemId, Function<String, Mechanics> definitions) {
+            this.itemId = itemId;
+            this.definitions = definitions;
+        }
 
         private static final Map<String, Long> cooldowns = new ConcurrentHashMap<>();
         // Player -> end of the post-trigger invulnerability window (epoch millis).
@@ -101,11 +113,11 @@ public record TotemMechanic(String slot, double healTo, int invulnerableTicks, i
             // so exactly one totem is triggered per lethal hit.
             for (int index : candidateIndices(held)) {
                 ItemStack stack = inventory.getItem(index);
-                String itemId = stack == null ? null : NexoItems.idFromItem(stack);
-                if (itemId == null) {
+                String id = stack == null ? null : itemId.apply(stack);
+                if (id == null) {
                     continue;
                 }
-                Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(itemId);
+                Mechanics mechanics = definitions.apply(id);
                 TotemMechanic mechanic = mechanics == null ? null : mechanics.getTotemMechanic();
                 if (mechanic == null || !mechanic.accepts(index, held)) {
                     continue;
@@ -118,7 +130,7 @@ public record TotemMechanic(String slot, double healTo, int invulnerableTicks, i
                     continue;
                 }
 
-                String cooldownKey = playerId + ":" + itemId;
+                String cooldownKey = playerId + ":" + id;
                 long now = System.currentTimeMillis();
                 Long last = cooldowns.get(cooldownKey);
                 if (last != null && (now - last) < mechanic.cooldownSeconds() * 1000L) {
@@ -221,15 +233,15 @@ public record TotemMechanic(String slot, double healTo, int invulnerableTicks, i
         }
 
         /** A plain totem that vanilla would consume; Nexo items with a totem mechanic are handled by us. */
-        private static boolean isVanillaTotem(@Nullable ItemStack stack) {
+        private boolean isVanillaTotem(@Nullable ItemStack stack) {
             if (stack == null || stack.getType() != Material.TOTEM_OF_UNDYING) {
                 return false;
             }
-            String itemId = NexoItems.idFromItem(stack);
-            if (itemId == null) {
+            String id = itemId.apply(stack);
+            if (id == null) {
                 return true;
             }
-            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(itemId);
+            Mechanics mechanics = definitions.apply(id);
             return mechanics == null || mechanics.getTotemMechanic() == null;
         }
     }

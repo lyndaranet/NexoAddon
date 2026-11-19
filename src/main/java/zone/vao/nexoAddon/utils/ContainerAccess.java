@@ -1,7 +1,6 @@
 package zone.vao.nexoAddon.utils;
 
 import com.nexomc.protectionlib.ProtectionCompatibility;
-import com.nexomc.protectionlib.ProtectionLib;
 import com.plotsquared.bukkit.util.BukkitUtil;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.listener.PlayerBlockEventType;
@@ -14,19 +13,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import zone.vao.nexoAddon.NexoAddon;
 
-import java.lang.reflect.Field;
-import java.util.Collection;
 import java.util.List;
-import java.util.Set;
-import java.util.HashSet;
 
 /** Container-specific authorization. Every applicable provider must succeed, including on both chest halves. */
 public final class ContainerAccess {
     private ContainerAccess() {}
 
     private static long lastWarning;
-    private static final Set<String> LIB_PROVIDERS = Set.of("CrashClaim", "HuskTowns", "HuskClaims", "Towny",
-        "Factions", "Lands", "Residence", "BentoBox", "NoBuildPlus", "GriefPrevention");
 
     public static boolean mayModify(Player player, List<Block> blocks) {
         try {
@@ -38,8 +31,7 @@ public final class ContainerAccess {
                 if (enabled("PlotSquared") && !Plots.allowed(player, block)) return false;
                 if (enabled("WorldGuard") && !WorldGuard.allowed(player, block.getLocation())) return false;
                 if (!quickShop(player, block.getLocation())) return false;
-                if (!lwc(player, block)) return false;
-                if (!lockette(player, block)) return false;
+                if (!locksAllow(player, block)) return false;
             }
             return !blocks.isEmpty();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
@@ -54,25 +46,11 @@ public final class ContainerAccess {
      * PlotSquared/WorldGuard adapters are replaced below with actual container checks.
      */
     private static boolean strictProtectionLib(Player player, Location at) throws ReflectiveOperationException {
-        Field field = ProtectionLib.class.getDeclaredField("compatibilities");
-        field.setAccessible(true);
-        Object value = field.get(null);
-        if (!(value instanceof Collection<?> providers)) throw new IllegalStateException("ProtectionLib adapters unavailable");
-        Set<String> registered = new HashSet<>();
-        for (Object object : providers) {
-            if (!(object instanceof ProtectionCompatibility<?> provider)) {
-                throw new IllegalStateException("Unknown ProtectionLib adapter");
-            }
+        for (ProtectionCompatibility<?> provider : ProtectionQueries.providers()) {
             String name = provider.getPlugin().getName();
-            registered.add(name);
             if (name.equals("PlotSquared") || name.equals("WorldGuard")) continue;
             if (!provider.getPlugin().isEnabled() || !provider.canInteract(player, at) || !provider.canUse(player, at)) {
                 return false;
-            }
-        }
-        for (String name : LIB_PROVIDERS) {
-            if (enabled(name) && !registered.contains(name)) {
-                throw new IllegalStateException("Missing ProtectionLib adapter for " + name);
             }
         }
         return true;
@@ -120,6 +98,11 @@ public final class ContainerAccess {
         boolean authorized = (boolean) shopType.getMethod("playerAuthorize", java.util.UUID.class, permissionType)
             .invoke(shop, player.getUniqueId(), permission);
         return authorized || player.hasPermission("quickshop.other.open");
+    }
+
+    /** Shared physical access locks, also used for door/trapdoor/gate state changes. */
+    static boolean locksAllow(Player player, Block block) throws ReflectiveOperationException {
+        return lwc(player, block) && lockette(player, block);
     }
 
     private static boolean lwc(Player player, Block block) throws ReflectiveOperationException {

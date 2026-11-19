@@ -1,0 +1,32 @@
+# Test 1: In der Nebenhand eingehenden Feuer-/Lavaschaden vollständig abfangen.
+feuerschutztalisman:
+  material: AMETHYST_SHARD
+  Mechanics:
+    damage_guard:
+      slot: offhand
+      causes: [FIRE, FIRE_TICK, LAVA, HOT_FLOOR, CAMPFIRE]
+      chance: 1.0
+      multiplier: 0.0
+      cooldown: 2s
+      uses:
+        max: 50
+        on_empty: keep
+        lore: '<gray>Feuerschutz: <white>{uses}/{max}'
+      worlds:
+        allow: []
+        deny: []
+
+# Test 2: Brustpanzer lässt 75 % des berechneten Nahkampf-Restschadens durch.
+schutzbrust:
+  material: IRON_CHESTPLATE
+  Mechanics:
+    damage_guard:
+      slot: armor_chest
+      causes: [ENTITY_ATTACK, ENTITY_SWEEP_ATTACK]
+      chance: 1.0
+      multiplier: 0.75
+      cooldown: 0
+      uses:
+        max: 50
+        on_empty: keep
+        lore: '<gray>Schutzladungen: <white>{uses}/{max}'

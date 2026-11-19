@@ -91,7 +91,7 @@ public final class IncomingDamageConfig {
         }
     }
 
-    private static void validateLimits(ConfigurationSection section) {
+    static void validateLimits(ConfigurationSection section) {
         for (String field : List.of("uses", "worlds", "requires")) {
             if (section.contains(field) && !section.isConfigurationSection(field)) throw invalid(field, "must be a section");
         }
@@ -119,7 +119,7 @@ public final class IncomingDamageConfig {
         }
     }
 
-    private static int cooldown(Object raw) {
+    static int cooldown(Object raw) {
         double seconds;
         if (raw instanceof Number) {
             seconds = number(raw, "cooldown", 0, Integer.MAX_VALUE);
@@ -148,7 +148,7 @@ public final class IncomingDamageConfig {
         return (int) value;
     }
 
-    private static double number(Object raw, String field, double minimum, double maximum) {
+    static double number(Object raw, String field, double minimum, double maximum) {
         if (!(raw instanceof Number value) || !Double.isFinite(value.doubleValue())
             || value.doubleValue() < minimum || value.doubleValue() > maximum) {
             throw invalid(field, "expected finite number in [" + minimum + ", " + maximum + "]: " + raw);

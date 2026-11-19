@@ -21,6 +21,12 @@
 
 Befehle oder Effekte aus `on_kill` können selbst Schaden oder Kills auslösen. Dagegen sperrt die Mechanic den Spieler (Muster von `area_ability`) bis die Befehle im nächsten Tick gelaufen sind: In dieser Zeit greifen weder `damage_modifier` noch `on_kill` erneut für ihn.
 
+**Zusammen mit [`damage_guard`](damage_guard.md):** `on_damage` verwendet den nach dem Schutz und allen
+weiteren Listenern verbleibenden Endschaden. Bei Teilreduktion gelten dessen `min_damage`-Grenzen;
+vollständig abgefangene oder unabhängig abgebrochene Treffer lösen keine Reaktion aus. Teilen Schutz
+und Reaktion dasselbe Nutzungslimit, werden zuerst alle reservierten Schutzaktivierungen abgerechnet.
+Die letzte Schutzladung kann daher keine zusätzliche Reaktion bezahlen.
+
 ## Wann einsetzen?
 
 - Nachtwaffe: doppelter Schaden nur bei Nacht

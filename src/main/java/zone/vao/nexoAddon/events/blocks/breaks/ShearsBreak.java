@@ -6,11 +6,13 @@ import com.nexomc.protectionlib.ProtectionLib;
 import org.bukkit.Material;
 import org.bukkit.event.block.BlockBreakEvent;
 import zone.vao.nexoAddon.NexoAddon;
+import zone.vao.nexoAddon.items.mechanics.TemporaryBlocks;
 import zone.vao.nexoAddon.utils.handlers.TallStringBlocksHandler;
 
 public class ShearsBreak {
 
   public static void onBlockBreak(BlockBreakEvent event) {
+    if (TemporaryBlocks.isTemporary(event.getBlock())) return;
 
     handleStringBlocks(event);
     handleChorusBlocks(event);

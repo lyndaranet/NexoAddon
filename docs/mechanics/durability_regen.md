@@ -34,6 +34,8 @@ Liegt das Item im konfigurierten `slot`, läuft pro Spieler ein wiederkehrender 
 
 > Nur die Keys, die der Loader tatsächlich liest (`ItemConfigUtil.java`, `loadDurabilityRegenMechanic`). `uses` wird von dieser Mechanic nicht ausgewertet.
 
+`xp_cost` und `cooldown_seconds` werden hier ebenfalls nicht gelesen. Optionale XP-Kosten gibt es bei der aktiven Inventar-Reparatur unter [`Mechanics.repair`](repair.md). Die passive Regeneration behält ihre bisherigen kostenlosen Intervalle; ihr Takt ist kein erfolgsabhängiger Cooldown. `worlds` und `requires` werden über MechanicLimits geprüft, ohne Nutzungen abzuziehen.
+
 ## Beispiel
 
 ```yaml

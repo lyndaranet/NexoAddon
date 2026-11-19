@@ -21,6 +21,7 @@ public record SandSmelt(List<Material> sandTypes, boolean enabled, double probab
 
         @EventHandler
         public static void onBlockBreak(BlockBreakEvent e) {
+            if (TemporaryBlocks.isTemporary(e.getBlock())) return;
             Block block = e.getBlock();
             Player player = e.getPlayer();
 

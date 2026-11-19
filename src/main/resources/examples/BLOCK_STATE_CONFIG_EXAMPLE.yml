@@ -1,0 +1,45 @@
+# One operation per item. Right-click with the main hand; materials is a mandatory Vanilla allowlist.
+stair_wand:
+  material: STICK
+  Mechanics:
+    block_state:
+      operation: rotate_facing
+      materials: [OAK_STAIRS]
+      cooldown: 1 # integer seconds, 0..86400
+      uses:
+        max: 100
+        on_empty: keep
+      worlds:
+        allow: [plots]
+
+log_wand:
+  material: STICK
+  Mechanics:
+    block_state:
+      operation: cycle_axis
+      materials: [OAK_LOG]
+      cooldown: 0
+      uses:
+        max: 100
+        on_empty: keep
+      worlds:
+        allow: [plots]
+
+door_wand:
+  material: STICK
+  Mechanics:
+    block_state:
+      operation: toggle_open
+      materials: [OAK_DOOR, OAK_TRAPDOOR]
+      cooldown: 1
+      uses:
+        max: 100
+        on_empty: keep
+      worlds:
+        allow: [plots]
+      # Optional JobSystem requirement, directly inside block_state:
+      # requires:
+      #   job: baumeister
+      #   min_level: 20
+      #   min_prestige: 0
+      #   message: '<red>Baumeister Level <level> benötigt.'

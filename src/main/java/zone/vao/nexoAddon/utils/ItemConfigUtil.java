@@ -31,12 +31,15 @@ import zone.vao.nexoAddon.items.mechanics.AreaMiningMechanic;
 import zone.vao.nexoAddon.items.mechanics.AreaMiningPlanner;
 import zone.vao.nexoAddon.items.mechanics.BetterMineMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTransformMechanic;
+import zone.vao.nexoAddon.items.mechanics.BlockStateMechanic;
+import zone.vao.nexoAddon.items.mechanics.TemporaryBlocksMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockLocatorMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTriggerLaunchMechanic;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.ContainerSortMechanic;
 import zone.vao.nexoAddon.items.mechanics.ContainerSortPlanner;
 import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
+import zone.vao.nexoAddon.items.mechanics.MobPullMechanic;
 import zone.vao.nexoAddon.items.mechanics.BeamMechanic;
 import zone.vao.nexoAddon.items.mechanics.BowMechanic;
 import zone.vao.nexoAddon.items.mechanics.ConsumableMechanic;
@@ -48,6 +51,7 @@ import zone.vao.nexoAddon.items.mechanics.JobTriggerMechanic;
 import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
 import zone.vao.nexoAddon.items.mechanics.EventTriggerMechanic;
 import zone.vao.nexoAddon.items.mechanics.IncomingDamageConfig;
+import zone.vao.nexoAddon.items.mechanics.DamageGuardMechanic;
 import zone.vao.nexoAddon.items.mechanics.GrowthMechanic;
 import zone.vao.nexoAddon.items.mechanics.ModeSwitchMechanic;
 import zone.vao.nexoAddon.items.mechanics.TotemMechanic;
@@ -186,6 +190,7 @@ public class ItemConfigUtil {
                 loadWideHoeMechanic(itemSection, mechanic);
                 loadMagnetMechanic(itemSection, mechanic);
                 loadGrapplingHookMechanic(itemSection, mechanic);
+                loadMobPullMechanic(itemSection, mechanic);
                 loadBlockLocatorMechanic(itemSection, mechanic);
                 loadSpiderManMechanic(itemSection, mechanic);
                 loadOnHitMechanic(itemSection, mechanic);
@@ -205,10 +210,13 @@ public class ItemConfigUtil {
                 loadThorMechanic(itemSection, mechanic);
                 loadBetterMineMechanic(itemSection, mechanic);
                 loadBlockTransformMechanic(itemSection, mechanic);
+                loadBlockStateMechanic(itemSection, mechanic);
+                loadTemporaryBlocksMechanic(itemSection, mechanic);
                 loadInventoryTransformMechanic(itemSection, mechanic);
                 loadContainerSortMechanic(itemSection, mechanic);
                 loadDurabilityRegenMechanic(itemSection, mechanic);
                 loadEventTriggerMechanic(itemSection, mechanic);
+                loadDamageGuardMechanic(itemSection, mechanic);
                 loadTotemMechanic(itemSection, mechanic);
                 loadGrowthMechanic(itemSection, mechanic);
                 loadModeSwitchMechanic(itemSection, mechanic);
@@ -252,7 +260,11 @@ public class ItemConfigUtil {
                 }
             }
 
-            mechanic.setRepair(ratio, fixedAmount, materials, nexoIds, materialsBlacklist, nexoIdsBlacklist);
+            int xpCost = Math.max(0, section.getInt("Mechanics.repair.xp_cost", 0));
+            int cooldown = Math.max(0, section.getInt("Mechanics.repair.cooldown_seconds", 0));
+            MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.repair"));
+            mechanic.setRepair(ratio, fixedAmount, materials, nexoIds, materialsBlacklist, nexoIdsBlacklist,
+                xpCost, cooldown, limits);
         }
     }
 
@@ -1835,6 +1847,28 @@ public class ItemConfigUtil {
         mechanic.setBetterMineMechanic(enabled, fasterMining, bonusDrops);
     }
 
+    private static void loadTemporaryBlocksMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.temporary_blocks")) return;
+        try {
+            mechanic.setTemporaryBlocksMechanic(TemporaryBlocksMechanic.fromSection(
+                section.getConfigurationSection("Mechanics.temporary_blocks")));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid temporary_blocks for item '" + section.getName()
+                + "' at Mechanics.temporary_blocks: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    private static void loadBlockStateMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.block_state")) return;
+        try {
+            mechanic.setBlockStateMechanic(BlockStateMechanic.fromSection(
+                section.getConfigurationSection("Mechanics.block_state")));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid block_state for item '" + section.getName()
+                + "' at Mechanics.block_state: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
     private static void loadBlockTransformMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.block_transform")) {
             return;
@@ -2097,6 +2131,32 @@ public class ItemConfigUtil {
         }
     }
 
+    private static void loadMobPullMechanic(ConfigurationSection section, Mechanics mechanic) {
+        ConfigurationSection base = section.getConfigurationSection("Mechanics.mob_pull");
+        if (base == null) return;
+        try {
+            Set<EntityType> entities = new HashSet<>();
+            if (base.contains("entities") && !base.isList("entities")) throw new IllegalArgumentException("entities must be a list");
+            for (Object entry : base.getList("entities", List.of())) {
+                if (!(entry instanceof String name)) throw new IllegalArgumentException("entities entries must be entity names");
+                EntityType type = EntityType.valueOf(name.toUpperCase(Locale.ROOT));
+                if (type.getEntityClass() == null || !org.bukkit.entity.Mob.class.isAssignableFrom(type.getEntityClass())) {
+                    throw new IllegalArgumentException("Not a Mob entity type: " + name);
+                }
+                entities.add(type);
+            }
+            for (String key : List.of("range", "strength", "min_distance", "max_velocity")) {
+                if (base.contains(key) && !(base.get(key) instanceof Number)) throw new IllegalArgumentException(key + " must be numeric");
+            }
+            mechanic.setMobPullMechanic(new MobPullMechanic(base.getDouble("range", 16), base.getDouble("strength", 1),
+                base.getDouble("min_distance", 2), base.getDouble("max_velocity", 2), entities,
+                parseCooldownSeconds(base, "cooldown", 5), MechanicLimits.fromSection(base)));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid mob_pull for '" + section.getName()
+                + "' - mechanic not loaded: " + error.getMessage());
+        }
+    }
+
     private static void loadPortableInventoryMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.portable_inventory")) {
             return;
@@ -2157,6 +2217,11 @@ public class ItemConfigUtil {
         MechanicLimits limits = MechanicLimits.fromSection(section.getConfigurationSection("Mechanics.durability_regen"));
 
         mechanic.setDurabilityRegenMechanic(slot, target, intervalSeconds, amount, excludeSelf, whitelist, blacklist, limits);
+    }
+
+    private static void loadDamageGuardMechanic(ConfigurationSection section, Mechanics mechanic) {
+        mechanic.setDamageGuardMechanic(DamageGuardMechanic.load(section, mechanic.getId(),
+            message -> NexoAddon.getInstance().getLogger().warning(message)));
     }
 
     private static void loadEventTriggerMechanic(ConfigurationSection section, Mechanics mechanic) {

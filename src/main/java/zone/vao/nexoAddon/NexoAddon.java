@@ -35,6 +35,8 @@ import zone.vao.nexoAddon.events.player.PlayerMovementListener;
 import zone.vao.nexoAddon.items.Components;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.Dash;
+import zone.vao.nexoAddon.items.mechanics.TemporaryBlocks;
+import zone.vao.nexoAddon.items.mechanics.TemporaryBlocksGuard;
 import zone.vao.nexoAddon.populators.CustomChunkGenerator;
 import zone.vao.nexoAddon.populators.orePopulator.CustomOrePopulator;
 import zone.vao.nexoAddon.populators.orePopulator.Ore;
@@ -74,6 +76,7 @@ public final class NexoAddon extends JavaPlugin {
     public FoliaLib foliaLib;
     private boolean packeteventsLoaded = false;
     private boolean mythicMobsLoaded = false;
+    private TemporaryBlocks temporaryBlocks;
     private ParticleEffectManager particleEffectManager;
     private final Map<Location, WrappedTask> particleTasks = new HashMap<>();
     @Setter
@@ -107,7 +110,9 @@ public final class NexoAddon extends JavaPlugin {
             mythicMobsLoaded = true;
         }
 
+        temporaryBlocks = new TemporaryBlocks(this);
         registerEvents();
+        Bukkit.getWorlds().forEach(temporaryBlocks::loadedWorld);
         particleEffectManager = new ParticleEffectManager();
         particleEffectManager.startAuraEffectTask();
         Dash.DashListener.startCooldownCleanup();
@@ -117,6 +122,7 @@ public final class NexoAddon extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (temporaryBlocks != null) temporaryBlocks.close(); // chunk PDC remains authoritative across restart
         bossBars.values().forEach(BossBarUtil::removeBar);
         clearPopulators();
       if (packeteventsLoaded) {
@@ -217,6 +223,7 @@ public final class NexoAddon extends JavaPlugin {
     }
 
     private void registerEvents() {
+        registerEvent(new TemporaryBlocksGuard(temporaryBlocks));
         registerEvent(new NexoItemsLoadedListener());
         registerEvent(new PlayerMovementListener());
         registerEvent(new NexoFurnitureBreakListener());

@@ -27,6 +27,7 @@ public record SpawnerBreak(double probability, boolean dropExperience) {
 
         @EventHandler
         public static void onBlockBreak(BlockBreakEvent e) {
+            if (TemporaryBlocks.isTemporary(e.getBlock())) return;
             if (e.getBlock().getType() != Material.SPAWNER) {
                 return;
             }

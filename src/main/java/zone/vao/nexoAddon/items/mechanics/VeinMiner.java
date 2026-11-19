@@ -43,6 +43,7 @@ public record VeinMiner(int distance, boolean toggleable, boolean sameMaterial, 
 
         @EventHandler
         public static void onBreak(BlockBreakEvent event) {
+            if (event.isCancelled() || TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             ItemStack tool = player.getInventory().getItemInMainHand();
 
@@ -217,7 +218,7 @@ public record VeinMiner(int distance, boolean toggleable, boolean sameMaterial, 
         }
 
         private static boolean isUnbreakableBlock(Player player, Block block) {
-            return block.isLiquid()
+            return TemporaryBlocks.isTemporary(block) || block.isLiquid()
                    || BlockUtil.UNBREAKABLE_BLOCKS.contains(block.getType())
                    || !ProtectionLib.canBreak(player, block.getLocation());
         }

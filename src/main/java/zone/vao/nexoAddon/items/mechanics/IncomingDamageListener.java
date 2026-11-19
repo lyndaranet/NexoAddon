@@ -55,6 +55,20 @@ public final class IncomingDamageListener implements Listener {
     private final LongSupplier clock;
     private final DoubleSupplier random;
     private final BiPredicate<Player, PotionEffect> applyEffect;
+    private java.util.function.Consumer<EntityDamageEvent> settleGuard = event -> {};
+
+    public IncomingDamageListener(DamageGuardListener guard) {
+        this();
+        settleGuard = guard::beforeReactions;
+    }
+
+    IncomingDamageListener(Function<ItemStack, String> itemId, Function<String, EventTriggerMechanic> mechanics,
+                           Function<ItemStack, Object> identity, BiConsumer<Player, Runnable> later,
+                           LongSupplier clock, DoubleSupplier random, BiPredicate<Player, PotionEffect> applyEffect,
+                           DamageGuardListener guard) {
+        this(itemId, mechanics, identity, later, clock, random, applyEffect);
+        settleGuard = guard::beforeReactions;
+    }
 
     public IncomingDamageListener() {
         this(NexoItems::idFromItem, id -> {
@@ -103,6 +117,7 @@ public final class IncomingDamageListener implements Listener {
     }
 
     private void complete(EntityDamageEvent event, Player player, Object session, List<Equipped> equipped) {
+        settleGuard.accept(event);
         UUID playerId = player.getUniqueId();
         double damage = event.getFinalDamage();
         if (sessions.get(playerId) != session || !alive(player) || event.isCancelled()
@@ -166,7 +181,7 @@ public final class IncomingDamageListener implements Listener {
         return player.isOnline() && player.isValid() && !player.isDead() && player.getHealth() > 0;
     }
 
-    private static boolean debitPrepared(MechanicLimits limits, ItemStack original, ItemStack charged,
+    static boolean debitPrepared(MechanicLimits limits, ItemStack original, ItemStack charged,
                                          MechanicLimits.UseResult result) {
         if (!limits.hasUses()) return true;
         if (result == MechanicLimits.UseResult.USED || (result == MechanicLimits.UseResult.LAST_USE

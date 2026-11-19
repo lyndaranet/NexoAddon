@@ -420,7 +420,7 @@ class IncomingDamageListenerTest {
         verify(player, times(2)).addPotionEffect(any());
     }
 
-    private static final class Stack {
+    static final class Stack {
         final ItemStack item = mock(ItemStack.class);
         ItemMeta meta = metadata(new HashMap<>());
         int amount;
@@ -433,6 +433,7 @@ class IncomingDamageListenerTest {
             doAnswer(call -> { this.amount = call.getArgument(0); return null; }).when(item).setAmount(anyInt());
             // Bukkit returns a detached metadata copy, not a live view of the inventory item.
             when(item.getItemMeta()).thenAnswer(call -> this.meta.clone());
+            when(item.hasItemMeta()).thenReturn(true);
             when(item.setItemMeta(any())).thenAnswer(call -> {
                 if (!acceptMeta) return false;
                 this.meta = call.getArgument(0);

@@ -62,6 +62,7 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
         }
 
         boolean matches(Block block) {
+            if (TemporaryBlocks.isTemporary(block)) return false;
             if (nexoId != null) {
                 return isNexoBlock(block, nexoId);
             }

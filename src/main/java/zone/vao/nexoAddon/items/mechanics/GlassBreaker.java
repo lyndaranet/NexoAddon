@@ -67,6 +67,7 @@ public record GlassBreaker(List<Material> glassTypes, List<String> nexoGlassType
 
         @EventHandler(priority = EventPriority.HIGH)
         public void onBlockDamage(BlockDamageEvent event) {
+            if (TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             Block block = event.getBlock();
             ItemStack tool = player.getInventory().getItemInMainHand();

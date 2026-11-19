@@ -26,6 +26,7 @@ import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.mechanics.BedrockBreak;
+import zone.vao.nexoAddon.items.mechanics.TemporaryBlocks;
 import zone.vao.nexoAddon.utils.EventUtil;
 
 public class BlockHardnessHandler implements PacketListener {
@@ -114,6 +115,7 @@ public class BlockHardnessHandler implements PacketListener {
           stopBreaking(location, digging);
           if (EventUtil.callEvent(new BlockBreakEvent(block, player)) && ProtectionLib.canBreak(player, location)) {
             Bukkit.getScheduler().runTask(NexoAddon.getInstance(), () -> {
+              if (TemporaryBlocks.isTemporary(block)) return;
               if(Math.random() <= probability)
                 block.getWorld().dropItemNaturally(location, new ItemStack(Material.BEDROCK));
               block.breakNaturally();

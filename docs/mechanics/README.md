@@ -50,8 +50,11 @@ Utility-Mechaniken, die den Umgang mit einzelnen Items komfortabler machen.
 | Mechanic | Beschreibung |
 |---|---|
 | [Repair](repair.md) | Repariert ein Item, wenn ein Reparatur-Item per Linksklick darauf abgelegt wird. |
+| [Mob Pull](mob_pull.md) | Zieht per Rechtsklick genau einen anvisierten Mob heran; mit begrenztem Impuls und Schutzprüfung über den Zugweg. |
 | [Container Sort](container_sort.md) | Sortiert Truhen, Doppelkisten und Fässer per Rechtsklick unter Beachtung der Containerrechte. |
 | [Block Locator](block_locator.md) | Sucht per Rechtsklick budgetiert nach dem nächsten Vanilla- oder exakten Nexo-Zielblock in geladenen Chunks. |
+| [Block State](block_state.md) | Dreht Facing, wechselt Achsen oder schaltet Openable-Zustände an erlaubten Vanilla-Blöcken; Türen werden als Paar geprüft. |
+| [Temporary Blocks](temporary_blocks.md) | Ersetzt Vanilla-Blöcke oder setzt Plattformen/Linien auf Zeit, mit persistierter Wiederherstellung und Ressourcensperre. |
 | [Enchantify](enchantify.md) | Überträgt fest konfigurierte Verzauberungen auf ein anderes Item. |
 | [BottledExp](bottledexp.md) | Wandelt Spieler-Erfahrung per Klick in Erfahrungsflaschen um. |
 | [AutoCatch](autocatch.md) | Automatisiert das Angeln (Anschlag bei Biss, optional automatisches Neuauswerfen). |
@@ -93,6 +96,7 @@ Einfache, nicht Trigger-basierte Kampf-Ergänzungen.
 |---|---|
 | [LifeSteal](lifesteal.md) | Heilt bei Treffern um einen Prozentsatz des verursachten Schadens. |
 | [On Hit](on_hit.md) | Verpasst dem Ziel bei Nahkampftreffern konfigurierte Statuseffekte. |
+| [Damage Guard](damage_guard.md) | Reduziert oder fängt eingehenden Spielerschaden über ausgerüstete Items mit exemplarabhängigen Nutzungen ab. |
 | [Area Mining](area_mining.md) | Baut beim Abbau zusätzliche Blöcke in einer konfigurierten Form (Linie, Ader, Fläche) mit ab. |
 
 ## MMO-Ability-Baukasten

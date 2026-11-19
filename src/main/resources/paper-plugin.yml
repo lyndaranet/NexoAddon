@@ -71,3 +71,7 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    MysticRifts:
+      load: BEFORE
+      required: false
+      join-classpath: true

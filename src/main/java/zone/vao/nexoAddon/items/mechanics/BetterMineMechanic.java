@@ -83,6 +83,7 @@ public record BetterMineMechanic(boolean enabled, @Nullable FasterMining fasterM
 
         @EventHandler
         public void onBlockDropItem(BlockDropItemEvent event) {
+            if (TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             BetterMineMechanic mechanic = resolve(player.getInventory().getItemInMainHand());
             if (mechanic == null || !mechanic.enabled()) {

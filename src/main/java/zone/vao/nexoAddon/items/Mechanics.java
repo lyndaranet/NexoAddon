@@ -55,6 +55,7 @@ public class Mechanics {
     private WideHoe wideHoe;
     private Magnet magnet;
     private GrapplingHook grapplingHook;
+    private MobPullMechanic mobPullMechanic;
     private BlockLocatorMechanic blockLocatorMechanic;
     private SpiderMan spiderMan;
     private OnHitMechanic onHitMechanic;
@@ -74,11 +75,15 @@ public class Mechanics {
     private ThorMechanic thorMechanic;
     private BetterMineMechanic betterMineMechanic;
     private BlockTransformMechanic blockTransformMechanic;
+    private BlockStateMechanic blockStateMechanic;
+    private TemporaryBlocksMechanic temporaryBlocksMechanic;
     private InventoryTransformMechanic inventoryTransformMechanic;
     private ContainerSortMechanic containerSortMechanic;
     private DurabilityRegenMechanic durabilityRegenMechanic;
     private EventTriggerMechanic eventTriggerMechanic;
     private TotemMechanic totemMechanic;
+    private DamageGuardMechanic damageGuardMechanic;
+
     private GrowthMechanic growthMechanic;
     private ModeSwitchMechanic modeSwitchMechanic;
     private PortableInventoryMechanic portableInventoryMechanic;
@@ -92,6 +97,13 @@ public class Mechanics {
     public void setRepair(double ration, int fixedAmount, List<Material> materials, List<String> nexoIds,
         List<Material> materialsBlacklist, List<String> nexoIdsBlacklist) {
         this.repair = new Repair(ration, fixedAmount, materials, nexoIds, materialsBlacklist, nexoIdsBlacklist);
+    }
+
+    public void setRepair(double ratio, int fixedAmount, List<Material> materials, List<String> nexoIds,
+        List<Material> materialsBlacklist, List<String> nexoIdsBlacklist, int xpCost, int cooldownSeconds,
+        MechanicLimits limits) {
+        this.repair = new Repair(ratio, fixedAmount, materials, nexoIds, materialsBlacklist, nexoIdsBlacklist,
+            xpCost, cooldownSeconds, limits);
     }
 
     public void setBigMining(int radius, int depth, boolean switchable, List<Material> materials, Sound sound) {
@@ -413,8 +425,20 @@ public class Mechanics {
             successMessage, missingMessage, noSpaceMessage, limits);
     }
 
+    public void setBlockStateMechanic(BlockStateMechanic mechanic) {
+        this.blockStateMechanic = mechanic;
+    }
+
+    public void setTemporaryBlocksMechanic(TemporaryBlocksMechanic mechanic) {
+        this.temporaryBlocksMechanic = mechanic;
+    }
+
     public void setContainerSortMechanic(ContainerSortMechanic mechanic) {
         this.containerSortMechanic = mechanic;
+    }
+
+    public void setMobPullMechanic(MobPullMechanic mechanic) {
+        this.mobPullMechanic = mechanic;
     }
 
     public void setBlockLocatorMechanic(BlockLocatorMechanic mechanic) {
@@ -436,6 +460,10 @@ public class Mechanics {
     public void setEventTriggerMechanic(EventTriggerMechanic.OnKill onKill,
         EventTriggerMechanic.DamageModifier damageModifier, EventTriggerMechanic.OnDamage onDamage) {
         this.eventTriggerMechanic = new EventTriggerMechanic(onKill, damageModifier, onDamage);
+    }
+
+    public void setDamageGuardMechanic(DamageGuardMechanic damageGuardMechanic) {
+        this.damageGuardMechanic = damageGuardMechanic;
     }
 
     public void setTotemMechanic(String slot, double healTo, int invulnerableTicks, int cooldownSeconds,
@@ -525,6 +553,7 @@ public class Mechanics {
         Magnet.MagnetListener.startMagnetTask();
 
         registerListener(new GrapplingHook.GrapplingHookListener(), plugin);
+        registerListener(new MobPullMechanic.MobPullListener(), plugin);
         registerListener(new BlockLocatorListener(), plugin);
 
         SpiderMan.SpiderManListener spiderManListener = new SpiderMan.SpiderManListener();
@@ -550,11 +579,15 @@ public class Mechanics {
         registerListener(new ThorMechanic.ThorMechanicListener(), plugin);
         registerListener(new BetterMineMechanic.BetterMineMechanicListener(), plugin);
         registerListener(new BlockTransformMechanic.BlockTransformMechanicListener(), plugin);
+        registerListener(new BlockStateListener(), plugin);
+        registerListener(new TemporaryBlocksListener(plugin, plugin.getTemporaryBlocks()), plugin);
         registerListener(new InventoryTransformMechanic.InventoryTransformMechanicListener(), plugin);
         registerListener(new ContainerSortMechanic.ContainerSortMechanicListener(), plugin);
         registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);
         registerListener(new EventTriggerMechanic.EventTriggerMechanicListener(), plugin);
-        registerListener(new IncomingDamageListener(), plugin);
+        DamageGuardListener damageGuard = new DamageGuardListener();
+        registerListener(damageGuard, plugin);
+        registerListener(new IncomingDamageListener(damageGuard), plugin);
         registerListener(new TotemMechanic.TotemMechanicListener(), plugin);
         registerListener(new GrowthMechanic.GrowthMechanicListener(), plugin);
         registerListener(new ModeSwitchMechanic.ModeSwitchMechanicListener(), plugin);

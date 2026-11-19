@@ -45,6 +45,7 @@ public record BigMining(int radius, int depth, boolean switchable, List<Material
 
         @EventHandler
         public static void onBreak(BlockBreakEvent event) {
+            if (event.isCancelled() || TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
 
             if (player.hasMetadata("multibreak_active")) {
@@ -146,6 +147,7 @@ public record BigMining(int radius, int depth, boolean switchable, List<Material
         }
 
         private static void attemptBlockBreak(Player player, Block block, ItemStack tool, BigMining mechanic) {
+            if (TemporaryBlocks.isTemporary(block)) return;
             NexoAddon.getInstance().getFoliaLib().getScheduler().runAsync(attempt -> {
                 if (isUnbreakableBlock(player, block)) {
                     return;
@@ -177,7 +179,7 @@ public record BigMining(int radius, int depth, boolean switchable, List<Material
         }
 
         private static boolean isUnbreakableBlock(Player player, Block block) {
-            return block.isLiquid()
+            return TemporaryBlocks.isTemporary(block) || block.isLiquid()
                    || BlockUtil.UNBREAKABLE_BLOCKS.contains(block.getType())
                    || !ProtectionLib.canBreak(player, block.getLocation());
         }

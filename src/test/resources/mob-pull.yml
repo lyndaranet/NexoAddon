@@ -1,0 +1,15 @@
+mob_pull_wand:
+  material: STICK
+  Mechanics:
+    mob_pull:
+      range: 16
+      strength: 1.2
+      min_distance: 2
+      max_velocity: 2
+      entities: [ZOMBIE, SKELETON, COW]
+      cooldown: 5s
+      uses:
+        max: 3
+        on_empty: keep
+      worlds:
+        deny: []

@@ -1,0 +1,15 @@
+# Zum Staging in eine Nexo-Item-Datei kopieren; uses-Items nicht stapeln.
+xp_repair_kit:
+  material: PAPER
+  Mechanics:
+    repair:
+      fixed_amount: 50
+      xp_cost: 25              # Erfahrungspunkte, keine Level; fehlt/0 = kostenlos
+      cooldown_seconds: 10     # pro Spieler und Nexo-ID, nur nach Erfolg
+      whitelist: [DIAMOND_PICKAXE, IRON_SWORD]
+      blacklist: [ELYTRA]
+      uses:
+        max: 3
+        on_empty: keep         # ersetzt den alten Item-/Haltbarkeitsverbrauch
+      worlds:
+        deny: []

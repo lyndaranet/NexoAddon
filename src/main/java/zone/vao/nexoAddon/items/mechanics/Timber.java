@@ -61,6 +61,7 @@ public record Timber(int limit, int maxHeight, boolean toggleable, boolean break
 
         @EventHandler
         public static void onBreak(BlockBreakEvent event) {
+            if (event.isCancelled() || TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             ItemStack tool = player.getInventory().getItemInMainHand();
 
@@ -270,7 +271,7 @@ public record Timber(int limit, int maxHeight, boolean toggleable, boolean break
         }
 
         private static boolean isUnbreakableBlock(Player player, Block block) {
-            return block.isLiquid()
+            return TemporaryBlocks.isTemporary(block) || block.isLiquid()
                    || BlockUtil.UNBREAKABLE_BLOCKS.contains(block.getType())
                    || !ProtectionLib.canBreak(player, block.getLocation());
         }

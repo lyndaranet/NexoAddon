@@ -152,6 +152,7 @@ public record InfiniteFluidBucket(boolean enabled, int uses, String waterLore, S
                 if (face == BlockFace.SELF) return;
 
                 Block targetBlock = clickedBlock.getRelative(face);
+                if (TemporaryBlocks.isTemporary(targetBlock)) return;
 
                 if (!ProtectionLib.canBuild(player, targetBlock.getLocation())) {
                     event.setCancelled(true);
