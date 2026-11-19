@@ -1,5 +1,6 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import zone.vao.nexoAddon.utils.Messages;
 import com.nexomc.nexo.api.NexoItems;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -34,14 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Right-click a physical chest/barrel. No item is ever recreated from Material or a Nexo builder. */
 public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldownSeconds, String permission,
                                    Sound sound, Map<String, String> messages, MechanicLimits limits) {
-    public static final Map<String, String> DEFAULT_MESSAGES = Map.of(
-        "success", "<green>Container sortiert.",
-        "unchanged", "<gray>Der Container ist bereits sortiert.",
-        "denied", "<red>Du darfst diesen Container nicht sortieren.",
-        "changed", "<yellow>Der Container wurde verändert. Bitte erneut versuchen.",
-        "empty", "<red>Keine Nutzungen mehr verfügbar.",
-        "cooldown", "<red>Noch <bold>{0}s</bold> Cooldown!");
-
     static final ContainerSortPlanner.Stacks<ItemStack> STACKS = new ContainerSortPlanner.Stacks<>() {
         public boolean empty(ItemStack stack) {
             return stack == null || stack.getType().isAir() || stack.getAmount() <= 0;
@@ -185,27 +178,10 @@ public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldown
         }
     }
 
-    /** Uses Lyndara's LanguagePlayer when available; per-item MiniMessage overrides follow inventory_transform. */
+    /** Item-Override aus der Config hat Vorrang vor dem Language-System. */
     private void message(Player player, String name, Object... args) {
-        String text = messages.get(name);
-        if (text == null) {
-            String key = "nexoaddon.container_sort." + name;
-            Plugin language = Bukkit.getPluginManager().getPlugin("language-spigot");
-            if (language != null && language.isEnabled()) {
-                try {
-                    Class<?> type = Class.forName("fyi.tiko.language.player.LanguagePlayer", true,
-                        language.getClass().getClassLoader());
-                    Object translated = type.getMethod("getMessage", String.class, Object[].class)
-                        .invoke(type.getMethod("of", Player.class).invoke(null, player), key, args);
-                    if (translated instanceof String result && !result.contains(key)) text = result;
-                } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
-                    // Localization failure cannot affect authorization or the completed transaction.
-                }
-            }
-            if (text == null) text = DEFAULT_MESSAGES.get(name);
-        }
-        if (text == null || text.isBlank()) return;
-        for (int i = 0; i < args.length; i++) text = text.replace("{" + i + "}", String.valueOf(args[i]));
-        player.sendActionBar(MiniMessage.miniMessage().deserialize(text));
+        String override = messages.get(name);
+        if (override != null) Messages.sendText(player, override, args);
+        else Messages.send(player, "container_sort." + name, args);
     }
 }

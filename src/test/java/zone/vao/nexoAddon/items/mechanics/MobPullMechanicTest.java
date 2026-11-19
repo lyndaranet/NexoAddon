@@ -23,7 +23,7 @@ import io.papermc.paper.event.entity.EntityMoveEvent;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.MobPullMechanic.MobPullListener;
 import zone.vao.nexoAddon.items.mechanics.MobPullMechanic.MobPullListener.Result;
-import zone.vao.nexoAddon.utils.ItemConfigUtil;
+import zone.vao.nexoAddon.utils.config.CombatLoaders;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -235,7 +235,7 @@ class MobPullMechanicTest {
         try (var reader = new InputStreamReader(getClass().getResourceAsStream("/mob-pull.yml"), StandardCharsets.UTF_8)) {
             config = YamlConfiguration.loadConfiguration(reader);
         }
-        var load = ItemConfigUtil.class.getDeclaredMethod("loadMobPullMechanic",
+        var load = CombatLoaders.class.getDeclaredMethod("loadMobPullMechanic",
             org.bukkit.configuration.ConfigurationSection.class, Mechanics.class);
         load.setAccessible(true);
         Mechanics mechanics = new Mechanics("mob_pull_wand");

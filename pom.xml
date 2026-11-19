@@ -139,6 +139,11 @@
 
     <repositories>
         <repository>
+            <!-- Id muss zu einem server-Eintrag in ~/.m2/settings.xml passen -->
+            <id>lyndara-repo-private</id>
+            <url>https://repo.tiko.fyi/private</url>
+        </repository>
+        <repository>
             <id>papermc</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
@@ -206,6 +211,12 @@
     </dependencyManagement>
 
     <dependencies>
+        <dependency>
+            <groupId>net.lyndara</groupId>
+            <artifactId>dbm-spigot</artifactId>
+            <version>1.0.0</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

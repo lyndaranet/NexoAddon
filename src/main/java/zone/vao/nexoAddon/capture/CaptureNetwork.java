@@ -4,10 +4,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
-import javax.sql.DataSource;
 import java.util.UUID;
 
-/** Runtime contracts verified against the local Lyndara DBM and HuskSync 3.9 source. */
+/** HuskSync-Verträge (LOCKSTEP, Inventar-Sync, Server-Name), geprüft gegen HuskSync 3.9. */
 final class CaptureNetwork {
     private final Plugin sync;
     CaptureNetwork() throws ReflectiveOperationException {
@@ -36,18 +35,5 @@ final class CaptureNetwork {
         verifySettings();
         return Boolean.FALSE.equals(sync.getClass().getMethod("isLocked",UUID.class).invoke(sync,p.getUniqueId()))
             && Boolean.FALSE.equals(sync.getClass().getMethod("isDisabling").invoke(sync));
-    }
-    static DataSource database() throws ReflectiveOperationException {
-        for (Plugin p : Bukkit.getPluginManager().getPlugins()) {
-            if (!p.isEnabled()) continue;
-            Class<?> type;
-            try { type = Class.forName("net.lyndara.dbm.spigot.DbmPlugin",true,p.getClass().getClassLoader()); }
-            catch (ClassNotFoundException e) { continue; }
-            Object provider = type.getMethod("databaseProvider").invoke(null);
-            if (!Boolean.TRUE.equals(provider.getClass().getMethod("connected").invoke(provider)))
-                throw new IllegalStateException("Lyndara DBM disconnected");
-            return (DataSource)provider.getClass().getMethod("source").invoke(provider);
-        }
-        throw new IllegalStateException("Lyndara DbmPlugin unavailable");
     }
 }

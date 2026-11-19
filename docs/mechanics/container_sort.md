@@ -18,7 +18,7 @@
 | `messages.cooldown` | Language / deutscher Fallback | Restzeit; `{0}` = aufgerundete Sekunden. |
 | `uses`, `worlds`, `requires` | unbegrenzt / keine Einschränkung | Unveränderte [MechanicLimits](../_limits.md), einschließlich Job-/Level-/Prestige-Voraussetzungen. |
 
-Ein leerer `messages.*`-String unterdrückt die Meldung. Ohne Override wird optional `language-spigot` über dessen `LanguagePlayer`-API wie in `virtual-storage` verwendet: Keys `nexoaddon.container_sort.<name>`. Die DE-/EN-Einträge stehen in [`container_sort_languages.sql`](../../src/main/resources/container_sort_languages.sql) und müssen in die bestehende Language-Datenbank importiert werden. Ohne Language bzw. bei fehlendem Key gilt der deutsche Fallback. NexoAddon hatte bisher keine eigene Language-Abstraktion; andere Mechanics verwenden direkte MiniMessages.
+Ein leerer `messages.*`-String unterdrückt die Meldung. Ohne Override wird optional `language-spigot` über dessen `LanguagePlayer`-API wie in `virtual-storage` verwendet: Keys `nexoaddon.container_sort.<name>`. Die DE-/EN-Einträge stehen in [`languages.sql`](../../src/main/resources/languages.sql) und müssen in die bestehende Language-Datenbank importiert werden. Ohne Language bzw. bei fehlendem Key gilt der deutsche Fallback. NexoAddon hatte bisher keine eigene Language-Abstraktion; andere Mechanics verwenden direkte MiniMessages.
 
 ## Zwei Testkonfigurationen
 

@@ -1,17 +1,26 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 
-/** Incremental cylinder scan. Only the current chunk is visited; no volume-sized position list. */
+/**
+ * Incremental cylinder scan. Only the current chunk is visited; no volume-sized position list.
+ * Chunks are visited nearest-first and the scan ends as soon as no remaining chunk can contain a closer match.
+ */
 public final class BlockLocatorScan {
     public record Position(int x, int y, int z) {
         public int chunkX() { return x >> 4; }
         public int chunkZ() { return z >> 4; }
     }
 
+    private record ChunkSlot(int chunkX, int chunkZ, double minDistanceSquared) {}
+
     private final double originX, originY, originZ;
     private final int radius, minX, maxX, minY, maxY, minZ, maxZ;
-    private int chunkX, chunkZ, x, y, z;
+    private final List<ChunkSlot> chunks;
+    private int index, x, y, z;
     private boolean done;
     private Position best;
     private double bestDistance = Double.POSITIVE_INFINITY;
@@ -28,10 +37,9 @@ public final class BlockLocatorScan {
         maxZ = (int) Math.floor(originZ + radius - 0.5);
         minY = Math.max(worldMinY, (int) Math.floor(originY) - verticalRange);
         maxY = Math.min(worldMaxY - 1, (int) Math.floor(originY) + verticalRange);
-        chunkX = minX >> 4;
-        chunkZ = minZ >> 4;
-        resetChunk();
-        done = minY > maxY;
+        chunks = nearestFirst();
+        done = minY > maxY || chunks.isEmpty();
+        if (!done) resetChunk();
     }
 
     public boolean done() { return done; }
@@ -41,9 +49,9 @@ public final class BlockLocatorScan {
     /** Called on the owning region only. Every enumerated position, including cylinder rejects, costs budget. */
     public int stepChunk(int budget, Predicate<Position> matches) {
         if (budget < 1) throw new IllegalArgumentException("budget must be positive");
-        int initialChunkX = chunkX, initialChunkZ = chunkZ;
+        int initialIndex = index;
         int examined = 0;
-        while (!done && chunkX == initialChunkX && chunkZ == initialChunkZ && examined < budget) {
+        while (!done && index == initialIndex && examined < budget) {
             Position position = next();
             examined++;
             double dx = x + 0.5 - originX, dz = z + 0.5 - originZ;
@@ -63,25 +71,48 @@ public final class BlockLocatorScan {
     /** Skip an unloaded chunk without obtaining a Chunk or reading any blocks. */
     public void skipChunk() {
         if (done) return;
-        if (++chunkZ > (maxZ >> 4)) {
-            chunkZ = minZ >> 4;
-            if (++chunkX > (maxX >> 4)) { done = true; return; }
+        if (++index >= chunks.size()) {
+            done = true;
+            return;
+        }
+        // Strict comparison: an equally distant block in a later chunk could still win the stable tie-break.
+        if (best != null && bestDistance < chunks.get(index).minDistanceSquared()) {
+            done = true;
+            return;
         }
         resetChunk();
     }
 
+    private List<ChunkSlot> nearestFirst() {
+        List<ChunkSlot> slots = new ArrayList<>();
+        for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+            for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+                double fromX = Math.max(minX, cx << 4) + 0.5, toX = Math.min(maxX, (cx << 4) + 15) + 0.5;
+                double fromZ = Math.max(minZ, cz << 4) + 0.5, toZ = Math.min(maxZ, (cz << 4) + 15) + 0.5;
+                double dx = Math.max(Math.max(fromX - originX, originX - toX), 0);
+                double dz = Math.max(Math.max(fromZ - originZ, originZ - toZ), 0);
+                slots.add(new ChunkSlot(cx, cz, dx * dx + dz * dz));
+            }
+        }
+        slots.sort(Comparator.comparingDouble(ChunkSlot::minDistanceSquared)
+            .thenComparingInt(ChunkSlot::chunkX).thenComparingInt(ChunkSlot::chunkZ));
+        return slots;
+    }
+
     private void resetChunk() {
-        x = Math.max(minX, chunkX << 4);
-        z = Math.max(minZ, chunkZ << 4);
+        ChunkSlot slot = chunks.get(index);
+        x = Math.max(minX, slot.chunkX() << 4);
+        z = Math.max(minZ, slot.chunkZ() << 4);
         y = minY;
     }
 
     private void advance() {
+        ChunkSlot slot = chunks.get(index);
         if (++y <= maxY) return;
         y = minY;
-        if (++z <= Math.min(maxZ, (chunkZ << 4) + 15)) return;
-        z = Math.max(minZ, chunkZ << 4);
-        if (++x <= Math.min(maxX, (chunkX << 4) + 15)) return;
+        if (++z <= Math.min(maxZ, (slot.chunkZ() << 4) + 15)) return;
+        z = Math.max(minZ, slot.chunkZ() << 4);
+        if (++x <= Math.min(maxX, (slot.chunkX() << 4) + 15)) return;
         skipChunk();
     }
 

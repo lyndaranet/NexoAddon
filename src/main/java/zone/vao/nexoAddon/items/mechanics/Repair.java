@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import zone.vao.nexoAddon.utils.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -51,11 +51,11 @@ public record Repair(double ratio, int fixedAmount, List<Material> materials, Li
       Attempt attempt = activate(player, cursorItem, currentItem, repairItemId, repair, event, System.currentTimeMillis());
       if (attempt.result() != Result.SUCCESS) {
         if (attempt.result() == Result.INSUFFICIENT_XP) {
-          message(player, "not_enough_xp", "<red>Du brauchst {0} Erfahrungspunkte.", repair.xpCost());
+          Messages.send(player, "repair.not_enough_xp", repair.xpCost());
         } else if (attempt.result() == Result.EMPTY) {
-          message(player, "empty", "<red>Keine Nutzungen mehr verfügbar.");
+          Messages.send(player, "repair.empty");
         } else if (attempt.result() == Result.COOLDOWN) {
-          message(player, "cooldown", "<red>Noch <bold>{0}s</bold> Cooldown!", attempt.remainingSeconds());
+          Messages.send(player, "repair.cooldown", attempt.remainingSeconds());
         }
         return;
       }
@@ -213,26 +213,6 @@ public record Repair(double ratio, int fixedAmount, List<Material> materials, Li
         }
       }
       return true;
-    }
-
-    /** Same optional Lyndara Language integration as container_sort. */
-    private static void message(Player player, String name, String fallback, Object... args) {
-      String text = fallback;
-      String key = "nexoaddon.repair." + name;
-      Plugin language = Bukkit.getPluginManager().getPlugin("language-spigot");
-      if (language != null && language.isEnabled()) {
-        try {
-          Class<?> type = Class.forName("fyi.tiko.language.player.LanguagePlayer", true,
-              language.getClass().getClassLoader());
-          Object translated = type.getMethod("getMessage", String.class, Object[].class)
-              .invoke(type.getMethod("of", Player.class).invoke(null, player), key, args);
-          if (translated instanceof String result && !result.contains(key)) text = result;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
-          // Language failures cannot change the transaction result.
-        }
-      }
-      for (int i = 0; i < args.length; i++) text = text.replace("{" + i + "}", String.valueOf(args[i]));
-      if (!text.isBlank()) player.sendActionBar(MiniMessage.miniMessage().deserialize(text));
     }
   }
 }

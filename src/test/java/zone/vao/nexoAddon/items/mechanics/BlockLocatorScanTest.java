@@ -75,4 +75,18 @@ class BlockLocatorScanTest {
         complete(scan, Set.of(new Position(14, 64, 14)));
         assertNull(scan.best());
     }
+
+    @Test void adjacentMatchEndsTheScanBeforeTheFarChunksAreRead() {
+        var scan = new BlockLocatorScan(0.5, 64.5, 0.5, 48, 2, -64, 320);
+        int[] reads = {0};
+        while (!scan.done()) scan.stepChunk(4096, p -> { reads[0]++; return p.equals(new Position(1, 64, 0)); });
+        assertEquals(new Position(1, 64, 0), scan.best());
+        assertTrue(reads[0] < 49 * 256 * 5 / 4, "far chunks must not be scanned, read " + reads[0]);
+    }
+
+    @Test void equallyDistantMatchInALaterChunkStillWinsTheStableTieBreak() {
+        var scan = new BlockLocatorScan(0.5, 64.5, 0.5, 8, 0, -64, 320);
+        complete(scan, Set.of(new Position(-1, 64, 0), new Position(1, 64, 0)));
+        assertEquals(new Position(-1, 64, 0), scan.best());
+    }
 }

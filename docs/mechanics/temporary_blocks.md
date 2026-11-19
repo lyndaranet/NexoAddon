@@ -220,7 +220,7 @@ Die verbleibende Ablaufverwaltung benötigt danach weder Spieler noch Item.
 
 Language-Keys: `nexoaddon.temporary_blocks.success` (`{0}` = Blockanzahl), `.empty`, `.cooldown`
 (`{0}` = Sekunden), mit optionalem LanguagePlayer und deutschem MiniMessage-Fallback.
-DE/EN-SQL: [`temporary_blocks_languages.sql`](../../src/main/resources/temporary_blocks_languages.sql).
+DE/EN-SQL: [`languages.sql`](../../src/main/resources/languages.sql).
 
 Geprüfter Bestand: `block_transform`, `BlockUtil`/ShiftBlock, `AreaMiningPlanner`, gemeinsame
 Schutzabfragen, CustomBlockData, FoliaLib und sämtliche vorhandenen direkten Abbaupfade.

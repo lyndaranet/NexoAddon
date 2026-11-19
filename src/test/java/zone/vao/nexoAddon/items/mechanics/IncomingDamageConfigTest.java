@@ -6,7 +6,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.inventory.EquipmentSlot;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.utils.ItemConfigUtil;
+import zone.vao.nexoAddon.utils.config.CombatLoaders;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -112,7 +112,7 @@ class IncomingDamageConfigTest {
         // Initialize the test registry before referencing Registry's legacy aliases.
         var type = IncomingDamageListenerTest.EFFECT;
         when(Registry.EFFECT.get(any(org.bukkit.NamespacedKey.class))).thenReturn(type);
-        var method = ItemConfigUtil.class.getDeclaredMethod("loadEventTriggerMechanic",
+        var method = CombatLoaders.class.getDeclaredMethod("loadEventTriggerMechanic",
             org.bukkit.configuration.ConfigurationSection.class, Mechanics.class);
         method.setAccessible(true);
         try (var input = getClass().getResourceAsStream("/examples/mmo/event_trigger_damage_example.yml")) {

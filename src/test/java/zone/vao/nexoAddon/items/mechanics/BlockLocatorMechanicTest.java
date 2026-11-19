@@ -4,7 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.utils.LocatorMessages;
-import zone.vao.nexoAddon.utils.ItemConfigUtil;
+import zone.vao.nexoAddon.utils.config.BlockLoaders;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import com.nexomc.nexo.api.NexoBlocks;
@@ -123,7 +123,7 @@ class BlockLocatorMechanicTest {
         var yaml = new YamlConfiguration();
         yaml.set("broken_locator.Mechanics.block_locator.radius", 65);
         yaml.set("broken_locator.Mechanics.block_locator.targets", List.of("nexo:lyndara_crystal"));
-        var loader = ItemConfigUtil.class.getDeclaredMethod("loadBlockLocatorMechanic", ConfigurationSection.class, Mechanics.class);
+        var loader = BlockLoaders.class.getDeclaredMethod("loadBlockLocatorMechanic", ConfigurationSection.class, Mechanics.class);
         loader.setAccessible(true);
         var plugin = mock(NexoAddon.class);
         var logger = mock(Logger.class);

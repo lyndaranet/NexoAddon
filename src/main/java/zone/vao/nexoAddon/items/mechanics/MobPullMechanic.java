@@ -1,5 +1,6 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import zone.vao.nexoAddon.utils.Messages;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import com.nexomc.nexo.api.NexoItems;
 import io.papermc.paper.event.entity.EntityMoveEvent;
@@ -108,7 +109,7 @@ public record MobPullMechanic(double range, double strength, double minDistance,
                 // Folia: never manipulate a mob owned by another region thread.
                 if (target != null && !Bukkit.isOwnedByCurrentRegion(target)) return;
             } catch (RuntimeException | LinkageError failure) {
-                message(player, "denied", "<red>Dieses Wesen darfst du nicht heranziehen.");
+                Messages.send(player, "mob_pull.denied");
                 return;
             }
             Result result = activate(player, id, held, mechanic, target, Bukkit.getCurrentTick(), System.currentTimeMillis());
@@ -121,12 +122,12 @@ public record MobPullMechanic(double range, double strength, double minDistance,
                         if (guards.get(target.getUniqueId()) == guard) stop(target, guard);
                     }, 60L);
                 }
-                case DENIED, FAILED -> message(player, "denied", "<red>Dieses Wesen darfst du nicht heranziehen.");
-                case EMPTY -> message(player, "empty", "<red>Keine Nutzungen mehr verfügbar.");
+                case DENIED, FAILED -> Messages.send(player, "mob_pull.denied");
+                case EMPTY -> Messages.send(player, "mob_pull.empty");
                 case COOLDOWN -> {
                     long remaining = cooldowns.get(new Key(player.getUniqueId(), id)) + mechanic.cooldownSeconds() * 1000L
                         - System.currentTimeMillis();
-                    message(player, "cooldown", "<red>Noch <bold>{0}s</bold> Cooldown!", Math.max(1, (remaining + 999) / 1000));
+                    Messages.send(player, "mob_pull.cooldown", Math.max(1, (remaining + 999) / 1000));
                 }
                 default -> { }
             }
@@ -236,21 +237,5 @@ public record MobPullMechanic(double range, double strength, double minDistance,
             cooldowns.keySet().removeIf(key -> key.player().equals(id));
             // Active guards remain until the entity thread stops them (move event or scheduled timeout).
         }
-    }
-
-    private static void message(Player player, String name, String fallback, Object... args) {
-        String text = fallback;
-        String key = "nexoaddon.mob_pull." + name;
-        Plugin language = Bukkit.getPluginManager().getPlugin("language-spigot");
-        if (language != null && language.isEnabled()) {
-            try {
-                Class<?> type = Class.forName("fyi.tiko.language.player.LanguagePlayer", true, language.getClass().getClassLoader());
-                Object result = type.getMethod("getMessage", String.class, Object[].class)
-                    .invoke(type.getMethod("of", Player.class).invoke(null, player), key, args);
-                if (result instanceof String translated && !translated.contains(key)) text = translated;
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) { }
-        }
-        for (int i = 0; i < args.length; i++) text = text.replace("{" + i + "}", String.valueOf(args[i]));
-        if (!text.isBlank()) player.sendActionBar(MiniMessage.miniMessage().deserialize(text));
     }
 }

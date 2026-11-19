@@ -1,7 +1,7 @@
 # All three items use the same mechanic and SQL journal. No second mechanic on these items.
 # Global NexoAddon config.yml: mob_capture.enabled: true, after network setup (see documentation).
 animal_ball:
-  material: SNOWBALL
+  material: SLIME_BALL
   itemname: '<green>Tierfangball'
   max_stack_size: 1
   Mechanics:
@@ -37,7 +37,7 @@ animal_ball:
         on_empty: destroy
 
 model_ball:
-  material: SNOWBALL
+  material: PHANTOM_MEMBRANE
   itemname: '<aqua>Modellfangball'
   max_stack_size: 1
   Mechanics:
@@ -75,7 +75,7 @@ model_ball:
         on_empty: destroy
 
 master_ball:
-  material: SNOWBALL
+  material: NETHER_STAR
   itemname: '<gold>Meisterfangball'
   max_stack_size: 1
   Mechanics:

@@ -80,7 +80,7 @@ Während höchstens 60 Ticks überwacht `EntityMoveEvent` weitere Bewegungen. Be
 
 ## Language
 
-Wie die vorhandenen Mechanics: `language-spigot` / `LanguagePlayer`, sonst deutsche MiniMessage-Actionbar-Fallbacks. Schlüssel: `nexoaddon.mob_pull.denied`, `nexoaddon.mob_pull.empty`, `nexoaddon.mob_pull.cooldown` (`{0}` = verbleibende Sekunden). DE/EN-Einträge zum manuellen Import: [mob_pull_languages.sql](../../src/main/resources/mob_pull_languages.sql).
+Wie die vorhandenen Mechanics: `language-spigot` / `LanguagePlayer`, sonst deutsche MiniMessage-Actionbar-Fallbacks. Schlüssel: `nexoaddon.mob_pull.denied`, `nexoaddon.mob_pull.empty`, `nexoaddon.mob_pull.cooldown` (`{0}` = verbleibende Sekunden). DE/EN-Einträge zum manuellen Import: [languages.sql](../../src/main/resources/languages.sql).
 
 ## Verifikation und offene Staging-Fälle
 
@@ -100,5 +100,5 @@ Auf Paper/Nexo-Staging noch ausführen:
 - Neu: `items/mechanics/MobPullMechanic.java`, `MobPullPlanner.java`, `utils/MobPullAccess.java`, `ProtectionQueries.java` unter `src/main/java/zone/vao/nexoAddon/`.
 - Einbindung: `items/Mechanics.java`, `utils/ItemConfigUtil.java`, `utils/ContainerAccess.java` sowie `src/main/resources/paper-plugin.yml`.
 - Tests: `MobPullMechanicTest.java`, `MobPullPlannerTest.java` unter `src/test/java/zone/vao/nexoAddon/items/mechanics/` und `utils/MobPullAccessTest.java` unter `src/test/java/zone/vao/nexoAddon/`.
-- Konfiguration/Language: `src/test/resources/mob-pull.yml`, `src/main/resources/mob_pull_languages.sql`.
+- Konfiguration/Language: `src/test/resources/mob-pull.yml`, `src/main/resources/languages.sql`.
 - Dokumentation: diese Datei, `docs/mechanics/README.md` und `docs/_limits.md`. Die bestehenden Repair-/XP-Änderungen bleiben erhalten.

@@ -1,5 +1,6 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import zone.vao.nexoAddon.utils.Messages;
 import com.nexomc.nexo.api.NexoItems;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
@@ -17,7 +18,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.utils.PlacementSupport;
-import zone.vao.nexoAddon.utils.TemporaryBlocksMessages;
 
 import java.util.Map;
 import java.util.List;
@@ -40,7 +40,7 @@ public final class TemporaryBlocksListener implements Listener {
         boolean confirms(Block block, UUID operation);
         int tick();
         long now();
-        default void message(Player player, String key, Object... args) { TemporaryBlocksMessages.send(player, key, args); }
+        default void message(Player player, String key, Object... args) { Messages.send(player, "temporary_blocks." + key, args); }
     }
     private record Key(UUID player, String id) {}
     private record Pending(PlayerInteractEvent event, String id, TemporaryBlocksMechanic mechanic, ItemStack original,
@@ -84,11 +84,11 @@ public final class TemporaryBlocksListener implements Listener {
         TemporaryBlocksMechanic mechanic = id == null ? null : access.mechanic(id);
         Block against = event.getClickedBlock();
         if (mechanic == null) return;
-        if (mechanic.mode() == TemporaryBlocksMechanic.Mode.REPLACE && mechanic.replacements().contains(org.bukkit.Material.WATER)) {
+        if (mechanic.mode() == TemporaryBlocksMechanic.Mode.REPLACE && mechanic.replacements().stream().anyMatch(PlacementSupport::isFluid)) {
             Block water = access.waterTarget(player);
             if (water != null) against = water;
         }
-        if (against == null) return;
+        if (against == null) { access.message(player, "no_target"); return; }
         event.setCancelled(true);
         ticks.put(uuid, access.tick());
         if (pending.containsKey(uuid) || !mechanic.limits().isAllowedFor(player)) return;
@@ -138,7 +138,7 @@ public final class TemporaryBlocksListener implements Listener {
                     operation, expiresAt)) changed.add(target);
             }
             int successes = (int) changed.stream().filter(block -> access.confirms(block, operation)).count();
-            if (successes == 0) return;
+            if (successes == 0) { access.message(player, "failed"); return; }
             if (!bound(player, activation)) { access.rollback(operation); return; }
             if (mechanic.limits().hasUses()) player.getInventory().setItemInMainHand(used);
             billed = true;

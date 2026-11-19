@@ -85,7 +85,7 @@ Bei 24 XP bleibt ein beschädigtes Ziel unverändert. Bei mindestens 25 XP werde
 
 ## Language
 
-Wie `container_sort` nutzt die Mechanic Lyndaras `language-spigot` / `LanguagePlayer` mit deutschen MiniMessage-Fallbacks als Actionbar. Die Schlüssel sind `nexoaddon.repair.not_enough_xp` (`{0}` = erforderliche Erfahrungspunkte), `nexoaddon.repair.empty` und `nexoaddon.repair.cooldown` (`{0}` = verbleibende Sekunden, aufgerundet). DE-/EN-Einträge stehen zum manuellen Import in [`repair_languages.sql`](../../src/main/resources/repair_languages.sql). Ohne Language-Plugin oder Übersetzung funktionieren die Fallbacks.
+Wie `container_sort` nutzt die Mechanic Lyndaras `language-spigot` / `LanguagePlayer` mit deutschen MiniMessage-Fallbacks als Actionbar. Die Schlüssel sind `nexoaddon.repair.not_enough_xp` (`{0}` = erforderliche Erfahrungspunkte), `nexoaddon.repair.empty` und `nexoaddon.repair.cooldown` (`{0}` = verbleibende Sekunden, aufgerundet). DE-/EN-Einträge stehen zum manuellen Import in [`languages.sql`](../../src/main/resources/languages.sql). Ohne Language-Plugin oder Übersetzung funktionieren die Fallbacks.
 
 Das aktuelle XP-Guthaben wird mit Papers `calculateTotalExperiencePoints()` aus Level und Fortschrittsbalken geprüft; der historische Wert `getTotalExperience()` wird nicht als Guthaben verwendet. Der Abzug erfolgt mit `giveExp(-xp_cost, false)`, ohne Mending.
 

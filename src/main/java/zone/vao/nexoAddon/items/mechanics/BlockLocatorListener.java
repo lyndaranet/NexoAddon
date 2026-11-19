@@ -127,6 +127,7 @@ public final class BlockLocatorListener implements Listener {
         Search search = new Search(player, held.clone(), mechanic);
         if (active.putIfAbsent(uuid, search) != null) return Start.BUSY;
         cooldowns.put(key, now + mechanic.cooldownSeconds() * 1000L);
+        access.message(player, "searching", mechanic.radius());
         queuePlayer(search);
         return Start.STARTED;
     }
@@ -143,6 +144,7 @@ public final class BlockLocatorListener implements Listener {
             || !search.mechanic.limits().isAllowedFor(player)
             || (search.mechanic.limits().hasUses()
                 && search.mechanic.limits().getUses(player.getInventory().getItemInMainHand()) <= 0)) {
+            if (player.isOnline()) access.message(player, "cancelled");
             finish(search);
             return false;
         }
@@ -170,14 +172,17 @@ public final class BlockLocatorListener implements Listener {
             queuePlayer(search);
             return;
         }
-        access.blockLater(location(search, position), () -> {
-            if (!active(search)) return;
-            // No getChunkAt, snapshots, tickets or async chunk loads, including during revalidation.
-            if (!search.world.isChunkLoaded(position.chunkX(), position.chunkZ())) search.scan.skipChunk();
-            else search.scan.stepChunk(search.mechanic.positionsPerTick(), p -> active(search)
-                && access.matches(search.mechanic, search.world.getBlockAt(p.x(), p.y(), p.z())));
-            if (active(search)) queuePlayer(search);
-        });
+        access.blockLater(location(search, position), () -> stepRegion(search, position));
+    }
+
+    /** One bounded batch on the owning region; the player coordinator dispatches every following step. */
+    private void stepRegion(Search search, BlockLocatorScan.Position chunk) {
+        if (!active(search)) return;
+        // No getChunkAt, snapshots, tickets or async chunk loads, including during revalidation.
+        if (!search.world.isChunkLoaded(chunk.chunkX(), chunk.chunkZ())) search.scan.skipChunk();
+        else search.scan.stepChunk(search.mechanic.positionsPerTick(), p -> active(search)
+            && access.matches(search.mechanic, search.world.getBlockAt(p.x(), p.y(), p.z())));
+        if (active(search)) queuePlayer(search);
     }
 
     private void verifyTarget(Search search, BlockLocatorScan.Position target) {
@@ -208,7 +213,8 @@ public final class BlockLocatorListener implements Listener {
         String direction = LocatorMessages.directionKey(dx, dz);
         if (access.message(search.player, "found", direction,
             String.format(Locale.ROOT, "%.1f", Math.sqrt(dx * dx + dy * dy + dz * dz)),
-            String.format(Locale.ROOT, "%+.1f", dy)) && search.mechanic.limits().hasUses()) {
+            String.format(Locale.ROOT, "%+.1f", dy),
+            target.x() + " " + target.y() + " " + target.z()) && search.mechanic.limits().hasUses()) {
             search.player.getInventory().setItemInMainHand(used);
         }
     }

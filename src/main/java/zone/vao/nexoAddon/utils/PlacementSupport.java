@@ -42,13 +42,18 @@ public final class PlacementSupport {
             && !(data.createBlockState() instanceof TileState);
     }
 
+    /** Quellblöcke von Wasser und Lava sind ersetzbar (nur Level 0, siehe simpleSource). */
+    public static boolean isFluid(Material material) {
+        return material == Material.WATER || material == Material.LAVA;
+    }
+
     public static boolean replaceableMaterial(Material material) {
-        return material == Material.WATER || simpleMaterial(material);
+        return isFluid(material) || simpleMaterial(material);
     }
 
     public static boolean simpleSource(Block block) {
         if (block.getState() instanceof TileState || !vanilla(block)) return false;
-        if (block.getType() == Material.WATER) {
+        if (isFluid(block.getType())) {
             return block.getBlockData() instanceof Levelled water && water.getLevel() == 0;
         }
         if (block.getType().isAir()) return true;
@@ -82,7 +87,7 @@ public final class PlacementSupport {
         double reach = attribute == null ? 4.5 : attribute.getValue();
         var eye = player.getEyeLocation();
         var ray = player.getWorld().rayTraceBlocks(eye, eye.getDirection(), reach, FluidCollisionMode.SOURCE_ONLY, true);
-        return ray != null && ray.getHitBlock() != null && ray.getHitBlock().getType() == Material.WATER ? ray.getHitBlock() : null;
+        return ray != null && ray.getHitBlock() != null && isFluid(ray.getHitBlock().getType()) ? ray.getHitBlock() : null;
     }
 
     /** Preserve JobSystem's player-placed classification across synthetic placement notifications. */

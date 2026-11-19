@@ -1,5 +1,6 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import zone.vao.nexoAddon.utils.Messages;
 import com.nexomc.nexo.api.NexoItems;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
@@ -17,7 +18,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.utils.BlockStateAccess;
-import zone.vao.nexoAddon.utils.BlockStateMessages;
 
 import java.util.Map;
 import java.util.List;
@@ -36,7 +36,7 @@ public final class BlockStateListener implements Listener {
         boolean owns(Block block);
         int tick();
         long now();
-        default void message(Player player, String key, Object... args) { BlockStateMessages.send(player, key, args); }
+        default void message(Player player, String key, Object... args) { Messages.send(player, "block_state." + key, args); }
     }
 
     private record Key(UUID player, String item) {}

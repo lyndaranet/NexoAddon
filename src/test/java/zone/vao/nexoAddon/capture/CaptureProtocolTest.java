@@ -25,7 +25,7 @@ class CaptureProtocolTest {
     @BeforeEach void setup() throws Exception {
         db=new JdbcDataSource();
         db.setURL("jdbc:h2:mem:"+id()+";MODE=MySQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=5000");
-        a=new CaptureStore(db); a.setup(); b=new CaptureStore(db);
+        CaptureTestDb.init(db); a=new CaptureStore(db); a.verify(); b=new CaptureStore(db);
         ball=a.createBall("ball",3,"KEEP",null);
         capture=row(ball,id());
     }
@@ -184,7 +184,7 @@ class CaptureProtocolTest {
     }
     @Test void tombstonesAndPayloadSurviveReopeningRepository() throws Exception {
         captured(); var op=attempt("one"); assertTrue(a.reserve(op));
-        CaptureStore restarted=new CaptureStore(db); restarted.setup();
+        CaptureStore restarted=new CaptureStore(db); restarted.verify();
         assertEquals(op.id(),restarted.capture(capture.id()).operation());
         assertEquals(op.target(),restarted.operation(op.id()).target());
         assertFalse(restarted.reserve(attempt("two")));

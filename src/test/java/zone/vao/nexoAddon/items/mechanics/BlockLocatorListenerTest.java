@@ -76,6 +76,10 @@ class BlockLocatorListenerTest {
                 next();
             }
         }
+        /** Ergebnisnachrichten ohne die reinen Statushinweise (Suche läuft / abgebrochen). */
+        List<Message> results() {
+            return messages.stream().filter(m -> !m.key().equals("searching") && !m.key().equals("cancelled")).toList();
+        }
         long count(String key) { return messages.stream().filter(m -> m.key().equals(key)).count(); }
     }
 
@@ -151,7 +155,7 @@ class BlockLocatorListenerTest {
         assertEquals(Start.BUSY, start());
         access.drain();
         assertEquals(1, access.count("found"));
-        assertEquals(List.of("east", "1.0", "+0.0"), access.messages.getFirst().args());
+        assertEquals(List.of("east", "1.0", "+0.0"), access.results().getFirst().args().subList(0, 3));
         assertEquals(2, limits().getUses(used));
         assertEquals(3, limits().getUses(held));
         verify(inventory, times(1)).setItemInMainHand(used);
@@ -233,7 +237,7 @@ class BlockLocatorListenerTest {
             }
             access.drain();
             verify(world, never()).getBlockAt(anyInt(), anyInt(), anyInt());
-            assertTrue(access.messages.isEmpty(), condition);
+            assertTrue(access.results().isEmpty(), condition);
             assertNoCharge();
         }
     }
@@ -278,7 +282,7 @@ class BlockLocatorListenerTest {
         access.tasks.remove().retired().run();
         access.now += 10001;
         assertEquals(Start.STARTED, start());
-        assertTrue(access.messages.isEmpty());
+        assertTrue(access.results().isEmpty());
         assertNoCharge();
     }
 
@@ -292,7 +296,7 @@ class BlockLocatorListenerTest {
         listener.onSlotChange(event);
         // Inventory now returns the original item again; the slot-change event must still have invalidated the scan.
         access.drain();
-        assertTrue(access.messages.isEmpty());
+        assertTrue(access.results().isEmpty());
         assertNoCharge();
         verify(world, never()).getBlockAt(anyInt(), anyInt(), anyInt());
     }

@@ -5,6 +5,7 @@ import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
 import com.nexomc.nexo.utils.drops.Drop;
 import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.Messages;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
@@ -152,7 +153,11 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
 
             // Kein veränderbarer Block (z. B. alles geschützt): Klick unangetastet lassen, nichts verbrauchen
             List<Block> targets = collectTargets(player, mechanic, origin, face);
-            if (targets.isEmpty()) return;
+            if (targets.isEmpty()) {
+                lastHandledTick.put(id, tick);
+                Messages.send(player, "block_transform.denied");
+                return;
+            }
 
             // Ab hier ist der Klick unser: Vanilla-Verhalten (Block-Interaktion, Platzieren) unterdrücken
             event.setCancelled(true);

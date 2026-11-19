@@ -5,7 +5,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.utils.ItemConfigUtil;
+import zone.vao.nexoAddon.utils.config.CombatLoaders;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -104,7 +104,7 @@ class DamageGuardConfigTest {
     }
 
     @Test void bothShippedExamplesLoadThroughProductionLoader() throws Exception {
-        var method = ItemConfigUtil.class.getDeclaredMethod("loadDamageGuardMechanic", ConfigurationSection.class, Mechanics.class);
+        var method = CombatLoaders.class.getDeclaredMethod("loadDamageGuardMechanic", ConfigurationSection.class, Mechanics.class);
         method.setAccessible(true);
         try (var input = getClass().getResourceAsStream("/examples/mmo/damage_guard_example.yml")) {
             assertNotNull(input);

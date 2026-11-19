@@ -1,5 +1,7 @@
 package zone.vao.nexoAddon.capture;
 
+import zone.vao.nexoAddon.database.NexoDatabase;
+import zone.vao.nexoAddon.utils.Messages;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.nexomc.nexo.api.NexoItems;
 import io.papermc.paper.event.entity.EntityMoveEvent;
@@ -40,6 +42,7 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
     private String server;
     private final boolean enabled;
     private long lastWarning;
+    private Throwable failure;
 
     public MobCaptureListener(NexoAddon plugin) {
         this.plugin = plugin;
@@ -65,13 +68,13 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
         try {
             CaptureNetwork n = new CaptureNetwork();
             String id = n.server();
-            candidate=new CaptureDataSource(CaptureNetwork.database());
-            CaptureStore s = new CaptureStore(candidate);
-            s.setup();
+            candidate=new CaptureDataSource(NexoDatabase.connect(plugin));
+            CaptureStore s = new CaptureStore(candidate,plugin.getLogger());
+            s.verify();
             database=candidate;
             network = n; server = id; service = new CaptureService(s); store = s;
             plugin.getLogger().info("mob_capture journal ready on " + server);
-        } catch (Exception | LinkageError e) { if(candidate!=null) candidate.close(); warn(e); }
+        } catch (Exception | LinkageError e) { if(candidate!=null) candidate.close(); failure=e; warn(e); }
     }
     @Override public void close() { if(database!=null) database.close(); }
 
@@ -104,7 +107,12 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
         // A reference remains protected if a profile was removed or renamed.
         if (profile == null && CaptureItems.ball(item)==null) return;
         cancel.run();
-        if (!enabled || profile==null || store==null) { message(player,"unavailable","<red>Fangsystem derzeit nicht verfügbar."); return; }
+        if (!enabled) { Messages.send(player,"mob_capture.disabled"); return; }
+        if (profile==null || store==null) {
+            Messages.send(player,"mob_capture.unavailable");
+            if (store==null) warn(failure!=null ? failure : new IllegalStateException("journal not initialized"));
+            return;
+        }
         int tick = Bukkit.getCurrentTick();
         Integer last = ticks.put(player.getUniqueId(),tick);
         if (last!=null && last==tick) return;
@@ -118,7 +126,7 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
             player.getInventory().setItemInMainHand(synced);
             if (synced.getAmount()==0) return;
             if (System.currentTimeMillis()<ball.nextUse()) {
-                message(player,"cooldown","<red>Der Fangball hat noch Cooldown."); return;
+                Messages.send(player,"mob_capture.cooldown"); return;
             }
             if (ball.capture()==null) {
                 if (clicked==null) return;
@@ -126,12 +134,12 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
                     throw new IllegalStateException("No uses remaining");
                 capture(player,id,synced,ball,profile,clicked);
             } else {
-                if (at==null) { message(player,"target","<yellow>Klicke zum Freilassen auf die Oberseite eines freien, festen Blocks."); return; }
+                if (at==null) { Messages.send(player,"mob_capture.target"); return; }
                 release(player,synced,ball,profile,at);
             }
         } catch (Exception | LinkageError failure) {
             warn(failure);
-            message(player,"failed","<red>Aktion nicht abgeschlossen. Ein gespeicherter Fang bleibt gesichert; ungeklärte Vorgänge sind gesperrt.");
+            Messages.send(player,"mob_capture.failed");
         }
     }
 
@@ -169,9 +177,9 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
         double max = Objects.requireNonNull(mob.getAttribute(Attribute.MAX_HEALTH)).getValue();
         if (mob.getHealth()/max>profile.health()) throw new IllegalStateException("Health above capture threshold");
         if (!store.cooldown(ball,profile.cooldown(),System.currentTimeMillis())) {
-            message(p,"cooldown","<red>Der Fangball hat noch Cooldown."); return;
+            Messages.send(p,"mob_capture.cooldown"); return;
         }
-        if (Math.random()>=profile.chance()) { message(p,"miss","<yellow>Das Wesen ist entkommen."); return; }
+        if (Math.random()>=profile.chance()) { Messages.send(p,"mob_capture.miss"); return; }
         Location source = mob.getLocation();
         String capture = UUID.randomUUID().toString();
         CaptureStore.Capture row = new CaptureStore.Capture(capture,mob.getUniqueId().toString(),ball.id(),ball.generation(),
@@ -201,7 +209,7 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
             if (mob.isValid()) { freeze(mob); }
             throw failure;
         }
-        message(p,"captured","<green>Wesen sicher gefangen.");
+        Messages.send(p,"mob_capture.captured");
     }
 
     private void release(Player p,ItemStack item,CaptureStore.Ball ball,MobCaptureMechanic profile,Location at) throws Exception {
@@ -220,7 +228,7 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
         if (debit==MechanicLimits.UseResult.EMPTY || !profile.limits().isPreparedUse(item,charged,debit))
             throw new IllegalStateException("Use debit could not be prepared");
         if (!store.cooldown(ball,profile.cooldown(),System.currentTimeMillis())) {
-            message(p,"cooldown","<red>Der Fangball hat noch Cooldown."); return;
+            Messages.send(p,"mob_capture.cooldown"); return;
         }
         String op = UUID.randomUUID().toString();
         CaptureStore.Attempt attempt = new CaptureStore.Attempt(op,capture.id(),detached.getUniqueId().toString(),server,
@@ -241,7 +249,7 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
         thaw(detached,data);
         p.getInventory().setItemInMainHand(CaptureItems.reconcile(item,store.ball(ball.id()),profile.limits()));
         p.saveData();
-        message(p,"released","<green>Wesen freigelassen. Eine Nutzung abgerechnet.");
+        Messages.send(p,"mob_capture.released");
     }
 
     private void verifyHeld(Player p,ItemStack expected,String ball) throws Exception {
@@ -491,18 +499,5 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
         ItemStack item = NexoItems.itemFromId(b.profile()).build(); item.setAmount(1);
         recipient.getInventory().setItem(slot,CaptureItems.reconcile(item,b,mechanics.getMobCaptureMechanic().limits()));
         recipient.saveData();
-    }
-    private static void message(Player player,String name,String fallback) {
-        String key="nexoaddon.mob_capture."+name;
-        Plugin language=Bukkit.getPluginManager().getPlugin("language-spigot");
-        String text=fallback;
-        if (language!=null && language.isEnabled()) {
-            try {
-                Class<?> c=Class.forName("fyi.tiko.language.player.LanguagePlayer",true,language.getClass().getClassLoader());
-                Object translated=c.getMethod("getMessage",String.class,Object[].class).invoke(c.getMethod("of",Player.class).invoke(null,player),key,new Object[0]);
-                if (translated instanceof String value && !value.contains(key)) text=value;
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) { }
-        }
-        player.sendActionBar(MiniMessage.miniMessage().deserialize(text));
     }
 }

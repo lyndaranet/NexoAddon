@@ -44,7 +44,7 @@ public final class PaperCaptureProbe extends JavaPlugin implements Listener {
         if(role.equals("a")) database=org.h2.tools.Server.createTcpServer("-tcpPort","19192","-ifNotExists").start();
         JdbcDataSource ds=new JdbcDataSource();
         ds.setURL("jdbc:h2:tcp://127.0.0.1:19192/mem:captureprobe;MODE=MySQL;DB_CLOSE_DELAY=-1");
-        store=new CaptureStore(ds); store.setup();
+        zone.vao.nexoAddon.database.NexoDatabase.init(java.util.logging.Logger.getLogger("probe"),getClass().getClassLoader(),ds); store=new CaptureStore(ds); store.verify();
     }
     private void tick() throws Exception {
         if(Files.exists(shared.resolve("STOP"))) { Bukkit.shutdown(); return; }

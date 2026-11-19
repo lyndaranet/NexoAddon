@@ -157,7 +157,7 @@ Commit erkannt und verwirft die Vormerkung. Ein Plugin, das trotz DENY selbst di
 Language-Keys: `nexoaddon.block_state.success`, `.denied`, `.changed`, `.empty`, `.cooldown`
 (letzterer mit `{0}` für Sekunden). Optionaler `LanguagePlayer`, deutscher MiniMessage-
 Fallback und Actionbar folgen den bestehenden Mechaniken. DE/EN-Import:
-[`block_state_languages.sql`](../../src/main/resources/block_state_languages.sql).
+[`languages.sql`](../../src/main/resources/languages.sql).
 
 ## Verifikation und offene Staging-Fälle
 

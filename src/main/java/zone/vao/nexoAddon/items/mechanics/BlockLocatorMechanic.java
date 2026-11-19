@@ -27,6 +27,8 @@ public record BlockLocatorMechanic(int radius, int verticalRange, int positionsP
 
     /** Vanilla targets never match a Nexo carrier, even when that carrier is explicitly allowed. */
     public boolean matches(Block block) {
+        // Das Nexo-Lookup ist teuer: Nur nötig, wenn Nexo-Ziele existieren oder das Material ein Vanilla-Ziel ist.
+        if (nexoIds.isEmpty() && !materials.contains(block.getType())) return false;
         var custom = NexoBlocks.customBlockMechanic(block);
         return matches(block.getType(), custom == null ? null : custom.getItemID());
     }

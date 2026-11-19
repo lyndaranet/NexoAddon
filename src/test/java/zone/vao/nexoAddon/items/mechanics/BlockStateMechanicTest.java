@@ -14,7 +14,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.utils.ItemConfigUtil;
+import zone.vao.nexoAddon.utils.config.BlockLoaders;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -133,7 +133,7 @@ class BlockStateMechanicTest {
         when(plugin.getLogger()).thenReturn(logger);
         try (var nexo = mockStatic(NexoAddon.class)) {
             nexo.when(NexoAddon::getInstance).thenReturn(plugin);
-            var loader = ItemConfigUtil.class.getDeclaredMethod("loadBlockStateMechanic",
+            var loader = BlockLoaders.class.getDeclaredMethod("loadBlockStateMechanic",
                 org.bukkit.configuration.ConfigurationSection.class, Mechanics.class);
             loader.setAccessible(true);
             var mechanics = new Mechanics("broken_wand");

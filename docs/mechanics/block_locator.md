@@ -145,7 +145,7 @@ Offene Staging-Fälle (benötigen echte Server/Plugins):
   und maximale Suchgrenzen unter Last; Tickzeiten messen. Große vollständig geladene Bereiche können lange dauern.
 - Echte Nexo-Note-/String-/Chorus-Blöcke gegen Vanilla-Trägermaterialien prüfen; die konkrete Produktions-ID
   und die tatsächlich freigegebenen Farmwelt-Namen einsetzen.
-- Language-Datenbank mit [`block_locator_languages.sql`](../../src/main/resources/block_locator_languages.sql)
+- Language-Datenbank mit [`languages.sql`](../../src/main/resources/languages.sql)
   bestücken und DE/EN, Richtungsschlüssel und Platzhalter prüfen; Fallback ohne Language-Plugin testen.
 - JobSystem mit erfüllten/nicht erfüllten Voraussetzungen sowie `uses.on_empty` mit echten Item-NBTs,
   Inventarsynchronisierung, Relog und Neustart prüfen. Bukkit-Eventfreigaben für Luft- und Block-Rechtsklick testen.
