@@ -77,6 +77,8 @@ public final class NexoAddon extends JavaPlugin {
     private boolean packeteventsLoaded = false;
     private boolean mythicMobsLoaded = false;
     private TemporaryBlocks temporaryBlocks;
+    @Setter
+    private zone.vao.nexoAddon.capture.MobCaptureListener mobCapture;
     private ParticleEffectManager particleEffectManager;
     private final Map<Location, WrappedTask> particleTasks = new HashMap<>();
     @Setter
@@ -122,6 +124,7 @@ public final class NexoAddon extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (mobCapture != null) mobCapture.close();
         if (temporaryBlocks != null) temporaryBlocks.close(); // chunk PDC remains authoritative across restart
         bossBars.values().forEach(BossBarUtil::removeBar);
         clearPopulators();

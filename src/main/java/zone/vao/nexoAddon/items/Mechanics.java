@@ -56,6 +56,7 @@ public class Mechanics {
     private Magnet magnet;
     private GrapplingHook grapplingHook;
     private MobPullMechanic mobPullMechanic;
+    private MobCaptureMechanic mobCaptureMechanic;
     private BlockLocatorMechanic blockLocatorMechanic;
     private SpiderMan spiderMan;
     private OnHitMechanic onHitMechanic;
@@ -441,6 +442,8 @@ public class Mechanics {
         this.mobPullMechanic = mechanic;
     }
 
+    public void setMobCaptureMechanic(MobCaptureMechanic mechanic) { this.mobCaptureMechanic = mechanic; }
+
     public void setBlockLocatorMechanic(BlockLocatorMechanic mechanic) {
         this.blockLocatorMechanic = mechanic;
     }
@@ -554,6 +557,7 @@ public class Mechanics {
 
         registerListener(new GrapplingHook.GrapplingHookListener(), plugin);
         registerListener(new MobPullMechanic.MobPullListener(), plugin);
+        registerListener(new zone.vao.nexoAddon.capture.MobCaptureListener((NexoAddon) plugin), plugin);
         registerListener(new BlockLocatorListener(), plugin);
 
         SpiderMan.SpiderManListener spiderManListener = new SpiderMan.SpiderManListener();

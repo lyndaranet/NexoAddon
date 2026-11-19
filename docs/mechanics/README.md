@@ -8,6 +8,9 @@ tut, wann man sie einsetzt, welche Config-Keys es gibt und ein einsatzbereites Y
 Neue Mechanic-Doku schreiben? Struktur und Tiefe orientieren sich an [`_TEMPLATE.md`](_TEMPLATE.md)
 und [`timber.md`](timber.md) als Referenzbeispiel.
 
+[Mob Capture](mob_capture.md): konfigurierbare Fangbälle, gemeinsames SQL-Journal, ME4-Zustand,
+Netzwerkinventare und dokumentierte Crash-Recovery.
+
 ## Abbau & Ressourcen
 
 Werkzeug-Mechaniken, die das Abbau-/Ernteverhalten erweitern.

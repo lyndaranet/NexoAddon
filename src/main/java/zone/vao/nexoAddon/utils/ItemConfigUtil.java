@@ -191,6 +191,15 @@ public class ItemConfigUtil {
                 loadMagnetMechanic(itemSection, mechanic);
                 loadGrapplingHookMechanic(itemSection, mechanic);
                 loadMobPullMechanic(itemSection, mechanic);
+                ConfigurationSection capture = itemSection.getConfigurationSection("Mechanics.mob_capture");
+                if (capture != null) {
+                    try {
+                        mechanic.setMobCaptureMechanic(zone.vao.nexoAddon.items.mechanics.MobCaptureMechanic.parse(itemId,capture));
+                        var builder = NexoItems.itemFromId(itemId);
+                        if (builder != null) builder.maxStackSize(1).regenerateItem();
+                    }
+                    catch (IllegalArgumentException error) { NexoAddon.getInstance().getLogger().warning(error.getMessage()); }
+                }
                 loadBlockLocatorMechanic(itemSection, mechanic);
                 loadSpiderManMechanic(itemSection, mechanic);
                 loadOnHitMechanic(itemSection, mechanic);

@@ -7,6 +7,26 @@ loader: zone.vao.nexoAddon.loader.NALoader
 folia-supported: true
 dependencies:
   server:
+    dbm-spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    HuskSync:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    ModelEngine:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    PlotGUI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    plotworld-system:
+      load: BEFORE
+      required: false
+      join-classpath: true
     Nexo:
       load: BEFORE
       required: true

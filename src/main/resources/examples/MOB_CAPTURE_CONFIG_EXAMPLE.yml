@@ -1,0 +1,111 @@
+# All three items use the same mechanic and SQL journal. No second mechanic on these items.
+# Global NexoAddon config.yml: mob_capture.enabled: true, after network setup (see documentation).
+animal_ball:
+  material: SNOWBALL
+  itemname: '<green>Tierfangball'
+  max_stack_size: 1
+  Mechanics:
+    mob_capture:
+      entities:
+        allow: [COW, SHEEP, PIG, CHICKEN, RABBIT, WOLF, CAT]
+        deny: []
+      models:
+        allow: []
+        deny: []
+      chance: 0.75
+      max_health_fraction: 1.0
+      range: 5
+      cooldown: 5
+      owners: self
+      bind_to_catcher: false
+      capture:
+        worlds:
+          allow: [farmwelt]
+          deny: []
+        servers:
+          allow: [farm-1, farm-2]
+          deny: []
+      release:
+        worlds:
+          allow: [plots]
+          deny: []
+        servers:
+          allow: [city-1, city-2]
+          deny: []
+      uses:
+        max: 1
+        on_empty: destroy
+
+model_ball:
+  material: SNOWBALL
+  itemname: '<aqua>Modellfangball'
+  max_stack_size: 1
+  Mechanics:
+    mob_capture:
+      entities:
+        allow: [COW, FOX, ZOMBIE]
+        deny: []
+      models:
+        # Replace with installed, identical ME4 blueprint IDs on BOTH servers.
+        # All bindings on a mob must be included, including decorative attachments.
+        allow: [lyndara_forest_fox, lyndara_mossling, lyndara_saddle]
+        deny: [lyndara_rift_boss]
+      mythic:
+        # Mythic-managed mobs remain blocked in format v1 (active lifecycle is not portable).
+        allow: []
+        deny: []
+      chance: 0.5
+      max_health_fraction: 0.4
+      range: 6
+      cooldown: 10
+      owners: untamed
+      bind_to_catcher: true
+      capture:
+        servers:
+          allow: [farm-1, farm-2]
+        worlds:
+          deny: [rift_arena]
+      release:
+        servers:
+          allow: [city-1, city-2]
+        worlds:
+          allow: [plots]
+      uses:
+        max: 1
+        on_empty: destroy
+
+master_ball:
+  material: SNOWBALL
+  itemname: '<gold>Meisterfangball'
+  max_stack_size: 1
+  Mechanics:
+    mob_capture:
+      entities:
+        allow: [COW, SHEEP, PIG, CHICKEN, RABBIT, HORSE, WOLF, CAT, FOX, ZOMBIE]
+        deny: []
+      models:
+        allow: [lyndara_forest_fox, lyndara_mossling, lyndara_saddle]
+        deny: [lyndara_rift_boss]
+      chance: 1.0
+      max_health_fraction: 1.0
+      range: 8
+      cooldown: 3
+      owners: self
+      bind_to_catcher: true
+      capture:
+        servers:
+          allow: [farm-1, farm-2, city-1, city-2]
+      release:
+        servers:
+          allow: [city-1, city-2]
+        worlds:
+          allow: [plots]
+      uses:
+        max: 8
+        on_empty: keep
+        lore: '<gray>Zyklen: <white>{uses}/{max}'
+      requires:
+        job: farmer
+        min_level: 20
+        min_prestige: 0
+        message: '<red>Farmer Level <level> erforderlich.'

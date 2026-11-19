@@ -48,6 +48,46 @@ public final class MobPullAccess {
         }
     }
 
+    /** Capture uses the same native entity-removal authorization at the actual source. */
+    public static boolean mayCapture(Player player, Mob mob) {
+        return mayPull(player, mob, mob.getLocation(), mob.getLocation());
+    }
+
+    /** Detached entity: query rights and caps at its prospective destination, never at the caster. */
+    public static boolean mayRelease(Player player, Mob mob, Location at) {
+        try {
+            if (at.getWorld() == null || !at.getWorld().equals(player.getWorld())) return false;
+            for (var provider : ProtectionQueries.providers()) {
+                if (!SetHolder.SUPPORTED.contains(provider.getPlugin().getName())) return false;
+            }
+            if (enabled("PlotSquared")) {
+                if (!Plots.atAllowed(player, at)) return false;
+                var plot = BukkitUtil.adapt(at).getPlot();
+                if (plot != null && BukkitEntityUtil.checkEntity(mob.getType(), plot.getBasePlot(false))) return false;
+            }
+            for (var cell : MobPullPlanner.corridor(at.toVector(), at.toVector(), mob.getWidth(), mob.getHeight())) {
+                if (!at.getWorld().isChunkLoaded(cell.x() >> 4, cell.z() >> 4)
+                    || cell.y() < at.getWorld().getMinHeight() || cell.y() >= at.getWorld().getMaxHeight()) return false;
+                Location point = new Location(at.getWorld(),cell.x()+.5,cell.y()+.5,cell.z()+.5);
+                if (enabled("PlotSquared") && !Plots.atAllowed(player,point)) return false;
+                if (enabled("WorldGuard") && !Regions.allowed(player,point)) return false;
+            }
+            // Lyndara PlotworldSystem's copper-golem limit remains enforced by its real spawn event.
+            // Rift worlds are not a release destination; no new unmanaged participant mobs in an active run.
+            Plugin rifts = Bukkit.getPluginManager().getPlugin("MysticRifts");
+            if (rifts != null) {
+                if (!rifts.isEnabled()) return false;
+                Object cache = rifts.getClass().getMethod("getRunCache").invoke(rifts);
+                if (cache.getClass().getMethod("getRift",String.class).invoke(cache,at.getWorld().getName()) != null) return false;
+            }
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) { return false; }
+    }
+
+    private static final class SetHolder {
+        private static final java.util.Set<String> SUPPORTED = java.util.Set.of("PlotSquared", "WorldGuard");
+    }
+
     static boolean riftAllowed(Player player, Mob mob) throws ReflectiveOperationException {
         Plugin plugin = Bukkit.getPluginManager().getPlugin("MysticRifts");
         if (plugin == null) return true;

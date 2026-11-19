@@ -19,6 +19,26 @@ import java.util.List;
 @CommandPermission("nexoaddon.admin")
 public class NexoAddonCommand extends BaseCommand {
 
+  @Subcommand("capture")
+  @Syntax("<status|recover|return> <capture-id> [catcher]")
+  public void capture(CommandSender sender, String action, String id, @Optional Player catcher) {
+    if (!(sender instanceof org.bukkit.command.ConsoleCommandSender)) {
+      sender.sendMessage("Capture recovery is console-only.");
+      return;
+    }
+    try {
+      var capture = NexoAddon.getInstance().getMobCapture();
+      if (capture == null) throw new IllegalStateException("mob_capture unavailable");
+      switch (action) {
+        case "status" -> { }
+        case "recover" -> capture.recover(id);
+        case "return" -> capture.returnBall(id, java.util.Objects.requireNonNull(catcher, "Catcher required"));
+        default -> throw new IllegalArgumentException("Expected status|recover|return");
+      }
+      sender.sendMessage(capture.status(id));
+    } catch (Exception | LinkageError failure) { sender.sendMessage("Capture recovery failed: " + failure); }
+  }
+
   @Subcommand("reload")
   public void onReload(CommandSender sender) {
     NexoAddon.getInstance().reload();

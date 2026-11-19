@@ -28,3 +28,7 @@ messages:
     disabled: <red>WideHoe off
 
 debug: false
+mob_capture:
+  # Enable only after all servers share DBM's transactional database and HuskSync inventory sync.
+  # Paper only; see docs/mechanics/mob_capture.md before enabling.
+  enabled: false
