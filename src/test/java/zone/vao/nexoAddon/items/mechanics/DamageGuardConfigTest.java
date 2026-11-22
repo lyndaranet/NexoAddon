@@ -37,6 +37,8 @@ class DamageGuardConfigTest {
             assertEquals(1, guard.chance());
             assertTrue(guard.causes().isEmpty());
             assertSame(MechanicLimits.NONE, guard.limits());
+            assertNull(guard.window());
+            assertTrue(guard.sets().isEmpty());
         }
         for (int endpoint : List.of(0, 1)) {
             YamlConfiguration config = valid();
@@ -126,6 +128,88 @@ class DamageGuardConfigTest {
                     assertEquals(Set.of(DamageCause.ENTITY_ATTACK, DamageCause.ENTITY_SWEEP_ATTACK), guard.causes());
                 }
             }
+        }
+    }
+
+    private YamlConfiguration windowConfig() throws Exception {
+        var config = new YamlConfiguration();
+        config.loadFromString("""
+            Mechanics:
+              damage_guard:
+                slot: offhand
+                cooldown: 90s
+                window:
+                  trigger_causes: [lava]
+                  protected_causes: [LAVA, FIRE, FIRE_TICK]
+                  duration: 5s
+                  reduction_percent: 100
+            """);
+        return config;
+    }
+
+    @Test void windowDefaultsPercentagesDurationUnitsAndSetConditionsLoad() throws Exception {
+        var config = windowConfig();
+        var guard = DamageGuardMechanic.load(config, "heat", message -> fail(message));
+        assertNotNull(guard); assertEquals(0, guard.multiplier()); assertEquals(90, guard.cooldownSeconds());
+        assertEquals(5, guard.window().durationSeconds()); assertFalse(guard.window().protectTrigger());
+        assertEquals(Set.of(DamageCause.LAVA), guard.window().triggerCauses());
+        assertEquals(Set.of(DamageCause.LAVA, DamageCause.FIRE, DamageCause.FIRE_TICK), guard.window().protectedCauses());
+        config.set(BASE + "window.duration", "2min");
+        config.set(BASE + "window.reduction_percent", 25);
+        config.set(BASE + "window.protect_trigger", true);
+        config.set(BASE + "conditions.sets", List.of(Map.of("set", "heat", "min_parts", 2,
+            "slots", List.of("armor_head", "armor_chest"), "required_parts", List.of("helm"))));
+        guard = DamageGuardMechanic.load(config, "heat", message -> fail(message));
+        assertNotNull(guard); assertEquals(.75, guard.multiplier());
+        assertEquals(120, guard.window().durationSeconds()); assertTrue(guard.window().protectTrigger());
+        assertEquals(2, guard.sets().getFirst().minParts());
+        assertEquals(Set.of("helm"), guard.sets().getFirst().requiredParts());
+        // The same shared set condition is available on legacy one-hit configurations.
+        config.set(BASE + "window", null); config.set(BASE + "multiplier", .5);
+        assertEquals(1, DamageGuardMechanic.load(config, "legacy", message -> fail(message)).sets().size());
+    }
+
+    @Test void invalidWindowsAndSetConditionsFailClosedWithPrecisePaths() throws Exception {
+        record Invalid(String field, Object value) {}
+        for (var invalid : List.of(new Invalid("window", true), new Invalid("window.duration", 0),
+            new Invalid("window.duration", "400ms"), new Invalid("window.duration", -1),
+            new Invalid("window.duration", "forever"), new Invalid("window.duration", Double.NaN),
+            new Invalid("window.duration", 2147483648L), new Invalid("window.reduction_percent", -1),
+            new Invalid("window.reduction_percent", 101), new Invalid("window.reduction_percent", "100"),
+            new Invalid("window.reduction_percent", Double.POSITIVE_INFINITY),
+            new Invalid("window.protect_trigger", 1), new Invalid("window.trigger_causes", List.of()),
+            new Invalid("window.trigger_causes", "LAVA"), new Invalid("window.trigger_causes", List.of("LAVA", "TYPO")),
+            new Invalid("window.protected_causes", List.of()), new Invalid("window.protected_causes", List.of(1)),
+            new Invalid("window.typo", true), new Invalid("conditions", true),
+            new Invalid("conditions.typo", true), new Invalid("conditions.sets", "heat"),
+            new Invalid("conditions.sets", List.of(Map.of("set", "heat", "slots", List.of("typo")))))) {
+            var config = windowConfig(); config.set(BASE + invalid.field(), invalid.value());
+            var warnings = new ArrayList<String>();
+            assertNull(DamageGuardMechanic.load(config, "heat", warnings::add), invalid.toString());
+            assertEquals(1, warnings.size());
+            // List-entry validation includes the index; the parent path remains present.
+            assertTrue(warnings.getFirst().contains(BASE + invalid.field()), warnings.toString());
+        }
+        for (String field : List.of("duration", "reduction_percent", "trigger_causes", "protected_causes")) {
+            var config = windowConfig(); config.set(BASE + "window." + field, null);
+            assertNull(DamageGuardMechanic.load(config, "heat", ignored -> {}), field);
+        }
+        for (String ambiguous : List.of("multiplier", "causes")) {
+            var config = windowConfig(); config.set(BASE + ambiguous, ambiguous.equals("causes") ? List.of("LAVA") : 0);
+            assertNull(DamageGuardMechanic.load(config, "heat", ignored -> {}), ambiguous);
+        }
+    }
+
+    @Test void shippedHeatShieldLoadsThroughProductionLoader() throws Exception {
+        try (var input = getClass().getResourceAsStream("/examples/mmo/heat_shield_example.yml")) {
+            assertNotNull(input);
+            var config = YamlConfiguration.loadConfiguration(new InputStreamReader(input, StandardCharsets.UTF_8));
+            var item = new Mechanics("hitzeschild");
+            CombatLoaders.loadDamageGuardMechanic(config.getConfigurationSection("hitzeschild"), item);
+            var guard = item.getDamageGuardMechanic();
+            assertNotNull(guard); assertEquals(0, guard.multiplier()); assertEquals(90, guard.cooldownSeconds());
+            assertEquals(5, guard.window().durationSeconds()); assertTrue(guard.window().protectTrigger());
+            assertEquals(Set.of(DamageCause.LAVA, DamageCause.FIRE, DamageCause.FIRE_TICK), guard.window().protectedCauses());
         }
     }
 }

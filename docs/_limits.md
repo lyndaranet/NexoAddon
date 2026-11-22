@@ -88,4 +88,5 @@ player.getInventory().setItemInMainHand(item); // geänderten Stack zurückschre
 - **Reparatur:** `repair` bucht `uses` nur bei erfolgreicher Reparatur zusammen mit optionalen XP-Kosten und Cooldown. Ein expliziter Nutzungszähler ersetzt dort den bisherigen Kit-Verbrauch. `durability_regen` nutzt nur Welt-/Job-Prüfungen, ohne `uses` abzuziehen. XP und Cooldown sind Optionen der aktiven Reparatur und keine allgemeinen MechanicLimits-Felder.
 - **`requires` ist fail-closed:** Fehlt das JobSystem, ist der Job unbekannt oder sind die Daten des Spielers noch nicht geladen, gilt die Voraussetzung als nicht erfüllt. Ohne JobSystem auf dem Server also kein `requires` verwenden.
 - **Passive Mechanics:** Mit gesetzter `requires.message` meldet z. B. `durability_regen` bei jedem Intervall erneut, dass etwas fehlt. Dort besser ohne `message`.
-- Bestehende Mechanics (`bedrockbreak`, `spawnerbreak`, `infinite_bucket`, `particle_aura`) nutzen den Helper (noch) nicht und behalten ihr bisheriges Verhalten.
+- `infinite` einschließlich der Aliasse `infinite_bucket` und `infinite_food` verwendet den Helper für Welt-/Job-Prüfungen und optionale Nutzungen; Items mit `uses` müssen dort einzeln verwendet werden.
+- Bestehende Mechanics (`bedrockbreak`, `spawnerbreak`, `particle_aura`) nutzen den Helper (noch) nicht und behalten ihr bisheriges Verhalten.

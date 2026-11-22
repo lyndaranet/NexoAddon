@@ -10,7 +10,7 @@ SPEED_TALISMAN:
           amplifier: 1
         - type: REGENERATION
           amplifier: 0
-      ambient_particle: SPELL_MOB
+      ambient_particle: ENCHANT
       activate_sound: BLOCK_ENCHANTMENT_TABLE_USE
 
 # Berserker Ring — Strength II + Speed I, only while sprinting

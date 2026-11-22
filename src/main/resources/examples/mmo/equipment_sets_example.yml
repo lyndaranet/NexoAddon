@@ -1,0 +1,68 @@
+# Add these fields to the corresponding Nexo item definitions.
+# One anchor per bonus: helmet owns the two-piece bonus, chestplate owns the full-set bonus.
+SET_GUARDIAN_HELMET:
+  material: DIAMOND_HELMET
+  Mechanics:
+    equipment_sets: [guardian]
+    passive_effect:
+      slot: armor_head
+      potion_effects:
+        - type: SPEED
+          amplifier: 0
+      conditions:
+        sets:
+          - set: guardian
+            min_parts: 2
+            slots: [armor_head, armor_chest, armor_legs, armor_feet]
+
+SET_GUARDIAN_CHESTPLATE:
+  material: DIAMOND_CHESTPLATE
+  Mechanics:
+    equipment_sets: [guardian]
+    passive_effect:
+      slot: armor_chest
+      attribute_modifiers:
+        - attribute: max_health
+          operation: ADD_NUMBER
+          amount: 8.0
+      conditions:
+        sets:
+          - set: guardian
+            min_parts: 4
+            slots: [armor_head, armor_chest, armor_legs, armor_feet]
+            required_parts: [SET_GUARDIAN_HELMET, SET_GUARDIAN_CHESTPLATE, SET_GUARDIAN_LEGGINGS, SET_GUARDIAN_BOOTS]
+
+SET_GUARDIAN_LEGGINGS:
+  material: DIAMOND_LEGGINGS
+  Mechanics:
+    equipment_sets: [guardian]
+
+SET_GUARDIAN_BOOTS:
+  material: DIAMOND_BOOTS
+  Mechanics:
+    equipment_sets: [guardian]
+
+# Mixed bonus: two guardian armor parts AND two mage hand items AND sneaking.
+SET_MAGE_STAFF:
+  material: BLAZE_ROD
+  Mechanics:
+    equipment_sets: [mage]
+    passive_effect:
+      slot: mainhand
+      potion_effects:
+        - type: REGENERATION
+          amplifier: 0
+      conditions:
+        on_sneak: true
+        sets:
+          - set: guardian
+            min_parts: 2
+          - set: mage
+            min_parts: 2
+            slots: [mainhand, offhand]
+            required_parts: [SET_MAGE_STAFF, SET_MAGE_RING]
+
+SET_MAGE_RING:
+  material: AMETHYST_SHARD
+  Mechanics:
+    equipment_sets: [mage]

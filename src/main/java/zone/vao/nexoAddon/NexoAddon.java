@@ -78,6 +78,10 @@ public final class NexoAddon extends JavaPlugin {
     private boolean mythicMobsLoaded = false;
     private TemporaryBlocks temporaryBlocks;
     @Setter
+    private zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic.PassiveEffectMechanicListener passiveEffects;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.DamageGuardListener damageGuard;
+    @Setter
     private zone.vao.nexoAddon.capture.MobCaptureListener mobCapture;
     private ParticleEffectManager particleEffectManager;
     private final Map<Location, WrappedTask> particleTasks = new HashMap<>();
@@ -124,6 +128,8 @@ public final class NexoAddon extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (damageGuard != null) damageGuard.close();
+        if (passiveEffects != null) passiveEffects.close();
         if (mobCapture != null) mobCapture.close();
         if (temporaryBlocks != null) temporaryBlocks.close(); // chunk PDC remains authoritative across restart
         bossBars.values().forEach(BossBarUtil::removeBar);

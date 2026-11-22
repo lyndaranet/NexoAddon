@@ -54,6 +54,7 @@ Utility-Mechaniken, die den Umgang mit einzelnen Items komfortabler machen.
 |---|---|
 | [Repair](repair.md) | Repariert ein Item, wenn ein Reparatur-Item per Linksklick darauf abgelegt wird. |
 | [Mob Pull](mob_pull.md) | Zieht per Rechtsklick genau einen anvisierten Mob heran; mit begrenztem Impuls und Schutzprüfung über den Zugweg. |
+| [Infinite](infinite.md) | Raketen, Wasserhahn, Knochenmehl, Nahrung/Getränke und Würfe beliebig oft, mit Cooldown und optionalen Nutzungen. |
 | [Container Sort](container_sort.md) | Sortiert Truhen, Doppelkisten und Fässer per Rechtsklick unter Beachtung der Containerrechte. |
 | [Block Locator](block_locator.md) | Sucht per Rechtsklick budgetiert nach dem nächsten Vanilla- oder exakten Nexo-Zielblock in geladenen Chunks. |
 | [Block State](block_state.md) | Dreht Facing, wechselt Achsen oder schaltet Openable-Zustände an erlaubten Vanilla-Blöcken; Türen werden als Paar geprüft. |
@@ -99,7 +100,8 @@ Einfache, nicht Trigger-basierte Kampf-Ergänzungen.
 |---|---|
 | [LifeSteal](lifesteal.md) | Heilt bei Treffern um einen Prozentsatz des verursachten Schadens. |
 | [On Hit](on_hit.md) | Verpasst dem Ziel bei Nahkampftreffern konfigurierte Statuseffekte. |
-| [Damage Guard](damage_guard.md) | Reduziert oder fängt eingehenden Spielerschaden über ausgerüstete Items mit exemplarabhängigen Nutzungen ab. |
+| [Damage Guard](damage_guard.md) | Reduziert oder fängt eingehenden Spielerschaden ab; optional mit festen Schutzfenstern, getrennten Auslöser-/Schutzarten, Setbedingungen und persistentem Cooldown. |
+| [Effect Resistance](effect_resistance.md) | Verkürzt oder blockiert neue Potion-Anwendungen über ausgerüstete Items, mit gemeinsamen Setbedingungen und Schutz bestehender Effektquellen. |
 | [Area Mining](area_mining.md) | Baut beim Abbau zusätzliche Blöcke in einer konfigurierten Form (Linie, Ader, Fläche) mit ab. |
 
 ## MMO-Ability-Baukasten
@@ -135,7 +137,7 @@ Custom-Waffen und Skill-Items.
 
 ---
 
-**Alle 61 Mechaniken** dieses Ordners sind 1:1 aus den Loader-Methoden in
+**Alle 62 Mechaniken** dieses Ordners sind 1:1 aus den Loader-Methoden in
 `src/main/java/zone/vao/nexoAddon/utils/ItemConfigUtil.java` sowie den zugehörigen Klassen in
 `src/main/java/zone/vao/nexoAddon/items/mechanics/` dokumentiert – Config-Keys und Defaults sind
 daher verbindlich. Bekannte Code-Eigenheiten (z. B. tote Config-Keys, nicht durchgesetzte Filter)

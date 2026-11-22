@@ -1,9 +1,10 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import zone.vao.nexoAddon.utils.LoreBlock;
+import zone.vao.nexoAddon.utils.Messages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -71,10 +72,8 @@ public final class MechanicLimits {
     // Feste Namespace-Zeichenkette (nicht von der Plugin-Instanz abhängig) -> auf allen Servern identisch.
     private static final NamespacedKey USES_KEY = new NamespacedKey("nexoaddon", "limits_uses");
     private static final NamespacedKey MAX_KEY = new NamespacedKey("nexoaddon", "limits_max");
-    private static final NamespacedKey LORE_KEY = new NamespacedKey("nexoaddon", "limits_lore");
 
     private static final MiniMessage MINI = MiniMessage.miniMessage();
-    private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
 
     public enum OnEmpty {
         /** Der komplette Stack wird entfernt, sobald die letzte Nutzung verbraucht ist. */
@@ -402,39 +401,19 @@ public final class MechanicLimits {
     }
 
     /**
-     * Die zuletzt gerenderte Zeile wird als Klartext im PDC gemerkt und in der Lore per Klartext-Vergleich
-     * wiedergefunden (statt über einen Index) - bleibt korrekt, auch wenn andere Plugins Lore-Zeilen
-     * einfügen oder entfernen.
+     * LoreBlock ersetzt die Statuszeile unabhängig von Formatierungsänderungen und entfernt alte Duplikate.
      */
     private void applyLore(ItemMeta meta, PersistentDataContainer pdc, int current, int max) {
-        if (uses == null || uses.lore() == null || uses.lore().isBlank()) {
+        // lore: not set -> shared default line; lore: "" -> explicitly no line.
+        String template = uses == null ? null : uses.lore() != null ? uses.lore() : Messages.fallback("limits.uses");
+        if (template == null || template.isBlank()) {
+            LoreBlock.set(meta, LoreBlock.USES, null);
             return;
         }
 
-        Component line = MINI.deserialize("<!italic>" + uses.lore()
+        Component line = MINI.deserialize("<!italic>" + template
             .replace("{uses}", String.valueOf(current))
             .replace("{max}", String.valueOf(max)));
-        String plain = PLAIN.serialize(line);
-
-        List<Component> lore = meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-        String previous = pdc.get(LORE_KEY, PersistentDataType.STRING);
-
-        int index = -1;
-        if (previous != null) {
-            for (int i = 0; i < lore.size(); i++) {
-                if (PLAIN.serialize(lore.get(i)).equals(previous)) {
-                    index = i;
-                    break;
-                }
-            }
-        }
-        if (index >= 0) {
-            lore.set(index, line);
-        } else {
-            lore.add(line);
-        }
-
-        meta.lore(lore);
-        pdc.set(LORE_KEY, PersistentDataType.STRING, plain);
+        LoreBlock.set(meta, LoreBlock.USES, line, template);
     }
 }

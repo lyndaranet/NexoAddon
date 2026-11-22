@@ -120,12 +120,16 @@ public final class IncomingDamageConfig {
     }
 
     static int cooldown(Object raw) {
+        return duration(raw, "cooldown");
+    }
+
+    static int duration(Object raw, String field) {
         double seconds;
         if (raw instanceof Number) {
-            seconds = number(raw, "cooldown", 0, Integer.MAX_VALUE);
+            seconds = number(raw, field, 0, Integer.MAX_VALUE);
         } else if (raw instanceof String text) {
             Matcher match = TIME.matcher(text.trim().toLowerCase(Locale.ROOT).replace(" ", ""));
-            if (!match.matches()) throw invalid("cooldown", "expected seconds or e.g. 10s, 5min, 2h, 500ms");
+            if (!match.matches()) throw invalid(field, "expected seconds or e.g. 10s, 5min, 2h, 500ms");
             double amount = Double.parseDouble(match.group(1));
             seconds = amount * switch (match.group(2)) {
                 case "", "s", "sec", "secs", "second", "seconds" -> 1;
@@ -133,11 +137,11 @@ public final class IncomingDamageConfig {
                 case "m", "min", "mins", "minute", "minutes" -> 60;
                 case "h", "hr", "hrs", "hour", "hours" -> 3600;
                 case "d", "day", "days" -> 86400;
-                default -> throw invalid("cooldown", "unknown time unit: " + match.group(2));
+                default -> throw invalid(field, "unknown time unit: " + match.group(2));
             };
-            number(seconds, "cooldown", 0, Integer.MAX_VALUE);
+            number(seconds, field, 0, Integer.MAX_VALUE);
         } else {
-            throw invalid("cooldown", "must be a number or duration");
+            throw invalid(field, "must be a number or duration");
         }
         return (int) Math.round(seconds);
     }

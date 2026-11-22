@@ -1,0 +1,80 @@
+# Infinite-Mechanic (Mechanics.infinite) - vollständige Beispiele. Doku: docs/mechanics/infinite.md
+# Die Anwendung ergibt sich aus `material`; für eigene Consumables auf beliebigem Material: application: consumable.
+# Alle Beispiele mit uses sind nicht stapelbar (Stacklimit 1).
+
+infinite_elytra_rocket:
+  material: FIREWORK_ROCKET
+  itemname: "<gold>Infinite-Rakete"
+  Components:
+    max_stack_size: 1
+    # Flugzeit/Effekte bleiben erhalten, z. B. fireworks: { flight_duration: 3 }
+  Mechanics:
+    infinite:
+      cooldown: 2s          # optional, Sekunden oder 2s / 5min
+
+water_tap:
+  material: WATER_BUCKET
+  itemname: "<aqua>Wasserhahn"
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    infinite:
+      worlds:
+        deny: [event]
+
+infinite_bone_meal:
+  material: BONE_MEAL
+  itemname: "<green>Unendliches Knochenmehl"
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    infinite:
+      cooldown: 1s
+
+infinite_food:
+  material: COOKED_BEEF
+  itemname: "<yellow>Ewiges Steak"
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    infinite: {}
+
+infinite_milk:
+  material: MILK_BUCKET
+  itemname: "<white>Ewige Milch"
+  Components:
+    max_stack_size: 1     # Milch hat nativen use_remainder (Eimer): Stack-Größe 1 ist Pflicht
+  Mechanics:
+    infinite: {}
+
+limited_pearl:
+  material: ENDER_PEARL
+  itemname: "<dark_purple>Perle (3 Würfe, 10s Cooldown)"
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    infinite:
+      cooldown: 10s
+      uses:
+        max: 3
+        on_empty: destroy   # destroy | keep | consume
+        lore: "<gray>Nutzungen: <white>{uses}/{max}"
+      worlds:
+        allow: [farmwelt]
+
+# Eigenes Nexo-Consumable auf beliebigem Material:
+infinite_custom_consumable:
+  material: PAPER
+  itemname: "<light_purple>Zauberbrot"
+  Components:
+    max_stack_size: 1
+    food:
+      nutrition: 5
+      saturation: 6.0
+      can_always_eat: false
+    consumable:
+      consume_duration: 1.6s
+      animation: EAT
+  Mechanics:
+    infinite:
+      application: consumable

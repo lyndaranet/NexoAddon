@@ -39,6 +39,8 @@ import zone.vao.nexoAddon.items.mechanics.ProjectileMechanic;
 import zone.vao.nexoAddon.items.mechanics.ShapeWaveMechanic;
 import zone.vao.nexoAddon.items.mechanics.TeleportMechanic;
 import zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic;
+import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
+import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
 import java.io.File;
 import java.util.*;
 import zone.vao.nexoAddon.utils.config.InventoryLoaders;
@@ -132,6 +134,11 @@ public class ItemConfigUtil {
                 Mechanics mechanic = NexoAddon.getInstance().getMechanics()
                     .computeIfAbsent(itemId, Mechanics::new);
 
+                try {
+                    mechanic.setEquipmentSets(EquipmentSetConfig.memberships(itemSection));
+                } catch (IllegalArgumentException e) {
+                    NexoAddon.getInstance().getLogger().warning("Invalid equipment_sets of '" + itemId + "': " + e.getMessage());
+                }
                 loadRepairMechanic(itemSection, mechanic);
                 loadBigMiningMechanic(itemSection, mechanic);
                 loadVeinMinerMechanic(itemSection, mechanic);
@@ -160,8 +167,6 @@ public class ItemConfigUtil {
                 loadDashMechanic(itemSection, mechanic);
                 loadGlassBreakerMechanic(itemSection, mechanic);
                 loadSandSmeltMechanic(itemSection, mechanic);
-                loadInfiniteBucketMechanic(itemSection, mechanic);
-                loadInfiniteFoodMechanic(itemSection, mechanic);
                 loadInfiniteShearsMechanic(itemSection, mechanic);
                 loadInfiniteFluidBucketMechanic(itemSection, mechanic);
                 loadWideHoeMechanic(itemSection, mechanic);
@@ -183,6 +188,7 @@ public class ItemConfigUtil {
                 loadAreaMiningMechanic(itemSection, mechanic);
                 loadPassiveEffectMechanic(itemSection, mechanic);
                 loadConsumableMechanic(itemSection, mechanic);
+                zone.vao.nexoAddon.utils.config.InfiniteLoaders.loadInfiniteMechanic(itemSection, mechanic);
                 loadAreaAbilityMechanic(itemSection, mechanic);
                 loadTeleportMechanic(itemSection, mechanic);
                 loadBeamMechanic(itemSection, mechanic);
@@ -203,6 +209,7 @@ public class ItemConfigUtil {
                 InventoryLoaders.loadDurabilityRegenMechanic(itemSection, mechanic);
                 CombatLoaders.loadEventTriggerMechanic(itemSection, mechanic);
                 CombatLoaders.loadDamageGuardMechanic(itemSection, mechanic);
+                CombatLoaders.loadEffectResistanceMechanic(itemSection, mechanic);
                 CombatLoaders.loadTotemMechanic(itemSection, mechanic);
                 BlockLoaders.loadGrowthMechanic(itemSection, mechanic);
                 InventoryLoaders.loadModeSwitchMechanic(itemSection, mechanic);
@@ -210,6 +217,12 @@ public class ItemConfigUtil {
                 JobLoaders.loadJobBoostMechanic(itemSection, mechanic);
                 JobLoaders.loadJobTriggerMechanic(itemSection, mechanic);
             });
+        }
+        if (NexoAddon.getInstance().getPassiveEffects() != null) {
+            NexoAddon.getInstance().getPassiveEffects().reload();
+        }
+        if (NexoAddon.getInstance().getDamageGuard() != null) {
+            NexoAddon.getInstance().getDamageGuard().reload();
         }
     }
 
@@ -741,26 +754,6 @@ public class ItemConfigUtil {
         mechanic.setSandSmelt(sandTypes, enabled, probability);
     }
 
-    private static void loadInfiniteBucketMechanic(ConfigurationSection section, Mechanics mechanic) {
-        if (!section.contains("Mechanics.infinite_bucket")) {
-            return;
-        }
-
-        boolean enabled = section.getBoolean("Mechanics.infinite_bucket.enabled", true);
-        int uses = section.getInt("Mechanics.infinite_bucket.uses", -1);
-        mechanic.setInfiniteBucket(enabled, uses);
-    }
-
-    private static void loadInfiniteFoodMechanic(ConfigurationSection section, Mechanics mechanic) {
-        if (!section.contains("Mechanics.infinite_food")) {
-            return;
-        }
-
-        boolean enabled = section.getBoolean("Mechanics.infinite_food.enabled", true);
-        int uses = section.getInt("Mechanics.infinite_food.uses", -1);
-        mechanic.setInfiniteFood(enabled, uses);
-    }
-
     private static void loadInfiniteShearsMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.infinite_shears")) {
             return;
@@ -1066,8 +1059,16 @@ public class ItemConfigUtil {
                 }
             }
         }
+        List<EquipmentSetCondition> sets;
+        try {
+            sets = EquipmentSetConfig.conditions(section, base + "conditions.sets");
+        } catch (IllegalArgumentException e) {
+            NexoAddon.getInstance().getLogger().warning("passive_effect of '" + section.getName()
+                + "' not loaded (set conditions): " + e.getMessage());
+            return;
+        }
         PassiveEffectMechanic.PassiveConditions conditions =
-            new PassiveEffectMechanic.PassiveConditions(onSneak, onSprint, healthBelow, biomes, worldTime);
+            new PassiveEffectMechanic.PassiveConditions(onSneak, onSprint, healthBelow, biomes, worldTime, sets);
 
         Particle ambientParticle = resolveParticle(section.getString(base + "ambient_particle"), "passive_effect");
         Sound activateSound = resolveSound(section.getString(base + "activate_sound"), "passive_effect");

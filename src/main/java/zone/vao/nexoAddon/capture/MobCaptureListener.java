@@ -131,14 +131,17 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
             if (ball.capture()==null) {
                 if (clicked==null) return;
                 if (ball.remaining()==0 || (profile.limits().hasUses() && profile.limits().getUses(synced)<=0))
-                    throw new IllegalStateException("No uses remaining");
+                    throw new Denied("mob_capture.empty");
                 capture(player,id,synced,ball,profile,clicked);
             } else {
                 if (at==null) { Messages.send(player,"mob_capture.target"); return; }
                 release(player,synced,ball,profile,at);
             }
+        } catch (Denied denied) {
+            Messages.send(player,denied.key);
         } catch (Exception | LinkageError failure) {
-            warn(failure);
+            // Player-triggered failures are always logged with the cause chain; only background noise is throttled.
+            plugin.getLogger().log(java.util.logging.Level.WARNING,"mob_capture action failed for " + player.getName(),failure);
             Messages.send(player,"mob_capture.failed");
         }
     }
@@ -161,21 +164,24 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
     private void capture(Player p,String id,ItemStack item,CaptureStore.Ball ball,MobCaptureMechanic profile,Entity clicked) throws Exception {
         Entity base = models.base(clicked);
         if (!(base instanceof Mob mob) || !eligible(mob,p,profile) || frozen.contains(mob.getUniqueId()))
-            throw new IllegalStateException("Ineligible entity");
-        if (!profile.at(true,mob.getWorld().getName(),server) || !near(p,mob.getLocation(),profile.range())
-            || !p.hasLineOfSight(clicked) || !MobPullAccess.mayCapture(p,mob)
-            || !LyndaraCaptureLimits.allowed(p,mob,mob.getLocation(),false)) throw new IllegalStateException("Capture denied at source");
+            throw new Denied("mob_capture.ineligible");
+        if (!profile.at(true,mob.getWorld().getName(),server)) throw new Denied("mob_capture.world");
+        if (!near(p,mob.getLocation(),profile.range()) || !p.hasLineOfSight(clicked)) throw new Denied("mob_capture.range");
+        if (!MobPullAccess.mayCapture(p,mob) || !LyndaraCaptureLimits.allowed(p,mob,mob.getLocation(),false))
+            throw new Denied("mob_capture.protected");
         for (NamespacedKey key : mob.getPersistentDataContainer().getKeys()) {
-            if (!Set.of("minecraft","bukkit","paper","spigot","modelengine","nexoaddon","plotgui").contains(key.getNamespace()))
-                throw new IllegalStateException("Unsupported plugin entity data: " + key);
+            if (!Set.of("minecraft","bukkit","paper","spigot","modelengine","nexoaddon","plotgui","jobsystem").contains(key.getNamespace())) {
+                plugin.getLogger().warning("mob_capture: unsupported plugin entity data " + key + " on " + mob.getType());
+                throw new Denied("mob_capture.unsupported");
+            }
         }
         String mythic = mythic(mob);
         CapturePayload data = CapturePayload.save(mob,models);
-        if (!profile.accepts(mob.getType(),data.models().ids(),mythic)) throw new IllegalStateException("Profile rejects mob/model");
+        if (!profile.accepts(mob.getType(),data.models().ids(),mythic)) throw new Denied("mob_capture.rejected");
         // Mythic save() writes a local persistence file; it cannot transfer active skill/lifecycle state.
         if (mythic!=null) throw new IllegalStateException("Mythic-managed lifecycle is not portable: " + mythic);
         double max = Objects.requireNonNull(mob.getAttribute(Attribute.MAX_HEALTH)).getValue();
-        if (mob.getHealth()/max>profile.health()) throw new IllegalStateException("Health above capture threshold");
+        if (mob.getHealth()/max>profile.health()) throw new Denied("mob_capture.health");
         if (!store.cooldown(ball,profile.cooldown(),System.currentTimeMillis())) {
             Messages.send(p,"mob_capture.cooldown"); return;
         }
@@ -190,7 +196,7 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
                 public void removeSource() throws Exception {
                     verifyHeld(p,item,ball.id());
                     // Link the ball before removal; durable SQL also retains this link if inventory save is interrupted.
-                    p.getInventory().setItemInMainHand(CaptureItems.reconcile(item,store.ball(ball.id()),profile.limits()));
+                    p.getInventory().setItemInMainHand(CaptureItems.reconcile(item,store.ball(ball.id()),profile.limits(),mob.getType().translationKey()));
                     mob.getPersistentDataContainer().set(CaptureItems.OPERATION,PersistentDataType.STRING,capture);
                     freeze(mob);
                     models.destroy(mob); mob.remove();
@@ -215,13 +221,15 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
     private void release(Player p,ItemStack item,CaptureStore.Ball ball,MobCaptureMechanic profile,Location at) throws Exception {
         CaptureStore.Capture capture = store.capture(ball.capture());
         if (capture==null || capture.state()!=CaptureStore.State.CAPTURED) throw new IllegalStateException("Capture unresolved or already released");
-        if (!profile.at(false,at.getWorld().getName(),server) || !near(p,at,profile.range())) throw new IllegalStateException("Release destination denied");
+        if (!profile.at(false,at.getWorld().getName(),server)) throw new Denied("mob_capture.world");
+        if (!near(p,at,profile.range())) throw new Denied("mob_capture.range");
         CapturePayload data = CapturePayload.decode(capture.payload());
         Mob detached = data.detached(at.getWorld(),models);
         if (!profile.accepts(detached.getType(),data.models().ids(),null) || !eligible(detached,p,profile,false))
             throw new IllegalStateException("Destination profile rejects stored mob");
-        if (!suitable(detached,at) || !MobPullAccess.mayRelease(p,detached,at) || !LyndaraCaptureLimits.allowed(p,detached,at,true))
-            throw new IllegalStateException("Unsafe/protected release target or cap reached");
+        if (!suitable(detached,at)) throw new Denied("mob_capture.no_space");
+        if (!MobPullAccess.mayRelease(p,detached,at) || !LyndaraCaptureLimits.allowed(p,detached,at,true))
+            throw new Denied("mob_capture.protected_release");
         // MechanicLimits is the debit implementation; stage and validate it before any spawn.
         ItemStack charged = item.clone();
         MechanicLimits.UseResult debit = profile.limits().tryUse(charged);
@@ -250,6 +258,12 @@ public final class MobCaptureListener implements Listener, AutoCloseable {
         p.getInventory().setItemInMainHand(CaptureItems.reconcile(item,store.ball(ball.id()),profile.limits()));
         p.saveData();
         Messages.send(p,"mob_capture.released");
+    }
+
+    /** Expected refusal with a player-facing message; not a journal error. */
+    private static final class Denied extends IllegalStateException {
+        final String key;
+        Denied(String key) { super(key,null); this.key=key; }
     }
 
     private void verifyHeld(Player p,ItemStack expected,String ball) throws Exception {

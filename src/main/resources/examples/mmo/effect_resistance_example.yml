@@ -1,0 +1,26 @@
+aschefilter:
+  material: AMETHYST_SHARD
+  Mechanics:
+    effect_resistance:
+      slot: offhand
+      effects:
+        - type: WITHER
+          duration_factor: 0.7
+          # Optional duration floor in ticks. It never lengthens an already shorter application.
+          min_duration_ticks: 0
+
+giftabwehr:
+  material: TURTLE_HELMET
+  Mechanics:
+    effect_resistance:
+      slot: armor_head
+      effects:
+        - type: POISON
+          immune: true
+      # Optional reliable event causes; this does not identify a boss or a particular plugin.
+      # ignore_causes: [COMMAND]
+      # Optional shared prerequisites, in addition to worlds/requires:
+      # conditions:
+      #   sets:
+      #     - set: antidote
+      #       min_parts: 2

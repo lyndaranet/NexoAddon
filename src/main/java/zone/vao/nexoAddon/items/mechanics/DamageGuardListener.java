@@ -20,6 +20,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.items.conditions.EquipmentSetEvaluator;
+import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,24 +29,28 @@ import java.util.IdentityHashMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 
 /** Applies protection during dispatch, reserves resources, then settles after the entire handler list. */
 @SuppressWarnings("deprecation") // Pinned Paper 26.1.2: individual modifiers avoid nonlinear base-damage recalculation.
-public final class DamageGuardListener implements Listener {
+public final class DamageGuardListener implements Listener, AutoCloseable {
     private static final NamespacedKey INSTANCE = new NamespacedKey("nexoaddon", "damage_guard_instance");
     private static final List<EquipmentSlot> SLOTS = List.of(EquipmentSlot.HAND, EquipmentSlot.OFF_HAND,
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     private record Key(UUID player, String itemId) {}
-    private record Candidate(String id, DamageGuardMechanic guard, ItemStack item, Object instance) {}
-    private record Activation(Candidate source, Key key, double before, double after) {}
+    private record Candidate(String id, DamageGuardMechanic guard, ItemStack item, Object instance,
+                             EquipmentSlot slot, boolean activeWindow) {}
+    private record Activation(Candidate source, Key key, double before, double after, long startedAt, long generation) {}
+    private record Protection(Candidate source, long until) {}
     private record BoundItem(ItemStack item, Item dropped) {}
 
     private static final class State {
@@ -56,13 +62,19 @@ public final class DamageGuardListener implements Listener {
     private final Map<UUID, State> states = new ConcurrentHashMap<>();
     private final Map<String, Integer> reservations = new ConcurrentHashMap<>();
     private final Map<Key, Long> cooldowns = new ConcurrentHashMap<>();
+    private final Map<Key, Protection> windows = new ConcurrentHashMap<>();
+    private final Map<UUID, Runnable> watchers = new ConcurrentHashMap<>();
     private final Map<EntityDamageEvent, Boolean> handled = Collections.synchronizedMap(new WeakHashMap<>());
     private final Function<ItemStack, String> itemId;
     private final Function<String, DamageGuardMechanic> mechanics;
+    private final Function<String, Set<String>> memberships;
     private final Function<ItemStack, Object> identity;
     private final BiConsumer<Player, Runnable> later;
     private final LongSupplier clock;
     private final DoubleSupplier random;
+    private final BiFunction<Player, Runnable, Runnable> watch;
+    private volatile long generation;
+    private volatile boolean closed;
 
     public DamageGuardListener() {
         this(NexoItems::idFromItem, id -> {
@@ -70,45 +82,67 @@ public final class DamageGuardListener implements Listener {
             return mechanic == null ? null : mechanic.getDamageGuardMechanic();
         }, CraftItemStack::unwrap, (player, action) -> NexoAddon.getInstance().getFoliaLib().getScheduler()
             .runAtEntityLater(player, task -> action.run(), 1L), System::currentTimeMillis,
-            () -> ThreadLocalRandom.current().nextDouble());
+            () -> ThreadLocalRandom.current().nextDouble(), id -> {
+                Mechanics mechanic = NexoAddon.getInstance().getMechanics().get(id);
+                return mechanic == null ? Set.of() : mechanic.getEquipmentSets();
+            }, (player, action) -> {
+                var task = NexoAddon.getInstance().getFoliaLib().getScheduler().runAtEntityTimer(player, action, 1L, 1L);
+                return task::cancel;
+            });
     }
 
     DamageGuardListener(Function<ItemStack, String> itemId, Function<String, DamageGuardMechanic> mechanics,
                         Function<ItemStack, Object> identity, BiConsumer<Player, Runnable> later,
                         LongSupplier clock, DoubleSupplier random) {
+        this(itemId, mechanics, identity, later, clock, random, id -> Set.of(), (player, action) -> () -> {});
+    }
+
+    DamageGuardListener(Function<ItemStack, String> itemId, Function<String, DamageGuardMechanic> mechanics,
+                        Function<ItemStack, Object> identity, BiConsumer<Player, Runnable> later,
+                        LongSupplier clock, DoubleSupplier random, Function<String, Set<String>> memberships,
+                        BiFunction<Player, Runnable, Runnable> watch) {
         this.itemId = itemId;
         this.mechanics = mechanics;
         this.identity = identity;
         this.later = later;
         this.clock = clock;
         this.random = random;
+        this.memberships = memberships;
+        this.watch = watch;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player) || event.isCancelled()
+        if (closed || !(event.getEntity() instanceof Player player) || event.isCancelled()
             || handled.putIfAbsent(event, Boolean.TRUE) != null) return;
         double before = event.getFinalDamage();
         if (!Double.isFinite(before) || before <= 0) return;
         UUID uuid = player.getUniqueId();
         State state = states.computeIfAbsent(uuid, ignored -> new State());
         long now = clock.getAsLong();
+        Map<EquipmentSlot, String> equipment = EquipmentSetEvaluator.snapshot(player, itemId);
+        refresh(player, equipment, now);
         Candidate best = null;
         for (EquipmentSlot slot : SLOTS) {
             ItemStack item = player.getInventory().getItem(slot);
             if (item == null || item.getType().isAir() || item.getAmount() <= 0) continue;
             String id = itemId.apply(item);
             DamageGuardMechanic guard = id == null ? null : mechanics.apply(id);
-            if (guard == null || !IncomingDamageListener.slotMatches(guard.slot(), slot)
-                || guard.multiplier() >= 1 || guard.chance() <= 0
-                || (!guard.causes().isEmpty() && !guard.causes().contains(event.getCause()))
-                || !guard.limits().isAllowedFor(player)) continue;
+            if (guard == null || guard.multiplier() >= 1 || guard.chance() <= 0
+                || !EquipmentConditions.matches(player, guard.slot(), slot, guard.limits(), guard.sets(), equipment, memberships)) continue;
             Key key = new Key(uuid, id);
-            Long until = cooldowns.get(key);
-            if (until != null && now < until) continue;
-            if (until != null) cooldowns.remove(key, until);
+            Protection protection = windows.get(key);
+            if (protection != null) {
+                if (protection.source().slot() != slot || !guard.window().protectedCauses().contains(event.getCause())) continue;
+                if (best == null || guard.multiplier() < best.guard().multiplier()) best = protection.source();
+                continue;
+            }
+            if (guard.window() == null ? !guard.causes().isEmpty() && !guard.causes().contains(event.getCause())
+                : !guard.window().triggerCauses().contains(event.getCause())) continue;
+            if (onCooldown(player, key, now)) continue;
             // An unsettled successful roll reserves the cooldown as well, across copies of this Nexo ID.
-            if (guard.cooldownSeconds() > 0 && state.pending.values().stream().anyMatch(a -> a.key().equals(key))) continue;
+            if ((guard.cooldownSeconds() > 0 || guard.window() != null)
+                && state.pending.values().stream().anyMatch(a -> a.key().equals(key))) continue;
             String token = token(item);
             Object instance = token == null ? identity.apply(item) : token;
             int reserved = token == null ? 0 : reservations.getOrDefault(token, 0);
@@ -121,7 +155,7 @@ public final class DamageGuardListener implements Listener {
             }
             // Strict comparison keeps the fixed physical slot order for ties. No stacking or fallback roll.
             if (best == null || guard.multiplier() < best.guard().multiplier()) {
-                best = new Candidate(id, guard, item, instance);
+                best = new Candidate(id, guard, item, instance, slot, false);
             }
         }
         if (best == null) {
@@ -129,11 +163,16 @@ public final class DamageGuardListener implements Listener {
             return;
         }
         DamageGuardMechanic guard = best.guard();
+        if (best.activeWindow()) {
+            scale(event, guard.multiplier());
+            if (state.pending.isEmpty()) states.remove(uuid, state);
+            return;
+        }
         if (guard.chance() < 1 && random.getAsDouble() >= guard.chance()) {
             if (state.pending.isEmpty()) states.remove(uuid, state);
             return;
         }
-        if (guard.limits().hasUses() && !(best.instance() instanceof String)) {
+        if ((guard.limits().hasUses() || guard.window() != null) && !(best.instance() instanceof String)) {
             // Inventory transfers can copy NMS stacks. A private PDC identity follows the actual source
             // through such moves; an unrelated copy of the same Nexo ID never inherits this identity.
             ItemMeta meta = best.item().getItemMeta();
@@ -147,7 +186,7 @@ public final class DamageGuardListener implements Listener {
                 if (state.pending.isEmpty()) states.remove(uuid, state);
                 return;
             }
-            best = new Candidate(best.id(), guard, best.item(), token);
+            best = new Candidate(best.id(), guard, best.item(), token, best.slot(), false);
         }
         if (guard.limits().hasUses()) {
             int available = guard.limits().getUses(best.item());
@@ -165,13 +204,17 @@ public final class DamageGuardListener implements Listener {
         }
         // Scale the ALREADY computed damage contributions together, including absorption.
         // setDamage(double) would instead recompute armor etc. from a different raw damage.
-        for (DamageModifier modifier : DamageModifier.values()) {
-            if (event.isApplicable(modifier)) event.setDamage(modifier,
-                guard.multiplier() == 0 ? 0 : event.getDamage(modifier) * guard.multiplier());
-        }
-        Activation activation = new Activation(best, new Key(uuid, best.id()), before, event.getFinalDamage());
+        if (guard.window() == null || guard.window().protectTrigger()) scale(event, guard.multiplier());
+        Activation activation = new Activation(best, new Key(uuid, best.id()), before, event.getFinalDamage(), now, generation);
         state.pending.put(event, activation);
         later.accept(player, () -> complete(event));
+    }
+
+    private static void scale(EntityDamageEvent event, double multiplier) {
+        for (DamageModifier modifier : DamageModifier.values()) {
+            if (event.isApplicable(modifier)) event.setDamage(modifier,
+                multiplier == 0 ? 0 : event.getDamage(modifier) * multiplier);
+        }
     }
 
     /** Also called before event_trigger.on_damage so that it cannot spend our reserved last use first. */
@@ -184,8 +227,9 @@ public final class DamageGuardListener implements Listener {
         Candidate source = activation.source();
         try {
             double damage = event.getFinalDamage();
-            if (event.isCancelled() || !Double.isFinite(damage) || damage < 0 || damage >= activation.before()
-                || (damage == 0 && activation.after() != 0)) return;
+            boolean protectsTrigger = source.guard().window() == null || source.guard().window().protectTrigger();
+            if (event.isCancelled() || !Double.isFinite(damage) || damage < 0) return;
+            if (protectsTrigger ? damage >= activation.before() || (damage == 0 && activation.after() != 0) : damage <= 0) return;
             // Resolve the source by its private instance token; never charge a slot replacement by Nexo ID alone.
             // A slot replacement, reload, death or quit cannot redirect or erase a protection already delivered.
             BoundItem binding = findSource(player, source, state);
@@ -194,7 +238,7 @@ public final class DamageGuardListener implements Listener {
             if (original.getAmount() <= 0 || original.getType().isAir()) {
                 // Vanilla may break armor or consume a vanilla totem after dispatch. The actual
                 // source is already gone; do not redirect its debit, but retain the successful cooldown.
-                startCooldown(activation);
+                confirm(player, activation);
                 return;
             }
             ItemStack charged = original.clone();
@@ -209,7 +253,7 @@ public final class DamageGuardListener implements Listener {
                     else binding.dropped().setItemStack(original);
                 }
             }
-            startCooldown(activation);
+            confirm(player, activation);
         } finally {
             if (source.guard().limits().hasUses()) {
                 reservations.computeIfPresent((String) source.instance(), (key, count) -> count == 1 ? null : count - 1);
@@ -218,10 +262,85 @@ public final class DamageGuardListener implements Listener {
         }
     }
 
-    private void startCooldown(Activation activation) {
-        if (activation.source().guard().cooldownSeconds() > 0) {
-            cooldowns.put(activation.key(), clock.getAsLong() + activation.source().guard().cooldownSeconds() * 1000L);
+    private void confirm(Player player, Activation activation) {
+        Candidate source = activation.source();
+        DamageGuardMechanic guard = source.guard();
+        long now = clock.getAsLong();
+        // Legacy one-hit guards retain their settlement-time cooldown. Windows start at contact time.
+        if (guard.cooldownSeconds() > 0) {
+            long until = (guard.window() == null ? now : activation.startedAt()) + guard.cooldownSeconds() * 1000L;
+            cooldowns.merge(activation.key(), until, Math::max);
+            if (guard.window() != null) {
+                player.getPersistentDataContainer().set(cooldownKey(source.id()), PersistentDataType.LONG, until);
+            }
         }
+        if (guard.window() == null || closed || activation.generation() != generation) return;
+        long until = activation.startedAt() + guard.window().durationSeconds() * 1000L;
+        if (now >= until || !boundAndAllowed(player, source, EquipmentSetEvaluator.snapshot(player, itemId))) return;
+        Candidate active = new Candidate(source.id(), guard, source.item(), source.instance(), source.slot(), true);
+        windows.put(activation.key(), new Protection(active, until));
+        watchers.computeIfAbsent(player.getUniqueId(), ignored -> watch.apply(player, () -> refresh(player)));
+    }
+
+    private boolean onCooldown(Player player, Key key, long now) {
+        Long memory = cooldowns.get(key);
+        if (memory != null && now < memory) return true;
+        if (memory != null) cooldowns.remove(key, memory);
+        // Window cooldowns also survive listener/plugin replacement and server restart.
+        var pdc = player.getPersistentDataContainer();
+        Long persisted = pdc == null ? null : pdc.get(cooldownKey(key.itemId()), PersistentDataType.LONG);
+        if (persisted != null && now < persisted) return true;
+        if (persisted != null) pdc.remove(cooldownKey(key.itemId()));
+        return false;
+    }
+
+    private static NamespacedKey cooldownKey(String id) {
+        return new NamespacedKey("nexoaddon", "damage_guard_cooldown/"
+            + UUID.nameUUIDFromBytes(id.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+    }
+
+    /** Entity-thread observer: lost prerequisites invalidate a window permanently, even between hits. */
+    void refresh(Player player) {
+        refresh(player, EquipmentSetEvaluator.snapshot(player, itemId), clock.getAsLong());
+    }
+
+    private void refresh(Player player, Map<EquipmentSlot, String> equipment, long now) {
+        UUID uuid = player.getUniqueId();
+        windows.entrySet().removeIf(entry -> entry.getKey().player().equals(uuid)
+            && (closed || !player.isOnline() || player.isDead() || now >= entry.getValue().until()
+                || !boundAndAllowed(player, entry.getValue().source(), equipment)));
+        if (windows.keySet().stream().noneMatch(key -> key.player().equals(uuid))) stopWatching(uuid);
+    }
+
+    private boolean boundAndAllowed(Player player, Candidate source, Map<EquipmentSlot, String> equipment) {
+        if (mechanics.apply(source.id()) != source.guard() || !source.id().equals(equipment.get(source.slot()))
+            || !EquipmentConditions.matches(player, source.guard().slot(), source.slot(), source.guard().limits(),
+                source.guard().sets(), equipment, memberships)) return false;
+        ItemStack item = player.getInventory().getItem(source.slot());
+        return source.instance() instanceof String token ? token.equals(token(item)) : identity.apply(item) == source.instance();
+    }
+
+    private void stopWatching(UUID uuid) {
+        Runnable stop = watchers.remove(uuid);
+        if (stop != null) stop.run();
+    }
+
+    private void endWindows(Player player) {
+        windows.keySet().removeIf(key -> key.player().equals(player.getUniqueId()));
+        stopWatching(player.getUniqueId());
+    }
+
+    /** Config reload ends protection but retains settled and pending cooldowns/costs. */
+    public void reload() {
+        generation++;
+        windows.clear();
+        new ArrayList<>(watchers.keySet()).forEach(this::stopWatching);
+    }
+
+    @Override public void close() {
+        closed = true;
+        reload();
+        for (State state : new ArrayList<>(states.values())) new ArrayList<>(state.pending.keySet()).forEach(this::complete);
     }
 
     private static String token(ItemStack item) {
@@ -269,6 +388,7 @@ public final class DamageGuardListener implements Listener {
             completePlayer(event.getEntity());
             event.getDrops().removeIf(item -> item.getAmount() <= 0);
         }
+        endWindows(event.getEntity());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -287,6 +407,7 @@ public final class DamageGuardListener implements Listener {
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
         completePlayer(event.getPlayer());
+        endWindows(event.getPlayer());
         cooldowns.entrySet().removeIf(entry -> entry.getValue() <= clock.getAsLong());
     }
 }

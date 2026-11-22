@@ -1,0 +1,22 @@
+# Five seconds of full protection; cooldown starts at the activating contact, not at expiry.
+# The item must remain in offhand. Subsequent contacts do not refresh either timer.
+hitzeschild:
+  material: AMETHYST_SHARD
+  Mechanics:
+    damage_guard:
+      slot: offhand
+      chance: 1.0
+      cooldown: 90s
+      window:
+        trigger_causes: [LAVA, FIRE, FIRE_TICK]
+        protected_causes: [LAVA, FIRE, FIRE_TICK]
+        duration: 5s
+        reduction_percent: 100
+        protect_trigger: true
+      # Optional: requires at least two matching armor parts, in addition to worlds/requires.
+      # Mark those Nexo items with Mechanics.equipment_sets: [heat_armor].
+      # conditions:
+      #   sets:
+      #     - set: heat_armor
+      #       min_parts: 2
+      #       slots: [armor_head, armor_chest, armor_legs, armor_feet]

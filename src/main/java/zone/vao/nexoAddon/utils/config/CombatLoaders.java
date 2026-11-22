@@ -13,6 +13,7 @@ import zone.vao.nexoAddon.items.mechanics.MobPullMechanic;
 import zone.vao.nexoAddon.items.mechanics.EventTriggerMechanic;
 import zone.vao.nexoAddon.items.mechanics.IncomingDamageConfig;
 import zone.vao.nexoAddon.items.mechanics.DamageGuardMechanic;
+import zone.vao.nexoAddon.items.mechanics.EffectResistanceMechanic;
 import zone.vao.nexoAddon.items.mechanics.TotemMechanic;
 import java.util.*;
 
@@ -51,6 +52,11 @@ public final class CombatLoaders {
     public static void loadDamageGuardMechanic(ConfigurationSection section, Mechanics mechanic) {
         mechanic.setDamageGuardMechanic(DamageGuardMechanic.load(section, mechanic.getId(),
             message -> NexoAddon.getInstance().getLogger().warning(message)));
+    }
+
+    public static void loadEffectResistanceMechanic(ConfigurationSection section, Mechanics mechanic) {
+        mechanic.setEffectResistanceMechanic(EffectResistanceMechanic.load(section, mechanic.getId(),
+            ConfigParsers::resolvePotionEffectType, message -> NexoAddon.getInstance().getLogger().warning(message)));
     }
 
     public static void loadEventTriggerMechanic(ConfigurationSection section, Mechanics mechanic) {

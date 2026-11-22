@@ -10,7 +10,6 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.event.Listener;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.mechanics.*;
-import zone.vao.nexoAddon.items.mechanics.InfiniteBucket;
 
 import java.util.List;
 import java.util.Map;
@@ -20,6 +19,7 @@ import java.util.Set;
 public class Mechanics {
 
     private final String id;
+    private Set<String> equipmentSets = Set.of();
     private Repair repair;
     private BigMining bigMining;
     private VeinMiner veinMiner;
@@ -48,8 +48,7 @@ public class Mechanics {
     private Dash dash;
     private GlassBreaker glassBreaker;
     private SandSmelt sandSmelt;
-    private InfiniteBucket infiniteBucket;
-    private InfiniteFood infiniteFood;
+    private InfiniteMechanic infiniteMechanic;
     private InfiniteShears infiniteShears;
     private InfiniteFluidBucket infiniteFluidBucket;
     private WideHoe wideHoe;
@@ -84,6 +83,7 @@ public class Mechanics {
     private EventTriggerMechanic eventTriggerMechanic;
     private TotemMechanic totemMechanic;
     private DamageGuardMechanic damageGuardMechanic;
+    private EffectResistanceMechanic effectResistanceMechanic;
 
     private GrowthMechanic growthMechanic;
     private ModeSwitchMechanic modeSwitchMechanic;
@@ -93,6 +93,10 @@ public class Mechanics {
 
     public Mechanics(String id) {
         this.id = id;
+    }
+
+    public void setEquipmentSets(Set<String> equipmentSets) {
+        this.equipmentSets = Set.copyOf(equipmentSets);
     }
 
     public void setRepair(double ration, int fixedAmount, List<Material> materials, List<String> nexoIds,
@@ -228,12 +232,8 @@ public class Mechanics {
         this.sandSmelt = new SandSmelt(sandTypes, enabled, probability);
     }
 
-    public void setInfiniteBucket(boolean enabled, int uses) {
-        this.infiniteBucket = new InfiniteBucket(enabled, uses);
-    }
-
-    public void setInfiniteFood(boolean enabled, int uses) {
-        this.infiniteFood = new InfiniteFood(enabled, uses);
+    public void setInfiniteMechanic(InfiniteMechanic mechanic) {
+        this.infiniteMechanic = mechanic;
     }
 
     public void setInfiniteShears(boolean enabled, int uses) {
@@ -469,6 +469,10 @@ public class Mechanics {
         this.damageGuardMechanic = damageGuardMechanic;
     }
 
+    public void setEffectResistanceMechanic(EffectResistanceMechanic effectResistanceMechanic) {
+        this.effectResistanceMechanic = effectResistanceMechanic;
+    }
+
     public void setTotemMechanic(String slot, double healTo, int invulnerableTicks, int cooldownSeconds,
         boolean preferOverVanilla, List<TotemMechanic.TotemEffect> effects, Sound sound, Particle particle,
         MechanicLimits limits) {
@@ -545,8 +549,10 @@ public class Mechanics {
         registerListener(new Signal.SignalListener(), plugin);
         registerListener(new VeinMiner.VeinMinerListener(), plugin);
         registerListener(new SandSmelt.SandSmeltListener(), plugin);
-        registerListener(new InfiniteBucket.InfiniteBucketListener(), plugin);
-        registerListener(new InfiniteFood.InfiniteFoodListener(), plugin);
+        registerListener(new InfiniteUseListener(), plugin);
+        registerListener(new InfiniteCompatibility(plugin), plugin);
+        registerListener(new InfiniteBucketListener(), plugin);
+        registerListener(new InfiniteDeferredListener(), plugin);
         registerListener(new InfiniteShears.InfiniteShearsListener(), plugin);
         registerListener(new InfiniteFluidBucket.InfiniteFluidBucketListener(), plugin);
         registerListener(new WideHoe.WideHoeListener(), plugin);
@@ -566,7 +572,10 @@ public class Mechanics {
 
         registerListener(new OnHitMechanic.OnHitMechanicListener(), plugin);
         registerListener(new AreaMiningMechanic.AreaMiningMechanicListener(), plugin);
-        registerListener(new PassiveEffectMechanic.PassiveEffectMechanicListener(), plugin);
+        var passiveEffects = new PassiveEffectMechanic.PassiveEffectMechanicListener();
+        plugin.setPassiveEffects(passiveEffects);
+        registerListener(passiveEffects, plugin);
+        passiveEffects.reload();
         registerListener(new ConsumableMechanic.ConsumableMechanicListener(), plugin);
         registerListener(new AreaAbilityMechanic.AreaAbilityMechanicListener(), plugin);
         registerListener(new TeleportMechanic.TeleportMechanicListener(), plugin);
@@ -590,7 +599,9 @@ public class Mechanics {
         registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);
         registerListener(new EventTriggerMechanic.EventTriggerMechanicListener(), plugin);
         DamageGuardListener damageGuard = new DamageGuardListener();
+        plugin.setDamageGuard(damageGuard);
         registerListener(damageGuard, plugin);
+        registerListener(new EffectResistanceListener(), plugin);
         registerListener(new IncomingDamageListener(damageGuard), plugin);
         registerListener(new TotemMechanic.TotemMechanicListener(), plugin);
         registerListener(new GrowthMechanic.GrowthMechanicListener(), plugin);

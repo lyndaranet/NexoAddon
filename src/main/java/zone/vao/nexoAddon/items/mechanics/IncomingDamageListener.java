@@ -1,9 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import org.bukkit.craftbukkit.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
-import org.bukkit.craftbukkit.potion.CraftPotionUtil;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -17,6 +15,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
 import zone.vao.nexoAddon.items.mechanics.EventTriggerMechanic.OnDamage;
 
 import java.util.ArrayList;
@@ -201,21 +200,11 @@ public final class IncomingDamageListener implements Listener {
         // In the pinned Paper build CraftLivingEntity.addPotionEffect unconditionally returns true,
         // even if EntityPotionEffectEvent was cancelled. Use the underlying, truthful result while
         // preserving the same Bukkit event/cause and vanilla effect merge behavior.
-        return ((CraftLivingEntity) player).getHandle().addEffect(CraftPotionUtil.fromBukkit(effect),
-            EntityPotionEffectEvent.Cause.PLUGIN);
+        return PotionApplications.apply(player, effect, EntityPotionEffectEvent.Cause.PLUGIN);
     }
 
     static boolean slotMatches(String configured, EquipmentSlot slot) {
-        return switch (configured) {
-            case "any" -> slot == EquipmentSlot.HAND || slot == EquipmentSlot.OFF_HAND;
-            case "mainhand" -> slot == EquipmentSlot.HAND;
-            case "offhand" -> slot == EquipmentSlot.OFF_HAND;
-            case "armor_head" -> slot == EquipmentSlot.HEAD;
-            case "armor_chest" -> slot == EquipmentSlot.CHEST;
-            case "armor_legs" -> slot == EquipmentSlot.LEGS;
-            case "armor_feet" -> slot == EquipmentSlot.FEET;
-            default -> false;
-        };
+        return EquipmentConditions.slotMatches(configured, slot);
     }
 
     @EventHandler

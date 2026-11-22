@@ -130,6 +130,7 @@ public record InfiniteFluidBucket(boolean enabled, int uses, String waterLore, S
 
             Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(nexoItemId);
             if (mechanics == null || mechanics.getInfiniteFluidBucket() == null) return;
+            if (mechanics.getInfiniteMechanic() != null) return; // exactly one consumption owner
 
             InfiniteFluidBucket fluidBucket = mechanics.getInfiniteFluidBucket();
             if (!fluidBucket.enabled()) return;

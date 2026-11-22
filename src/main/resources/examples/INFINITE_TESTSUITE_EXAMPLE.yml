@@ -1,0 +1,221 @@
+# Infinite - Testsuite für Staging. Jedes Item prüft genau einen Fall; der Name sagt, was erwartet wird.
+# Doku: docs/mechanics/infinite.md. Items `neg_*` dürfen NICHT laden (Warnung im Log), `legacy_*` laden mit Deprecation-Warnung.
+# Zwei Exemplare derselben ID: das Item zweimal geben (Haupt- und Nebenhand) und prüfen, dass nur das benutzte abgerechnet wird.
+# Wer ein Exemplar mit eigener ID braucht, ergänzt die Nexo-Mechanic `unique`.
+
+# ───────────────────────── Raketen ─────────────────────────
+t_rocket_stack:
+  material: FIREWORK_ROCKET
+  itemname: "<gold>T Rakete: Stack 64 bleibt 64"
+  Mechanics:
+    infinite: {}
+t_rocket_uses_keep:
+  material: FIREWORK_ROCKET
+  itemname: "<gold>T Rakete: 3 Nutzungen, dann leer (keep)"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite:
+      uses: { max: 3, on_empty: keep, lore: "<gray>Nutzungen: <white>{uses}/{max}" }
+t_rocket_uses_destroy:
+  material: FIREWORK_ROCKET
+  itemname: "<gold>T Rakete: 2 Nutzungen, dann weg (destroy)"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite:
+      uses: { max: 2, on_empty: destroy, lore: "<gray>Nutzungen: <white>{uses}/{max}" }
+t_rocket_cooldown:
+  material: FIREWORK_ROCKET
+  itemname: "<gold>T Rakete: 5s Cooldown"
+  Mechanics:
+    infinite: { cooldown: 5s }
+t_rocket_world_deny:
+  material: FIREWORK_ROCKET
+  itemname: "<gold>T Rakete: gesperrt in event/plots"
+  Mechanics:
+    infinite: { worlds: { deny: [event, plots] } }
+t_rocket_requires:
+  material: FIREWORK_ROCKET
+  itemname: "<gold>T Rakete: nur Job Level 5"
+  Mechanics:
+    infinite:
+      requires: { job: graeber, min_level: 5, message: "<red>Gräber Level <level> nötig" }
+
+# ───────────────────────── Eimer ─────────────────────────
+t_bucket_water:
+  material: WATER_BUCKET
+  itemname: "<aqua>T Wasserhahn"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: {}
+t_bucket_lava:
+  material: LAVA_BUCKET
+  itemname: "<red>T Lavahahn"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: {}
+t_bucket_powder_snow:
+  material: POWDER_SNOW_BUCKET
+  itemname: "<white>T Pulverschneehahn"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: {}
+t_bucket_uses_destroy:
+  material: WATER_BUCKET
+  itemname: "<aqua>T Wasser: 3 Nutzungen, dann nichts (kein leerer Eimer)"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite:
+      uses: { max: 3, on_empty: destroy, lore: "<gray>Nutzungen: <white>{uses}/{max}" }
+t_bucket_cooldown:
+  material: WATER_BUCKET
+  itemname: "<aqua>T Wasser: 3s Cooldown"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: { cooldown: 3s }
+
+# ───────────────────────── Knochenmehl ─────────────────────────
+t_bonemeal_stack:
+  material: BONE_MEAL
+  itemname: "<green>T Knochenmehl: Stack bleibt, auch ohne sichtbares Wachstum"
+  Mechanics:
+    infinite: {}
+t_bonemeal_uses:
+  material: BONE_MEAL
+  itemname: "<green>T Knochenmehl: 4 Nutzungen (keep)"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite:
+      cooldown: 1s
+      uses: { max: 4, on_empty: keep, lore: "<gray>Nutzungen: <white>{uses}/{max}" }
+
+# ───────────────────────── Nahrung und Getränke ─────────────────────────
+t_food_stack:
+  material: COOKED_BEEF
+  itemname: "<yellow>T Steak: Stack bleibt"
+  Mechanics:
+    infinite: {}
+t_food_uses:
+  material: GOLDEN_APPLE
+  itemname: "<yellow>T Goldapfel: 5 Nutzungen (keep)"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite:
+      uses: { max: 5, on_empty: keep, lore: "<gray>Nutzungen: <white>{uses}/{max}" }
+t_soup:
+  material: MUSHROOM_STEW
+  itemname: "<yellow>T Suppe: keine Schüssel (Stack 1 Pflicht)"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: {}
+t_honey:
+  material: HONEY_BOTTLE
+  itemname: "<gold>T Honig: keine Glasflasche (Stack 1 Pflicht)"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: {}
+t_milk:
+  material: MILK_BUCKET
+  itemname: "<white>T Milch: kein leerer Eimer"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: {}
+t_potion:
+  material: POTION
+  itemname: "<light_purple>T Trank: keine Flasche, Effekt bleibt"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: { cooldown: 3s }
+t_custom_consumable:
+  material: PAPER
+  itemname: "<light_purple>T Eigenes Consumable"
+  Components:
+    max_stack_size: 1
+    consumable: { consume_seconds: 1.6 }
+  Mechanics:
+    infinite: { application: consumable }
+t_consumable_eat_trigger:
+  material: BREAD
+  itemname: "<yellow>T Brot + Nexo-consumable (trigger eat): Effekt genau einmal"
+  Mechanics:
+    consumable: { trigger: eat, instant_heal: 2 }
+    infinite: {}
+
+# ───────────────────────── Würfe ─────────────────────────
+t_throw_snowball:
+  material: SNOWBALL
+  itemname: "<white>T Schneeball: 16 bleiben 16"
+  Mechanics:
+    infinite: {}
+t_throw_egg:
+  material: EGG
+  itemname: "<white>T Ei"
+  Mechanics:
+    infinite: {}
+t_throw_pearl:
+  material: ENDER_PEARL
+  itemname: "<dark_purple>T Perle: 3 Würfe, 10s Cooldown"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite:
+      cooldown: 10s
+      uses: { max: 3, on_empty: destroy, lore: "<gray>Nutzungen: <white>{uses}/{max}" }
+t_throw_splash:
+  material: SPLASH_POTION
+  itemname: "<light_purple>T Wurftrank"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: {}
+t_throw_lingering:
+  material: LINGERING_POTION
+  itemname: "<light_purple>T Verweiltrank"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite: {}
+t_throw_xp:
+  material: EXPERIENCE_BOTTLE
+  itemname: "<green>T XP-Fläschchen (ausdrücklich freigegeben)"
+  Mechanics:
+    infinite: { allow_xp_bottle: true }
+
+# ───────────────────────── Armbrust (muss abgelehnt werden) ─────────────────────────
+# Mit t_rocket_stack in Nebenhand oder Inventar eine Armbrust laden: erwartet wird, dass die Rakete nicht geladen wird.
+
+# ───────────────────────── Alte Schlüssel (laden mit Warnung) ─────────────────────────
+legacy_bucket:
+  material: WATER_BUCKET
+  itemname: "<aqua>L Alt-Eimer, 3 Nutzungen"
+  Components: { max_stack_size: 1 }
+  Mechanics:
+    infinite_bucket: { uses: 3 }
+legacy_food:
+  material: COOKED_BEEF
+  itemname: "<yellow>L Alt-Nahrung"
+  Mechanics:
+    infinite_food: { uses: -1 }
+
+# ───────────────────────── Negativfälle (dürfen nicht laden) ─────────────────────────
+neg_xp_without_flag:
+  material: EXPERIENCE_BOTTLE
+  Mechanics:
+    infinite: {}
+neg_fish_bucket:
+  material: TROPICAL_FISH_BUCKET
+  Mechanics:
+    infinite: { application: bucket }
+neg_wrong_material:
+  material: BONE_MEAL
+  Mechanics:
+    infinite: { application: rocket }
+neg_unknown_application:
+  material: BONE_MEAL
+  Mechanics:
+    infinite: { application: laser }
+neg_unclear_material:
+  material: STICK
+  Mechanics:
+    infinite: {}
+neg_consume_item_conflict:
+  material: PAPER
+  Mechanics:
+    consumable: { trigger: right_click, consume_item: true }
+    infinite: { application: consumable }
