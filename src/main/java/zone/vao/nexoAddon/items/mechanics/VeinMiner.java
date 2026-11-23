@@ -43,6 +43,7 @@ public record VeinMiner(int distance, boolean toggleable, boolean sameMaterial, 
 
         @EventHandler
         public static void onBreak(BlockBreakEvent event) {
+            if (event instanceof HarvestContext.BreakAttempt) return;
             if (event.isCancelled() || TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             ItemStack tool = player.getInventory().getItemInMainHand();

@@ -93,7 +93,7 @@ public final class IncomingDamageListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player) || processing.contains(player.getUniqueId())
+        if (!(event.getEntity() instanceof Player player) || TriggerEvents.secondary(event) || processing.contains(player.getUniqueId())
             || handled.putIfAbsent(event, Boolean.TRUE) != null) return;
 
         List<Equipped> equipped = new ArrayList<>();
@@ -119,8 +119,8 @@ public final class IncomingDamageListener implements Listener {
         settleGuard.accept(event);
         UUID playerId = player.getUniqueId();
         double damage = event.getFinalDamage();
-        if (sessions.get(playerId) != session || !alive(player) || event.isCancelled()
-            || !Double.isFinite(damage) || damage <= 0 || !processing.add(playerId)) return;
+        if (sessions.get(playerId) != session || !alive(player) || !TriggerEvents.effectiveDamage(event)
+            || !processing.add(playerId)) return;
         try {
             Set<String> evaluated = new HashSet<>();
             for (Equipped source : equipped) {
@@ -149,8 +149,8 @@ public final class IncomingDamageListener implements Listener {
                 if (use == MechanicLimits.UseResult.EMPTY || !debitPrepared(reaction.limits(), item, charged, use)) continue;
                 boolean success = false;
                 for (OnHitMechanic.OnHitEffect effect : reaction.effects()) {
-                    success |= applyEffect.test(player, new PotionEffect(effect.type(),
-                        effect.durationSeconds() * 20, effect.amplifier()));
+                    success |= TriggerEvents.reaction(() -> applyEffect.test(player, new PotionEffect(effect.type(),
+                        effect.durationSeconds() * 20, effect.amplifier())));
                 }
                 // Potion events may cancel all effects or synchronously change inventory/player state.
                 if (!success || !alive(player) || sessions.get(playerId) != session) continue;

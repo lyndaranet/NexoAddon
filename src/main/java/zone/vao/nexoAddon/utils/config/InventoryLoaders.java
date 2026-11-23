@@ -27,6 +27,19 @@ import static zone.vao.nexoAddon.utils.config.ConfigParsers.*;
 public final class InventoryLoaders {
     private InventoryLoaders() {}
 
+    public static void loadMaterialCounterMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.material_counter")) return;
+        try {
+            ConfigurationSection base = section.getConfigurationSection("Mechanics.material_counter");
+            if (base == null) throw new IllegalArgumentException("must be a section");
+            mechanic.setMaterialCounterMechanic(zone.vao.nexoAddon.items.mechanics.MaterialCounterMechanic
+                .fromSection(base, NexoItems::exists));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid material_counter for item '" + section.getName()
+                + "' at Mechanics.material_counter: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
     public static void loadInventoryTransformMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.inventory_transform")) {
             return;

@@ -61,6 +61,7 @@ public record Timber(int limit, int maxHeight, boolean toggleable, boolean break
 
         @EventHandler
         public static void onBreak(BlockBreakEvent event) {
+            if (event instanceof HarvestContext.BreakAttempt) return;
             if (event.isCancelled() || TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             ItemStack tool = player.getInventory().getItemInMainHand();

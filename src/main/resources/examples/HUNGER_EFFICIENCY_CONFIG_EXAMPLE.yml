@@ -1,0 +1,12 @@
+wanderschuhe:
+  itemname: "<green>Wanderschuhe"
+  material: LEATHER_BOOTS
+  lore:
+    - "<gray>30 % weniger Erschöpfung beim"
+    - "<gray>Sprinten und Sprintspringen."
+  Mechanics:
+    hunger_efficiency:
+      slot: armor_feet
+      causes:
+        sprint: 30%
+        jump_sprint: 30%

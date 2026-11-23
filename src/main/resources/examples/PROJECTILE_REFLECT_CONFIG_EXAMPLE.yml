@@ -1,0 +1,20 @@
+# Paper: eine Parade pro tatsächlichem Schildblockbeginn, kein Dauerblock-Buff.
+spiegelschild:
+  itemname: "<aqua>Spiegelschild"
+  material: SHIELD
+  lore:
+    - "<gray>Pariere einen frontal anfliegenden Pfeil."
+    - "<gray>Parierfenster: 0,5 s · Cooldown: 5 s"
+  Mechanics:
+    projectile_reflect:
+      slot: offhand
+      parry_window: 0.5 # Sekunden ab dem beobachteten nativen Blockbeginn
+      reflections: 1   # Version 1 unterstützt genau eine Reflexion
+      angle: 60        # halber Frontkegel in Grad, Position UND Anflugrichtung
+      speed_multiplier: 1.0
+      max_speed: 3.0   # Blöcke pro Tick, harte Obergrenze 4.0
+      projectiles: [ARROW, SPECTRAL_ARROW]
+      cooldown: 5s     # nur nach Erfolg; gemeinsam pro Spieler über alle Exemplare
+      targets:
+        pvp: false    # für Spielerduelle ausdrücklich freigeben
+        exclude_bosses: true

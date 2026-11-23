@@ -45,6 +45,7 @@ public record BigMining(int radius, int depth, boolean switchable, List<Material
 
         @EventHandler
         public static void onBreak(BlockBreakEvent event) {
+            if (event instanceof HarvestContext.BreakAttempt) return;
             if (event.isCancelled() || TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
 

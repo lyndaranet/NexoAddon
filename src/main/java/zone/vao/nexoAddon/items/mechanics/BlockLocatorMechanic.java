@@ -48,7 +48,14 @@ public record BlockLocatorMechanic(int radius, int verticalRange, int positionsP
         int vertical = integer(section, "vertical_range", 16, 0, MAX_VERTICAL_RANGE);
         int budget = integer(section, "positions_per_tick", 512, 1, MAX_POSITIONS_PER_TICK);
         int cooldown = integer(section, "cooldown", 10, 0, 86400);
-        if (!(section.get("targets") instanceof List<?> entries) || entries.isEmpty()) {
+        var targets = parseTargets(section.get("targets"), knownNexoBlock, validBlock);
+        return new BlockLocatorMechanic(radius, vertical, budget, cooldown, targets.materials(), targets.nexoIds(),
+            MechanicLimits.fromSection(section));
+    }
+
+    static JobBoostMechanic.BlockFilter parseTargets(Object raw, Predicate<String> knownNexoBlock,
+                                                    Predicate<Material> validBlock) {
+        if (!(raw instanceof List<?> entries) || entries.isEmpty()) {
             throw new IllegalArgumentException("targets must be a non-empty list");
         }
         Set<Material> materials = new HashSet<>();
@@ -76,8 +83,7 @@ public record BlockLocatorMechanic(int radius, int verticalRange, int positionsP
                 materials.add(material);
             }
         }
-        return new BlockLocatorMechanic(radius, vertical, budget, cooldown, materials, nexoIds,
-            MechanicLimits.fromSection(section));
+        return new JobBoostMechanic.BlockFilter(Set.copyOf(materials), Set.copyOf(nexoIds));
     }
 
     private static int integer(ConfigurationSection section, String field, int fallback, int min, int max) {

@@ -1,0 +1,23 @@
+frostwelle:
+  itemname: "<aqua>Frostwelle"
+  material: DIAMOND_CHESTPLATE
+  Mechanics:
+    retaliation_pulse:
+      id: frostwelle
+      slot: armor_chest
+      radius: 3 # Blöcke um den Träger
+      max_targets: 5 # nächste feindliche Mobs zuerst
+      chance: 1.0
+      cooldown: 15s
+      causes: [ENTITY_ATTACK, ENTITY_SWEEP_ATTACK, PROJECTILE]
+      line_of_sight: true
+      effects:
+        - type: SLOWNESS
+          amplifier: 0 # Langsamkeit I
+          duration: 3 # Sekunden
+      targets:
+        hostile_only: true
+        pvp: false
+        exclude_bosses: true
+        allow: []
+        deny: []

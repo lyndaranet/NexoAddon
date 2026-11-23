@@ -1,0 +1,12 @@
+feldsanitaeter:
+  itemname: "<green>Feldsanitäter"
+  material: IRON_CHESTPLATE
+  Mechanics:
+    combat_recovery:
+      id: feldsanitaeter
+      slot: armor_chest
+      wait: 8s
+      amount: 1 # Lebenspunkte: 2 Lebenspunkte = 1 Herz
+      interval: 2s
+      budget: 6
+      max_duration: 30s

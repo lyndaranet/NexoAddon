@@ -1,0 +1,21 @@
+# Zusätzliches Beispiel. Bestehende LIFESTEAL_CONFIG_EXAMPLE.yml bleibt unverändert.
+blutklinge:
+  material: DIAMOND_SWORD
+  itemname: "<dark_red>Blutklinge"
+  lore:
+    - "<gray>10 % Lebensraub, höchstens 2 Lebenspunkte."
+    - "<gray>Erfolgscooldown: 2 Sekunden."
+  Mechanics:
+    lifesteal:
+      percentage: 10.0
+      min_heal: 0.0
+      max_heal: 2.0
+      affect_undead: false
+      chance: 1.0
+      cooldown: 2s
+      # Nur dieses Beispiel schränkt Ziele ausdrücklich ein:
+      targets:
+        pvp: false
+        exclude_pets: true
+        exclude_bosses: true
+      # Ohne diese Felder: mainhand / melee=true / projectiles=false.

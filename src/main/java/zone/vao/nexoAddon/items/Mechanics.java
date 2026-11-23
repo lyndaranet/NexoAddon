@@ -60,6 +60,8 @@ public class Mechanics {
     private SpiderMan spiderMan;
     private OnHitMechanic onHitMechanic;
     private AreaMiningMechanic areaMiningMechanic;
+    private AreaHarvestMechanic areaHarvestMechanic;
+    private AutoReplantMechanic autoReplantMechanic;
     private PassiveEffectMechanic passiveEffectMechanic;
     private ConsumableMechanic consumableMechanic;
     private AreaAbilityMechanic areaAbilityMechanic;
@@ -70,6 +72,7 @@ public class Mechanics {
     private ShapeWaveMechanic shapeWaveMechanic;
     private BowMechanic bowMechanic;
     private DashMechanic dashMechanic;
+    private ExtraJumpMechanic extraJumpMechanic;
     private BlockTriggerLaunchMechanic blockTriggerLaunchMechanic;
     private WitherSkullMechanic witherSkullMechanic;
     private ThorMechanic thorMechanic;
@@ -79,6 +82,17 @@ public class Mechanics {
     private TemporaryBlocksMechanic temporaryBlocksMechanic;
     private InventoryTransformMechanic inventoryTransformMechanic;
     private ContainerSortMechanic containerSortMechanic;
+    private MaterialCounterMechanic materialCounterMechanic;
+    private ChargedAbilityMechanic chargedAbilityMechanic;
+    private LowHealthTriggerMechanic lowHealthTriggerMechanic;
+    private ReactiveEffectMechanic reactiveEffectMechanic;
+    private RetaliationPulseMechanic retaliationPulseMechanic;
+    private ProjectileReflectMechanic projectileReflectMechanic;
+    private CombatRecoveryMechanic combatRecoveryMechanic;
+    private HungerEfficiencyMechanic hungerEfficiencyMechanic;
+    private AirSupplyMechanic airSupplyMechanic;
+    private HitComboMechanic hitComboMechanic;
+    private AbsorptionShieldMechanic absorptionShieldMechanic;
     private DurabilityRegenMechanic durabilityRegenMechanic;
     private EventTriggerMechanic eventTriggerMechanic;
     private TotemMechanic totemMechanic;
@@ -93,6 +107,47 @@ public class Mechanics {
 
     public Mechanics(String id) {
         this.id = id;
+    }
+
+    public void setExtraJumpMechanic(ExtraJumpMechanic mechanic) { this.extraJumpMechanic = mechanic; }
+
+    public void setAreaHarvestMechanic(AreaHarvestMechanic mechanic) { this.areaHarvestMechanic = mechanic; }
+    public void setAutoReplantMechanic(AutoReplantMechanic mechanic) { this.autoReplantMechanic = mechanic; }
+
+    public void setMaterialCounterMechanic(MaterialCounterMechanic mechanic) {
+        this.materialCounterMechanic = mechanic;
+    }
+
+    public void setLowHealthTriggerMechanic(LowHealthTriggerMechanic mechanic) {
+        this.lowHealthTriggerMechanic = mechanic;
+    }
+
+    public void setReactiveEffectMechanic(ReactiveEffectMechanic mechanic) {
+        this.reactiveEffectMechanic = mechanic;
+    }
+
+    public void setRetaliationPulseMechanic(RetaliationPulseMechanic mechanic) {
+        this.retaliationPulseMechanic = mechanic;
+    }
+
+    public void setProjectileReflectMechanic(ProjectileReflectMechanic mechanic) { this.projectileReflectMechanic = mechanic; }
+
+    public void setHitComboMechanic(HitComboMechanic mechanic) { this.hitComboMechanic = mechanic; }
+
+    public void setHungerEfficiencyMechanic(HungerEfficiencyMechanic mechanic) { this.hungerEfficiencyMechanic = mechanic; }
+
+    public void setAirSupplyMechanic(AirSupplyMechanic mechanic) { this.airSupplyMechanic = mechanic; }
+
+    public void setCombatRecoveryMechanic(CombatRecoveryMechanic mechanic) {
+        this.combatRecoveryMechanic = mechanic;
+    }
+
+    public void setChargedAbilityMechanic(ChargedAbilityMechanic mechanic) {
+        this.chargedAbilityMechanic = mechanic;
+    }
+
+    public void setAbsorptionShieldMechanic(AbsorptionShieldMechanic mechanic) {
+        this.absorptionShieldMechanic = mechanic;
     }
 
     public void setEquipmentSets(Set<String> equipmentSets) {
@@ -215,6 +270,8 @@ public class Mechanics {
     public void setLifeSteal(double percentage, double minHeal, double maxHeal, boolean affectUndead) {
         this.lifeSteal = new LifeSteal(percentage, minHeal, maxHeal, affectUndead);
     }
+
+    public void setLifeSteal(LifeSteal mechanic) { this.lifeSteal = mechanic; }
 
     public void setDash(double power, double verticalBoost, int cooldown, boolean requireSneaking,
         String particleType, int particleAmount, String soundType, float soundVolume,
@@ -528,7 +585,6 @@ public class Mechanics {
 
         registerListener(new KillMessage.KillMessageListener(), plugin);
 
-        registerListener(new LifeSteal.LifeStealListener(), plugin);
 
         registerListener(new MiningTools.MiningToolsListener(), plugin);
 
@@ -572,10 +628,17 @@ public class Mechanics {
 
         registerListener(new OnHitMechanic.OnHitMechanicListener(), plugin);
         registerListener(new AreaMiningMechanic.AreaMiningMechanicListener(), plugin);
+        registerListener(new AreaHarvestListener(), plugin);
+        registerListener(new SingleHarvestListener(), plugin);
+        registerListener(new AutoReplantListener(), plugin);
         var passiveEffects = new PassiveEffectMechanic.PassiveEffectMechanicListener();
         plugin.setPassiveEffects(passiveEffects);
         registerListener(passiveEffects, plugin);
         passiveEffects.reload();
+        var materialCounter = new MaterialCounterListener();
+        plugin.setMaterialCounter(materialCounter);
+        registerListener(materialCounter, plugin);
+        materialCounter.reload();
         registerListener(new ConsumableMechanic.ConsumableMechanicListener(), plugin);
         registerListener(new AreaAbilityMechanic.AreaAbilityMechanicListener(), plugin);
         registerListener(new TeleportMechanic.TeleportMechanicListener(), plugin);
@@ -586,6 +649,10 @@ public class Mechanics {
         registerListener(new ShapeWaveMechanic.ShapeWaveMechanicListener(), plugin);
         registerListener(new BowMechanic.BowMechanicListener(), plugin);
         registerListener(new DashMechanic.DashMechanicListener(), plugin);
+        var extraJumps = new ExtraJumpListener();
+        plugin.setExtraJumps(extraJumps);
+        registerListener(extraJumps, plugin);
+        extraJumps.start(plugin);
         DashMechanic.DashMechanicListener.startRechargeTask();
         registerListener(new BlockTriggerLaunchMechanic.BlockTriggerLaunchMechanicListener(), plugin);
         registerListener(new WitherSkullMechanic.WitherSkullMechanicListener(), plugin);
@@ -601,8 +668,45 @@ public class Mechanics {
         DamageGuardListener damageGuard = new DamageGuardListener();
         plugin.setDamageGuard(damageGuard);
         registerListener(damageGuard, plugin);
+        var lifeSteal = new LifeSteal.LifeStealListener(damageGuard);
+        plugin.setLifeSteals(lifeSteal);
+        registerListener(lifeSteal, plugin);
+        var projectileReflect = new ProjectileReflectListener();
+        plugin.setProjectileReflect(projectileReflect);
+        registerListener(projectileReflect, plugin);
         registerListener(new EffectResistanceListener(), plugin);
         registerListener(new IncomingDamageListener(damageGuard), plugin);
+        var shields = new AbsorptionShieldManager();
+        plugin.setAbsorptionShields(shields);
+        registerListener(shields, plugin);
+        plugin.getServer().getOnlinePlayers().forEach(shields::recover);
+        registerListener(new AbsorptionShieldListener(shields), plugin);
+        var chargedAbilities = new ChargedAbilityListener(damageGuard, shields);
+        plugin.setChargedAbilities(chargedAbilities);
+        registerListener(chargedAbilities, plugin);
+        var lowHealth = new LowHealthTriggerListener(damageGuard, shields);
+        plugin.setLowHealthTriggers(lowHealth);
+        registerListener(lowHealth, plugin);
+        plugin.getServer().getOnlinePlayers().forEach(lowHealth::recover);
+        var reactive = new ReactiveEffectListener(damageGuard);
+        plugin.setReactiveEffects(reactive);
+        registerListener(reactive, plugin);
+        var retaliation = new RetaliationPulseListener(damageGuard);
+        plugin.setRetaliationPulses(retaliation);
+        registerListener(retaliation, plugin);
+        var hitCombos = new HitComboListener(damageGuard);
+        plugin.setHitCombos(hitCombos);
+        registerListener(hitCombos, plugin);
+        var recovery = new CombatRecoveryListener(damageGuard);
+        plugin.setCombatRecovery(recovery);
+        registerListener(recovery, plugin);
+        plugin.getServer().getOnlinePlayers().forEach(recovery::recover);
+        var hunger = new HungerEfficiencyListener();
+        plugin.setHungerEfficiency(hunger);
+        registerListener(hunger, plugin);
+        var airSupply = new AirSupplyListener();
+        plugin.setAirSupply(airSupply);
+        registerListener(airSupply, plugin);
         registerListener(new TotemMechanic.TotemMechanicListener(), plugin);
         registerListener(new GrowthMechanic.GrowthMechanicListener(), plugin);
         registerListener(new ModeSwitchMechanic.ModeSwitchMechanicListener(), plugin);

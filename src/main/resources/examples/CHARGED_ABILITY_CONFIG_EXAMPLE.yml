@@ -1,0 +1,41 @@
+# Nexo/items: Nach 30 erfolgreichen Erzabbauten kurz Eile I.
+erzrausch_spitzhacke:
+  material: DIAMOND_PICKAXE
+  itemname: "<gold>Erzrausch"
+  lore:
+    - "<gray>Nach 30 Erzabbauten: 5 Sekunden Eile I."
+  Mechanics:
+    charged_ability:
+      id: miner_ore_haste
+      slot: mainhand
+      threshold: 30
+      cooldown: 20s
+      charge_during_cooldown: false
+      triggers:
+        - event: block_break
+          blocks:
+            - COAL_ORE
+            - DEEPSLATE_COAL_ORE
+            - IRON_ORE
+            - DEEPSLATE_IRON_ORE
+            - COPPER_ORE
+            - DEEPSLATE_COPPER_ORE
+            - GOLD_ORE
+            - DEEPSLATE_GOLD_ORE
+            - REDSTONE_ORE
+            - DEEPSLATE_REDSTONE_ORE
+            - EMERALD_ORE
+            - DEEPSLATE_EMERALD_ORE
+            - LAPIS_ORE
+            - DEEPSLATE_LAPIS_ORE
+            - DIAMOND_ORE
+            - DEEPSLATE_DIAMOND_ORE
+            - NETHER_GOLD_ORE
+            - NETHER_QUARTZ_ORE
+            - ANCIENT_DEBRIS
+      action:
+        type: effects
+        effects:
+          - type: HASTE
+            amplifier: 0
+            duration: 5

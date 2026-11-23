@@ -128,17 +128,47 @@ public record Telekinesis(boolean enabled, List<Material> materials, List<String
                 block.setType(Material.AIR);
                 return block.getType().isAir();
             },
-            () -> {
-                DropFilter.Routed<ItemStack> routed = DropFilter.route(drops, filter == null ? null : filter::allows,
-                    take -> player.getInventory().addItem(take.toArray(new ItemStack[0])).values());
-                for (ItemStack stack : routed.rejected()) {
-                    block.getWorld().dropItemNaturally(block.getLocation(), stack);
-                }
-                for (ItemStack stack : routed.overflow()) {
-                    block.getWorld().dropItemNaturally(block.getLocation(), stack);
-                }
-            });
+            () -> deliverDrops(player, block, drops, telekinesis));
         return true;
+    }
+
+    /** Shared delivery for an already rolled loot collection; null means ordinary world drops. */
+    public static void deliverDrops(Player player, Block block, Collection<ItemStack> drops, @Nullable Telekinesis telekinesis) {
+        DropFilter filter = telekinesis == null ? null : telekinesis.dropFilter();
+        DropFilter.Routed<ItemStack> routed = DropFilter.route(drops,
+            stack -> telekinesis != null && (filter == null || filter.allows(stack)),
+            take -> player.getInventory().addItem(take.toArray(new ItemStack[0])).values());
+        for (ItemStack stack : routed.rejected()) block.getWorld().dropItemNaturally(block.getLocation(), stack);
+        for (ItemStack stack : routed.overflow()) block.getWorld().dropItemNaturally(block.getLocation(), stack);
+    }
+
+    /** Native final-drop routing, callable after a shared harvest context reserved its seeds. */
+    public static void completeNativeDrops(BlockDropItemEvent event) {
+        Player player = event.getPlayer();
+        Telekinesis telekinesis = PENDING.claim(BreakKey.of(player, event.getBlock()));
+        if (telekinesis == null || event.isCancelled()) return;
+        routeNativeDrops(event, telekinesis);
+    }
+
+    static void routeNativeDrops(BlockDropItemEvent event, Telekinesis telekinesis) {
+        Player player = event.getPlayer();
+        DropFilter filter = telekinesis.dropFilter();
+        DropFilter.Routed<Item> routed = DropFilter.route(event.getItems(),
+            filter == null ? null : item -> filter.allows(item.getItemStack()),
+            take -> {
+                List<Item> overflow = new ArrayList<>();
+                for (Item item : take) {
+                    Map<Integer, ItemStack> left = player.getInventory().addItem(item.getItemStack());
+                    if (!left.isEmpty()) {
+                        item.setItemStack(left.values().iterator().next());
+                        overflow.add(item);
+                    }
+                }
+                return overflow;
+            });
+        Set<Item> remaining = Collections.newSetFromMap(new IdentityHashMap<>());
+        remaining.addAll(routed.rejected()); remaining.addAll(routed.overflow());
+        event.getItems().removeIf(item -> !remaining.contains(item));
     }
 
     public static class TelekinesisListener implements Listener {
@@ -146,6 +176,7 @@ public record Telekinesis(boolean enabled, List<Material> materials, List<String
         /** Nur vormerken: Whitelist am noch vorhandenen Block prüfen. Gutschrift erst im BlockDropItemEvent. */
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public static void onBlockBreak(BlockBreakEvent event) {
+            if (event instanceof HarvestContext.BreakAttempt) return;
             Player player = event.getPlayer();
             Block block = event.getBlock();
             BreakKey key = BreakKey.of(player, block);
@@ -174,31 +205,8 @@ public record Telekinesis(boolean enabled, List<Material> materials, List<String
          */
         @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public void onBlockDropItem(BlockDropItemEvent event) {
-            Player player = event.getPlayer();
-            Telekinesis telekinesis = PENDING.claim(BreakKey.of(player, event.getBlock()));
-            if (telekinesis == null) {
-                return;
-            }
-
-            DropFilter filter = telekinesis.dropFilter();
-            DropFilter.Routed<Item> routed = DropFilter.route(event.getItems(),
-                filter == null ? null : item -> filter.allows(item.getItemStack()),
-                take -> {
-                    List<Item> overflow = new ArrayList<>();
-                    for (Item item : take) {
-                        Map<Integer, ItemStack> left = player.getInventory().addItem(item.getItemStack());
-                        if (!left.isEmpty()) {
-                            item.setItemStack(left.values().iterator().next()); // nur die Restmenge bleibt am Boden
-                            overflow.add(item);
-                        }
-                    }
-                    return overflow;
-                });
-
-            Set<Item> remaining = Collections.newSetFromMap(new IdentityHashMap<>());
-            remaining.addAll(routed.rejected());
-            remaining.addAll(routed.overflow());
-            event.getItems().removeIf(item -> !remaining.contains(item));
+            if (SingleHarvestListener.defers(event)) return;
+            completeNativeDrops(event);
         }
     }
 }

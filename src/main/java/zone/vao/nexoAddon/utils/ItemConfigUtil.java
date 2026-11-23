@@ -120,6 +120,7 @@ public class ItemConfigUtil {
 
 
     public static void loadMechanics() {
+        if (NexoAddon.getInstance().getExtraJumps() != null) NexoAddon.getInstance().getExtraJumps().reload();
         NexoAddon.getInstance().getMechanics().clear();
 
         for (File itemFile : getItemFiles()) {
@@ -197,6 +198,7 @@ public class ItemConfigUtil {
                 loadShapeWaveMechanic(itemSection, mechanic);
                 loadBowMechanic(itemSection, mechanic);
                 loadDashAbilityMechanic(itemSection, mechanic);
+                loadExtraJumpMechanic(itemSection, mechanic);
                 loadBlockTriggerLaunchMechanic(itemSection, mechanic);
                 loadWitherSkullMechanic(itemSection, mechanic);
                 loadThorMechanic(itemSection, mechanic);
@@ -206,23 +208,86 @@ public class ItemConfigUtil {
                 BlockLoaders.loadTemporaryBlocksMechanic(itemSection, mechanic);
                 InventoryLoaders.loadInventoryTransformMechanic(itemSection, mechanic);
                 InventoryLoaders.loadContainerSortMechanic(itemSection, mechanic);
+                InventoryLoaders.loadMaterialCounterMechanic(itemSection, mechanic);
                 InventoryLoaders.loadDurabilityRegenMechanic(itemSection, mechanic);
                 CombatLoaders.loadEventTriggerMechanic(itemSection, mechanic);
+                CombatLoaders.loadChargedAbilityMechanic(itemSection, mechanic);
+                CombatLoaders.loadLowHealthTriggerMechanic(itemSection, mechanic);
+                CombatLoaders.loadReactiveEffectMechanic(itemSection, mechanic);
+                CombatLoaders.loadRetaliationPulseMechanic(itemSection, mechanic);
+                CombatLoaders.loadProjectileReflectMechanic(itemSection, mechanic);
+                CombatLoaders.loadCombatRecoveryMechanic(itemSection, mechanic);
+                CombatLoaders.loadHungerEfficiencyMechanic(itemSection, mechanic);
+                CombatLoaders.loadAirSupplyMechanic(itemSection, mechanic);
+                CombatLoaders.loadHitComboMechanic(itemSection, mechanic);
+                CombatLoaders.loadAbsorptionShieldMechanic(itemSection, mechanic);
                 CombatLoaders.loadDamageGuardMechanic(itemSection, mechanic);
                 CombatLoaders.loadEffectResistanceMechanic(itemSection, mechanic);
                 CombatLoaders.loadTotemMechanic(itemSection, mechanic);
                 BlockLoaders.loadGrowthMechanic(itemSection, mechanic);
+                BlockLoaders.loadAreaHarvestMechanic(itemSection, mechanic);
+                BlockLoaders.loadAutoReplantMechanic(itemSection, mechanic);
                 InventoryLoaders.loadModeSwitchMechanic(itemSection, mechanic);
                 InventoryLoaders.loadPortableInventoryMechanic(itemSection, mechanic);
                 JobLoaders.loadJobBoostMechanic(itemSection, mechanic);
                 JobLoaders.loadJobTriggerMechanic(itemSection, mechanic);
             });
         }
+        zone.vao.nexoAddon.items.mechanics.HitComboMechanic.validateDefinitions(
+            NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (NexoAddon.getInstance().getHitCombos() != null) NexoAddon.getInstance().getHitCombos().reload();
+        zone.vao.nexoAddon.items.mechanics.ReactiveEffectMechanic.validateDefinitions(
+            NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (NexoAddon.getInstance().getReactiveEffects() != null) NexoAddon.getInstance().getReactiveEffects().reload();
+        zone.vao.nexoAddon.items.mechanics.RetaliationPulseMechanic.validateDefinitions(
+            NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (NexoAddon.getInstance().getRetaliationPulses() != null) NexoAddon.getInstance().getRetaliationPulses().reload();
+        if (NexoAddon.getInstance().getHungerEfficiency() != null) NexoAddon.getInstance().getHungerEfficiency().reload(NexoAddon.getInstance().getMechanics().values());
+        if (NexoAddon.getInstance().getAirSupply() != null) NexoAddon.getInstance().getAirSupply().reload(NexoAddon.getInstance().getMechanics().values());
+        if (NexoAddon.getInstance().getProjectileReflect() != null) NexoAddon.getInstance().getProjectileReflect().reload();
+        if (NexoAddon.getInstance().getLifeSteals() != null) NexoAddon.getInstance().getLifeSteals().reload();
+        zone.vao.nexoAddon.items.mechanics.CombatRecoveryMechanic.validateDefinitions(
+            NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (NexoAddon.getInstance().getCombatRecovery() != null) {
+            var recovery = NexoAddon.getInstance().getCombatRecovery();
+            recovery.reload();
+            NexoAddon.getInstance().getServer().getOnlinePlayers().forEach(recovery::recover);
+        }
+        zone.vao.nexoAddon.items.mechanics.LowHealthTriggerMechanic.validateDefinitions(
+            NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (NexoAddon.getInstance().getLowHealthTriggers() != null) {
+            var lowHealth = NexoAddon.getInstance().getLowHealthTriggers();
+            lowHealth.reload();
+            NexoAddon.getInstance().getServer().getOnlinePlayers().forEach(lowHealth::recover);
+        }
+        zone.vao.nexoAddon.items.mechanics.ChargedAbilityMechanic.validateDefinitions(
+            NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (NexoAddon.getInstance().getChargedAbilities() != null) {
+            NexoAddon.getInstance().getChargedAbilities().reload();
+        }
+        if (NexoAddon.getInstance().getAbsorptionShields() != null) {
+            NexoAddon.getInstance().getAbsorptionShields().reload();
+        }
         if (NexoAddon.getInstance().getPassiveEffects() != null) {
             NexoAddon.getInstance().getPassiveEffects().reload();
         }
         if (NexoAddon.getInstance().getDamageGuard() != null) {
             NexoAddon.getInstance().getDamageGuard().reload();
+        }
+        if (NexoAddon.getInstance().getMaterialCounter() != null) {
+            NexoAddon.getInstance().getMaterialCounter().reload();
+        }
+    }
+
+    private static void loadExtraJumpMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.extra_jump")) return;
+        try {
+            var config = section.getConfigurationSection("Mechanics.extra_jump");
+            if (config == null) throw new IllegalArgumentException("expected section");
+            mechanic.setExtraJumpMechanic(zone.vao.nexoAddon.items.mechanics.ExtraJumpMechanic.fromSection(config));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid extra_jump of '" + mechanic.getId()
+                + "': " + error.getMessage() + " - mechanic not loaded");
         }
     }
 
@@ -679,12 +744,11 @@ public class ItemConfigUtil {
             return;
         }
 
-        double percentage = section.getDouble("Mechanics.lifesteal.percentage", 10.0);
-        double minHeal = section.getDouble("Mechanics.lifesteal.min_heal", 0.0);
-        double maxHeal = section.getDouble("Mechanics.lifesteal.max_heal", 0.0);
-        boolean affectUndead = section.getBoolean("Mechanics.lifesteal.affect_undead", false);
-
-        mechanic.setLifeSteal(percentage, minHeal, maxHeal, affectUndead);
+        try {
+            mechanic.setLifeSteal(zone.vao.nexoAddon.items.mechanics.LifeSteal.fromSection(section.getConfigurationSection("Mechanics.lifesteal")));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid lifesteal for '" + mechanic.getId() + "': " + error.getMessage());
+        }
     }
 
     private static void loadDashMechanic(ConfigurationSection section, Mechanics mechanic) {

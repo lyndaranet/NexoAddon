@@ -1,0 +1,18 @@
+# Zweiter Atem: nur ein bestätigter Übergang von >30 % auf <=30 % löst aus.
+# 2 Lebenspunkte = 1 Herz. amplifier 1 entspricht Regeneration II.
+zweiter_atem:
+  material: IRON_CHESTPLATE
+  itemname: "<green>Zweiter Atem"
+  Mechanics:
+    low_health_trigger:
+      id: second_wind
+      slot: armor_chest
+      threshold: "30%"
+      recovery: "60%"
+      cooldown: 90s
+      action:
+        type: effects
+        effects:
+          - type: REGENERATION
+            amplifier: 1
+            duration: 5

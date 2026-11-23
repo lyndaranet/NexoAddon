@@ -3,6 +3,7 @@ package zone.vao.nexoAddon.items.mechanics;
 import org.bukkit.craftbukkit.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.potion.CraftPotionUtil;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
 
@@ -23,7 +24,7 @@ final class PotionApplications {
         final boolean internal;
         EntityPotionEffectEvent event;
         Boolean replacementResult;
-        Frame(Player player, PotionEffect effect, EntityPotionEffectEvent.Cause cause, boolean internal) {
+        Frame(LivingEntity player, PotionEffect effect, EntityPotionEffectEvent.Cause cause, boolean internal) {
             this.player = player.getUniqueId(); this.effect = effect; this.cause = cause; this.internal = internal;
         }
         boolean matches(EntityPotionEffectEvent event) {
@@ -51,7 +52,7 @@ final class PotionApplications {
     }
 
     /** Preserve the result for callers that debit resources only after an accepted effect application. */
-    static boolean apply(Player player, PotionEffect effect, EntityPotionEffectEvent.Cause cause) {
+    static boolean apply(LivingEntity player, PotionEffect effect, EntityPotionEffectEvent.Cause cause) {
         Frame frame = new Frame(player, effect, cause, false);
         return scoped(frame, () -> {
             boolean result = nativeApply(player, effect, cause);
@@ -65,7 +66,7 @@ final class PotionApplications {
         }
     }
 
-    static boolean nativeApply(Player player, PotionEffect effect, EntityPotionEffectEvent.Cause cause) {
+    static boolean nativeApply(LivingEntity player, PotionEffect effect, EntityPotionEffectEvent.Cause cause) {
         return ((CraftLivingEntity) player).getHandle().addEffect(CraftPotionUtil.fromBukkit(effect), cause);
     }
 

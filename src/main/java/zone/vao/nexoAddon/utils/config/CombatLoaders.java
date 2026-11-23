@@ -23,6 +23,132 @@ import static zone.vao.nexoAddon.utils.config.ConfigParsers.*;
 public final class CombatLoaders {
     private CombatLoaders() {}
 
+    public static void loadProjectileReflectMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.projectile_reflect")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.projectile_reflect");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setProjectileReflectMechanic(zone.vao.nexoAddon.items.mechanics.ProjectileReflectMechanic.fromSection(section));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid projectile_reflect for item '" + mechanic.getId()
+                + "' at Mechanics.projectile_reflect: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadHitComboMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.hit_combo")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.hit_combo");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setHitComboMechanic(zone.vao.nexoAddon.items.mechanics.HitComboMechanic.fromSection(
+                section, ConfigParsers::resolvePotionEffectType));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid hit_combo for item '" + mechanic.getId()
+                + "' at Mechanics.hit_combo: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadCombatRecoveryMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.combat_recovery")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.combat_recovery");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setCombatRecoveryMechanic(zone.vao.nexoAddon.items.mechanics.CombatRecoveryMechanic.fromSection(section));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid combat_recovery for item '" + mechanic.getId()
+                + "' at Mechanics.combat_recovery: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadHungerEfficiencyMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.hunger_efficiency")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.hunger_efficiency");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setHungerEfficiencyMechanic(zone.vao.nexoAddon.items.mechanics.HungerEfficiencyMechanic.fromSection(section));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid hunger_efficiency for item '" + mechanic.getId()
+                + "' at Mechanics.hunger_efficiency: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadAirSupplyMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.air_supply")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.air_supply");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setAirSupplyMechanic(zone.vao.nexoAddon.items.mechanics.AirSupplyMechanic.fromSection(section));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid air_supply for item '" + mechanic.getId()
+                + "' at Mechanics.air_supply: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadReactiveEffectMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.reactive_effect")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.reactive_effect");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setReactiveEffectMechanic(zone.vao.nexoAddon.items.mechanics.ReactiveEffectMechanic.fromSection(
+                section, ConfigParsers::resolvePotionEffectType));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid reactive_effect for item '" + mechanic.getId()
+                + "' at Mechanics.reactive_effect: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadRetaliationPulseMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.retaliation_pulse")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.retaliation_pulse");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setRetaliationPulseMechanic(zone.vao.nexoAddon.items.mechanics.RetaliationPulseMechanic.fromSection(
+                section, ConfigParsers::resolvePotionEffectType));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid retaliation_pulse for item '" + mechanic.getId()
+                + "' at Mechanics.retaliation_pulse: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadAbsorptionShieldMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.absorption_shield")) return;
+        try {
+            ConfigurationSection section = item.getConfigurationSection("Mechanics.absorption_shield");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setAbsorptionShieldMechanic(zone.vao.nexoAddon.items.mechanics.AbsorptionShieldMechanic.fromSection(section, mechanic.getId()));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid absorption_shield for item '" + mechanic.getId()
+                + "' at Mechanics.absorption_shield: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadLowHealthTriggerMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.low_health_trigger")) return;
+        try {
+            ConfigurationSection section = item.getConfigurationSection("Mechanics.low_health_trigger");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setLowHealthTriggerMechanic(zone.vao.nexoAddon.items.mechanics.LowHealthTriggerMechanic.fromSection(
+                section, ConfigParsers::resolvePotionEffectType));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid low_health_trigger for item '" + mechanic.getId()
+                + "' at Mechanics.low_health_trigger: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadChargedAbilityMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.charged_ability")) return;
+        try {
+            ConfigurationSection section = item.getConfigurationSection("Mechanics.charged_ability");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            Set<String> blockIds = new HashSet<>(Arrays.asList(com.nexomc.nexo.api.NexoBlocks.blockIDs()));
+            mechanic.setChargedAbilityMechanic(zone.vao.nexoAddon.items.mechanics.ChargedAbilityMechanic.fromSection(
+                section, blockIds::contains, ConfigParsers::resolvePotionEffectType));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid charged_ability for item '" + mechanic.getId()
+                + "' at Mechanics.charged_ability: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
     public static void loadMobPullMechanic(ConfigurationSection section, Mechanics mechanic) {
         ConfigurationSection base = section.getConfigurationSection("Mechanics.mob_pull");
         if (base == null) return;

@@ -1,0 +1,13 @@
+windsprung_stiefel:
+  itemname: "<aqua>Windsprung-Stiefel"
+  material: LEATHER_BOOTS
+  lore:
+    - "<gray>Ein zusätzlicher Luftsprung pro Landung."
+    - "<gray>Sprungtaste kurz zweimal drücken."
+  Mechanics:
+    extra_jump:
+      slot: armor_feet
+      count: 1
+      vertical_strength: 0.6
+      horizontal_impulse: 0.25
+      cooldown: 0s

@@ -271,7 +271,7 @@ public final class DamageGuardListener implements Listener, AutoCloseable {
             long until = (guard.window() == null ? now : activation.startedAt()) + guard.cooldownSeconds() * 1000L;
             cooldowns.merge(activation.key(), until, Math::max);
             if (guard.window() != null) {
-                player.getPersistentDataContainer().set(cooldownKey(source.id()), PersistentDataType.LONG, until);
+                PersistentCooldowns.start(player, cooldownKey(source.id()), until);
             }
         }
         if (guard.window() == null || closed || activation.generation() != generation) return;
@@ -287,16 +287,11 @@ public final class DamageGuardListener implements Listener, AutoCloseable {
         if (memory != null && now < memory) return true;
         if (memory != null) cooldowns.remove(key, memory);
         // Window cooldowns also survive listener/plugin replacement and server restart.
-        var pdc = player.getPersistentDataContainer();
-        Long persisted = pdc == null ? null : pdc.get(cooldownKey(key.itemId()), PersistentDataType.LONG);
-        if (persisted != null && now < persisted) return true;
-        if (persisted != null) pdc.remove(cooldownKey(key.itemId()));
-        return false;
+        return PersistentCooldowns.active(player, cooldownKey(key.itemId()), now);
     }
 
     private static NamespacedKey cooldownKey(String id) {
-        return new NamespacedKey("nexoaddon", "damage_guard_cooldown/"
-            + UUID.nameUUIDFromBytes(id.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        return PersistentCooldowns.key("damage_guard", id);
     }
 
     /** Entity-thread observer: lost prerequisites invalidate a window permanently, even between hits. */

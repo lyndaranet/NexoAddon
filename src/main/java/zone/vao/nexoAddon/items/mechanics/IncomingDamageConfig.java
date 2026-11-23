@@ -58,37 +58,42 @@ public final class IncomingDamageConfig {
             double minimum = number(section.get("min_damage", 0), "min_damage", 0, Double.MAX_VALUE);
             double chance = number(section.get("chance", 1), "chance", 0, 1);
             int cooldown = cooldown(section.get("cooldown", 0));
-            if (!section.isList("effects") || section.getList("effects").isEmpty()) {
-                throw invalid("effects", "must be a non-empty list");
-            }
-            List<OnHitMechanic.OnHitEffect> effects = new ArrayList<>();
-            List<?> rawEffects = section.getList("effects");
-            for (int i = 0; i < rawEffects.size(); i++) {
-                String field = "effects[" + i + "]";
-                if (!(rawEffects.get(i) instanceof Map<?, ?> entry)) throw invalid(field, "must be a map");
-                for (Object key : entry.keySet()) {
-                    if (!Set.of("type", "amplifier", "duration").contains(key)) throw invalid(field + "." + key, "unknown effect field");
-                }
-                Object rawType = entry.get("type");
-                PotionEffectType type;
-                try {
-                    type = rawType instanceof String name ? effectType.apply(name) : null;
-                } catch (IllegalArgumentException error) {
-                    throw invalid(field + ".type", "invalid PotionEffectType: " + rawType);
-                }
-                if (type == null) throw invalid(field + ".type", "unknown PotionEffectType: " + rawType);
-                int amplifier = integer(entry.containsKey("amplifier") ? entry.get("amplifier") : 0, field + ".amplifier", 0, 255);
-                int duration = integer(entry.containsKey("duration") ? entry.get("duration") : 1, field + ".duration", 1, Integer.MAX_VALUE / 20);
-                effects.add(new OnHitMechanic.OnHitEffect(type, amplifier, duration));
-            }
+            List<OnHitMechanic.OnHitEffect> effects = effects(section, effectType);
             validateLimits(section);
             return new EventTriggerMechanic.OnDamage(slot, Set.copyOf(causes), minimum, chance, cooldown,
-                List.copyOf(effects), MechanicLimits.fromSection(section));
+                effects, MechanicLimits.fromSection(section));
         } catch (IllegalArgumentException error) {
             warning.accept("Invalid event_trigger for item '" + itemId + "': " + PATH + error.getMessage()
                 + " - on_damage not loaded");
             return null;
         }
+    }
+
+    static List<OnHitMechanic.OnHitEffect> effects(ConfigurationSection section, Function<String, PotionEffectType> effectType) {
+        if (!section.isList("effects") || section.getList("effects").isEmpty()) {
+            throw invalid("effects", "must be a non-empty list");
+        }
+        List<OnHitMechanic.OnHitEffect> effects = new ArrayList<>();
+        List<?> rawEffects = section.getList("effects");
+        for (int i = 0; i < rawEffects.size(); i++) {
+            String field = "effects[" + i + "]";
+            if (!(rawEffects.get(i) instanceof Map<?, ?> entry)) throw invalid(field, "must be a map");
+            for (Object key : entry.keySet()) {
+                if (!Set.of("type", "amplifier", "duration").contains(key)) throw invalid(field + "." + key, "unknown effect field");
+            }
+            Object rawType = entry.get("type");
+            PotionEffectType type;
+            try {
+                type = rawType instanceof String name ? effectType.apply(name) : null;
+            } catch (IllegalArgumentException error) {
+                throw invalid(field + ".type", "invalid PotionEffectType: " + rawType);
+            }
+            if (type == null) throw invalid(field + ".type", "unknown PotionEffectType: " + rawType);
+            int amplifier = integer(entry.containsKey("amplifier") ? entry.get("amplifier") : 0, field + ".amplifier", 0, 255);
+            int duration = integer(entry.containsKey("duration") ? entry.get("duration") : 1, field + ".duration", 1, Integer.MAX_VALUE / 20);
+            effects.add(new OnHitMechanic.OnHitEffect(type, amplifier, duration));
+        }
+        return List.copyOf(effects);
     }
 
     static void validateLimits(ConfigurationSection section) {

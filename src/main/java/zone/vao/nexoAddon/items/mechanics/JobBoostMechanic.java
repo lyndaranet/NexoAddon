@@ -58,6 +58,10 @@ public record JobBoostMechanic(String slot, Set<String> jobs, double xpMultiplie
             return materials.isEmpty() && nexoIds.isEmpty();
         }
 
+        public boolean matches(Material material, String nexoId) {
+            return nexoId == null ? materials.contains(material) : nexoIds.contains(nexoId);
+        }
+
         /** Nexo-Custom-Blöcke zählen nur über ihre Nexo-ID (nicht über ihr Trägermaterial, z. B. NOTE_BLOCK). */
         public boolean matches(Block block) {
             if (NexoBlocks.isCustomBlock(block)) {

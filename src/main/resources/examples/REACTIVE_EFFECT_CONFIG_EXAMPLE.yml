@@ -1,0 +1,18 @@
+frostpanzer:
+  itemname: "<aqua>Frostpanzer"
+  material: DIAMOND_CHESTPLATE
+  Mechanics:
+    reactive_effect:
+      id: frostpanzer
+      slot: armor_chest
+      effect:
+        type: SLOWNESS
+        amplifier: 0 # Langsamkeit I
+        duration: 3 # Sekunden
+      chance: 1.0
+      cooldown: 10s
+      targets:
+        pvp: false
+        exclude_bosses: true
+        allow: []
+        deny: []

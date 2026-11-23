@@ -58,6 +58,7 @@ public record AreaMiningMechanic(Shape shape, boolean consumeDurability, int len
          */
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onBreak(BlockBreakEvent event) {
+            if (event instanceof HarvestContext.BreakAttempt) return;
             if (TemporaryBlocks.isTemporary(event.getBlock())) return;
             Player player = event.getPlayer();
             ItemStack tool = player.getInventory().getItemInMainHand();

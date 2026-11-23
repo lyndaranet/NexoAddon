@@ -1,0 +1,27 @@
+# Drei bestätigte Pfeiltreffer auf dasselbe gültige Ziel, maximal vier Sekunden Abstand.
+jaegerbogen:
+  itemname: "<green>Jägerbogen"
+  material: BOW
+  lore:
+    - "<gray>Drei Treffer: Langsamkeit II für 3 Sekunden."
+    - "<gray>Maximal 4 Sekunden Abstand, danach 10 Sekunden Cooldown."
+  Mechanics:
+    hit_combo:
+      id: jaegerbogen
+      slot: mainhand
+      hits: 3
+      max_interval: 4s
+      reset_on_target_change: true
+      melee: false
+      projectiles: true
+      cooldown: 10s
+      targets:
+        pvp: false
+        exclude_bosses: true
+      action:
+        type: effects
+        target: target
+        effects:
+          - type: SLOWNESS
+            amplifier: 1
+            duration: 3

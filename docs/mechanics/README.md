@@ -23,6 +23,8 @@ Werkzeug-Mechaniken, die das Abbau-/Ernteverhalten erweitern.
 | [BedrockBreak](bedrockbreak.md) | Erlaubt das Abbauen von Bedrock mit konfigurierbarer Abbauzeit (nur Welt "Plots"). |
 | [SpawnerBreak](spawnerbreak.md) | Erlaubt das Abbauen von Monster-Spawnern mit konfigurierbarer Drop-Chance (nur Welt "Plots"). |
 | [Telekinesis](telekinesis.md) | Abgebaute Blöcke wandern direkt ins Inventar statt zu droppen. |
+| [Area Harvest](area_harvest.md) | Erntet reife Pflanzen auf einer begrenzten horizontalen Fläche mit Einzelprüfungen, Telekinese und bestätigtem Erntekontext. |
+| [Auto Replant](auto_replant.md) | Pflanzt nach bestätigter Flächen- oder Einzelernte mit genau einem Saatgut aus Drops oder optional dem Hauptinventar nach. |
 | [SandSmelt](sandsmelt.md) | Baut Sand-Blöcke ab und droppt direkt Glas statt Sand. |
 | [GlassBreaker](glassbreaker.md) | Baut Glasblöcke sofort ab, ganz ohne Abbauzeit. |
 | [WideHoe](widehoe.md) | Pflügt beim Rechtsklick ein ganzes quadratisches Areal statt nur einem Block. |
@@ -56,6 +58,17 @@ Utility-Mechaniken, die den Umgang mit einzelnen Items komfortabler machen.
 | [Mob Pull](mob_pull.md) | Zieht per Rechtsklick genau einen anvisierten Mob heran; mit begrenztem Impuls und Schutzprüfung über den Zugweg. |
 | [Infinite](infinite.md) | Raketen, Wasserhahn, Knochenmehl, Nahrung/Getränke und Würfe beliebig oft, mit Cooldown und optionalen Nutzungen. |
 | [Container Sort](container_sort.md) | Sortiert Truhen, Doppelkisten und Fässer per Rechtsklick unter Beachtung der Containerrechte. |
+| [Material Counter](material_counter.md) | Zeigt Materialmengen im konfigurierten Inventarbereich an; festes Vanilla-/Nexo-Ziel oder aktuelles Haupthandmaterial. |
+| [Charged Ability](charged_ability.md) | Lädt eine Fähigkeit durch gültigen Abbau/Treffer/Schaden auf und löst bestätigte Buffs mit persistentem Spieler-Cooldown aus. |
+| [Low Health Trigger](low_health_trigger.md) | Einmalige Aktion bei bestätigtem Lebensverlust über die Schwelle, mit persistenter Erholungssperre und Cooldown. |
+| [Hit Combo](hit_combo.md) | Zählt bestätigte Treffer je Ziel und Fähigkeit; Jägerbogen mit Abschussbindung, negativen Zieleffekten und persistentem Cooldown. |
+| [Reactive Effect](reactive_effect.md) | Belegt nach bestätigtem Gesundheitsverlust den gültigen Angreifer mit einem Effekt; Schutzprüfung und persistenter Cooldown je Fähigkeits-ID. |
+| [Retaliation Pulse](retaliation_pulse.md) | Verteilt nach bestätigtem Gesundheitsverlust negative Trankeffekte an nahe feindliche Ziele (Radius, Zielgrenze, Sichtkontakt, Chance, persistenter Cooldown je Fähigkeits-ID). |
+| [Projectile Reflect](projectile_reflect.md) | Kurzes Schild-Parierfenster für einen frontalen Vanilla-Pfeil; kontrollierter Rückflug mit erneuter Schutzprüfung und persistentem Erfolgscooldown. |
+| [Combat Recovery](combat_recovery.md) | Heilt nach bestätigtem Kampf schrittweise mit Wartezeit, endlichem Heilbudget und Laufzeit; neuer Schaden unterbricht die Erholung. |
+| [Hunger Efficiency](hunger_efficiency.md) | Reduziert den Erschöpfungszuwachs prozentual, global und je Ursache (z. B. Sprinten, Sprintspringen); füllt Nahrung und Sättigung nie auf. |
+| [Air Supply](air_supply.md) | Vergrößert die maximale Atemluft in Ticks (Kapazität, nicht Verbrauch); stärkste Quelle gewinnt, Anlegen unter Wasser erzeugt keine Luft, kein Ersticken-Schutz. |
+| [Absorption Shield](absorption_shield.md) | Endlicher Schutz mit eigenen Restmengen, nicht additiven Quellen und gemessenem Erfolg; auch als Charged-Ability-Aktion. |
 | [Block Locator](block_locator.md) | Sucht per Rechtsklick budgetiert nach dem nächsten Vanilla- oder exakten Nexo-Zielblock in geladenen Chunks. |
 | [Block State](block_state.md) | Dreht Facing, wechselt Achsen oder schaltet Openable-Zustände an erlaubten Vanilla-Blöcken; Türen werden als Paar geprüft. |
 | [Temporary Blocks](temporary_blocks.md) | Ersetzt Vanilla-Blöcke oder setzt Plattformen/Linien auf Zeit, mit persistierter Wiederherstellung und Ressourcensperre. |
@@ -84,6 +97,7 @@ Drei ähnlich benannte, aber unterschiedliche Mechaniken – Abgrenzung siehe je
 | Mechanic | Beschreibung |
 |---|---|
 | [Dash](dash.md) | Einfacher Sprint-Dash per Rechtsklick mit Cooldown, Partikeln und Sound. |
+| [Extra Jump](extra_jump.md) | Endliche Luftsprünge per Doppeldruck, Budget erst nach bestätigter Landung und ohne temporäre Flugrechte. |
 | [Magnet](magnet.md) | Zieht lose Items automatisch zum Spieler. |
 | [Grappling Hook](grappling_hook.md) | Enterhaken zieht den Spieler mit Partikel-Seil zum anvisierten Block. |
 | [Spiderman](spiderman.md) | Wandklettern per Schleichen + Netz-Schwung per Rechtsklick. |
@@ -98,7 +112,7 @@ Einfache, nicht Trigger-basierte Kampf-Ergänzungen.
 
 | Mechanic | Beschreibung |
 |---|---|
-| [LifeSteal](lifesteal.md) | Heilt bei Treffern um einen Prozentsatz des verursachten Schadens. |
+| [LifeSteal](lifesteal.md) | Heilt aus bestätigtem Gesundheitsverlust; alte Defaults bleiben erhalten, Chance/Cooldown, Zielregeln und gebundene Projektile sind optional. |
 | [On Hit](on_hit.md) | Verpasst dem Ziel bei Nahkampftreffern konfigurierte Statuseffekte. |
 | [Damage Guard](damage_guard.md) | Reduziert oder fängt eingehenden Spielerschaden ab; optional mit festen Schutzfenstern, getrennten Auslöser-/Schutzarten, Setbedingungen und persistentem Cooldown. |
 | [Effect Resistance](effect_resistance.md) | Verkürzt oder blockiert neue Potion-Anwendungen über ausgerüstete Items, mit gemeinsamen Setbedingungen und Schutz bestehender Effektquellen. |

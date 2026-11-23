@@ -1,0 +1,32 @@
+# Rechtsklick mit der Haupthand auf eine gelistete Pflanze. Kein Mechanics.harvesting am selben Item!
+erntesichel:
+  material: IRON_HOE
+  itemname: "<gold>Erntesichel"
+  lore:
+    - "<gray>Erntet reifen Weizen, Karotten, Kartoffeln und Rote Bete."
+    - "<gray>Rechtsklick: 3×3 auf gleicher Höhe."
+  Mechanics:
+    area_harvest:
+      slot: mainhand
+      radius: 1                 # 0..4; Seitenlänge = 2 * radius + 1
+      max_blocks: 9             # erfolgreiche Pflanzen inkl. angeklickter Pflanze, maximal 81
+      crops: [WHEAT, CARROTS, POTATOES, BEETROOTS]
+      consume_durability: true  # ein nativer Verschleißversuch je erfolgreicher Pflanze
+      cooldown: 1               # Sekunden; beginnt nur nach erfolgreicher Ernte
+      # Optional: eine Nutzung JE erfolgreicher Pflanze; letzte Nutzung beendet die Fläche.
+      # uses:
+      #   max: 250
+      #   on_empty: keep         # keep | destroy | consume
+      # worlds:
+      #   allow: [farmwelt]
+      # requires:
+      #   job: farmer
+      #   min_level: 10
+      # conditions:
+      #   sets:
+      #     - set: farmer
+      #       min_parts: 2
+      #       slots: [armor_head, armor_chest, armor_legs, armor_feet]
+    telekinesis:
+      enabled: true
+      materials: [WHEAT, CARROTS, POTATOES, BEETROOTS]

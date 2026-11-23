@@ -80,6 +80,32 @@ public final class NexoAddon extends JavaPlugin {
     @Setter
     private zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic.PassiveEffectMechanicListener passiveEffects;
     @Setter
+    private zone.vao.nexoAddon.items.mechanics.MaterialCounterListener materialCounter;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.ChargedAbilityListener chargedAbilities;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.LowHealthTriggerListener lowHealthTriggers;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.ReactiveEffectListener reactiveEffects;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.RetaliationPulseListener retaliationPulses;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.ProjectileReflectListener projectileReflect;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.LifeStealListener lifeSteals;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.CombatRecoveryListener combatRecovery;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.HungerEfficiencyListener hungerEfficiency;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.AirSupplyListener airSupply;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.HitComboListener hitCombos;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.ExtraJumpListener extraJumps;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.AbsorptionShieldManager absorptionShields;
+    @Setter
     private zone.vao.nexoAddon.items.mechanics.DamageGuardListener damageGuard;
     @Setter
     private zone.vao.nexoAddon.capture.MobCaptureListener mobCapture;
@@ -128,8 +154,20 @@ public final class NexoAddon extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (extraJumps != null) extraJumps.close();
         if (damageGuard != null) damageGuard.close();
         if (passiveEffects != null) passiveEffects.close();
+        if (materialCounter != null) materialCounter.close();
+        if (lowHealthTriggers != null) lowHealthTriggers.close();
+        if (reactiveEffects != null) reactiveEffects.close();
+        if (retaliationPulses != null) retaliationPulses.close();
+        if (projectileReflect != null) projectileReflect.close();
+        if (lifeSteals != null) lifeSteals.close();
+        if (combatRecovery != null) combatRecovery.close();
+        if (hitCombos != null) hitCombos.close();
+        if (chargedAbilities != null) chargedAbilities.close();
+        if (absorptionShields != null) absorptionShields.close();
+        if (airSupply != null) airSupply.close();
         if (mobCapture != null) mobCapture.close();
         if (temporaryBlocks != null) temporaryBlocks.close(); // chunk PDC remains authoritative across restart
         bossBars.values().forEach(BossBarUtil::removeBar);

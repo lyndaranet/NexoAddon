@@ -1,0 +1,40 @@
+# Nexo harvesting muss für dieses Item entfernt sein.
+# Rechtsklick: area_harvest; normaler Linksklick-Abbau: native Einzelernte.
+erntesichel_mit_nachpflanzen:
+  material: IRON_HOE
+  itemname: "<gold>Erntesichel"
+  lore:
+    - "<gray>Erntet reife Pflanzen auf 3×3 gleicher Höhe."
+    - "<gray>Pflanzt mit einem Saatgut aus der Ernte nach."
+  Mechanics:
+    area_harvest:
+      slot: mainhand
+      radius: 1
+      max_blocks: 9
+      crops: [WHEAT, CARROTS, POTATOES, BEETROOTS]
+      consume_durability: true
+      cooldown: 1
+    auto_replant:
+      slot: mainhand
+      inventory_fallback: true   # nach den endgültigen Drops: Slots 0..35 inkl. Hotbar
+      crops:
+        minecraft:WHEAT: minecraft:WHEAT_SEEDS
+        minecraft:CARROTS: minecraft:CARROT
+        minecraft:POTATOES: minecraft:POTATO
+        minecraft:BEETROOTS: minecraft:BEETROOT_SEEDS
+      # Für ein existierendes Custom-Saatgut stattdessen z. B.:
+      # crops:
+      #   minecraft:WHEAT: nexo:magische_weizensaat
+      # worlds:
+      #   allow: [farmwelt]
+      # requires:
+      #   job: farmer
+      #   min_level: 10
+      # conditions:
+      #   sets:
+      #     - set: farmer
+      #       min_parts: 2
+      #       slots: [armor_head, armor_chest, armor_legs, armor_feet]
+    telekinesis:
+      enabled: true
+      materials: [WHEAT, CARROTS, POTATOES, BEETROOTS]

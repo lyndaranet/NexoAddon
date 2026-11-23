@@ -1,0 +1,30 @@
+steinpanzer:
+  material: DIAMOND_PICKAXE
+  itemname: "<gray>Steinpanzer"
+  lore:
+    - "<gray>30 Steinabbauten: 4 Schutzherzen für höchstens 10 Sekunden."
+  Mechanics:
+    charged_ability:
+      id: steinpanzer
+      slot: mainhand
+      threshold: 30
+      cooldown: 20s
+      triggers:
+        - event: block_break
+          blocks: [STONE, DEEPSLATE]
+      action:
+        type: absorption_shield
+        points: 8 # 2 Punkte entsprechen einem Schutzherz.
+        duration: 10s
+
+# Separates Rechtsklick-Beispiel; keine automatische Vergabe beim Ausrüsten.
+schildtalisman:
+  material: AMETHYST_SHARD
+  itemname: "<aqua>Schildtalisman"
+  Mechanics:
+    absorption_shield:
+      id: schildtalisman
+      slot: offhand
+      points: 8
+      duration: 10s
+      cooldown: 20s

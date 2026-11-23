@@ -1,0 +1,27 @@
+# In Nexo/items kopieren. Beide Zähler werden in der Nebenhand aktiviert.
+materialblick:
+  material: SPYGLASS
+  itemname: "<aqua>Materialblick"
+  lore:
+    - "<gray>In der Nebenhand: zählt das Material deiner Haupthand."
+  Mechanics:
+    material_counter:
+      slot: offhand
+      target: mainhand
+      scope: [storage]
+      actionbar: "<aqua><material> <dark_gray>» <white><amount>"
+
+kristallzaehler:
+  material: COMPASS
+  itemname: "<light_purple>Kristallzähler"
+  Mechanics:
+    material_counter:
+      slot: offhand
+      target: "nexo:lyndara_crystal"
+      scope: [storage]
+      actionbar: "<light_purple><material> <dark_gray>» <white><amount>"
+
+# Beispielziel; durch eine bereits vorhandene Nexo-ID ersetzbar.
+lyndara_crystal:
+  material: AMETHYST_SHARD
+  itemname: "<light_purple>Lyndara-Kristall"

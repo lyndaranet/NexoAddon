@@ -25,6 +25,41 @@ import static zone.vao.nexoAddon.utils.config.ConfigParsers.*;
 public final class BlockLoaders {
     private BlockLoaders() {}
 
+    public static void loadAutoReplantMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.auto_replant")) return;
+        try {
+            validateAutoReplantOwnership(section);
+            mechanic.setAutoReplantMechanic(zone.vao.nexoAddon.items.mechanics.AutoReplantMechanic.fromSection(
+                section.getConfigurationSection("Mechanics.auto_replant")));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid auto_replant for item '" + section.getName()
+                + "': " + error.getMessage() + " - auto_replant not loaded");
+        }
+    }
+
+    public static void validateAutoReplantOwnership(ConfigurationSection section) {
+        if (section.contains("Mechanics.harvesting")) throw new IllegalArgumentException(
+            "auto_replant cannot be combined with Nexo harvesting; remove harvesting");
+    }
+
+    public static void loadAreaHarvestMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.area_harvest")) return;
+        try {
+            validateAreaHarvestOwnership(section);
+            mechanic.setAreaHarvestMechanic(zone.vao.nexoAddon.items.mechanics.AreaHarvestMechanic.fromSection(
+                section.getConfigurationSection("Mechanics.area_harvest")));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid area_harvest for item '" + section.getName()
+                + "': " + error.getMessage() + " - area_harvest not loaded");
+        }
+    }
+
+    public static void validateAreaHarvestOwnership(ConfigurationSection section) {
+        for (String other : List.of("harvesting", "growth", "block_transform", "block_state", "temporary_blocks"))
+            if (section.contains("Mechanics." + other)) throw new IllegalArgumentException(
+                "area_harvest cannot share right-click ownership with Mechanics." + other + "; remove one mechanic");
+    }
+
     public static void loadTemporaryBlocksMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.temporary_blocks")) return;
         try {

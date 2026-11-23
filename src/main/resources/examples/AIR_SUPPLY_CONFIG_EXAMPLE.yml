@@ -1,0 +1,10 @@
+taucherhelm:
+  itemname: "<aqua>Taucherhelm"
+  material: TURTLE_HELMET
+  lore:
+    - "<gray>Fasst 300 Ticks (15 Sekunden)"
+    - "<gray>zusätzliche Atemluft."
+  Mechanics:
+    air_supply:
+      slot: armor_head
+      ticks: 300
