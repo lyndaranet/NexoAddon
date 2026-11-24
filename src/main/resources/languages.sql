@@ -62,6 +62,15 @@ INSERT INTO `language_messages` (`language_key`, `message_key`, `message_value`)
 ('en', 'nexoaddon.block_state.empty', '<red>No uses remaining.'),
 ('de', 'nexoaddon.block_state.cooldown', '<red>Noch <bold>{0}s</bold> Cooldown!'),
 ('en', 'nexoaddon.block_state.cooldown', '<red>Cooldown: <bold>{0}s</bold> remaining!'),
+-- special_sponge
+('de', 'nexoaddon.special_sponge.cooldown', '<red>Der Schwamm ist noch nicht bereit.'),
+('en', 'nexoaddon.special_sponge.cooldown', '<red>The sponge is not ready yet.'),
+('de', 'nexoaddon.special_sponge.empty', '<red>Der Schwamm ist verbraucht.'),
+('en', 'nexoaddon.special_sponge.empty', '<red>The sponge is used up.'),
+('de', 'nexoaddon.special_sponge.nothing', '<yellow>Hier kann nichts aufgesogen werden (geschützt, belegt oder zu weit entfernt).'),
+('en', 'nexoaddon.special_sponge.nothing', '<yellow>Nothing can be absorbed here (protected, occupied or out of reach).'),
+('de', 'nexoaddon.special_sponge.success', '<green>{0} Flüssigkeitsblöcke aufgesogen.'),
+('en', 'nexoaddon.special_sponge.success', '<green>Absorbed {0} fluid blocks.'),
 -- temporary_blocks
 ('de', 'nexoaddon.temporary_blocks.no_target', '<yellow>Ziele auf einen Block (bei Flüssigkeiten auf die Oberfläche).'),
 ('en', 'nexoaddon.temporary_blocks.no_target', '<yellow>Aim at a block (at the surface for liquids).'),

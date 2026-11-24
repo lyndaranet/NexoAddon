@@ -91,3 +91,33 @@ magnet_ring:
 - **Plot-Schutz an der Item-Position:** Mit PlotSquared prüft der Magnet pro Item die Position der Item-Entity (unabhängig von `plot_only`). Auf einem beanspruchten Plot zieht er nur an, wenn der Spieler dort Owner ist (auch bei zusammengeführten Plots) oder – mit `trusted_plots: true` – Trusted. Straßen, unbeanspruchte Plots und Welten ohne Plots sind frei. Ein Plot-Fehler wird als „verweigert“ behandelt.
 - Items mit fremdem Item-Owner (Paper `Item#getOwner`) oder unendlicher Pickup-Verzögerung werden nicht angezogen.
 - Der Magnet setzt nur die Velocity; die Aufnahme macht Vanilla (bzw. PlotSquareds `drop-protection`-Flag).
+
+## Erfahrung (XP-Orbs) und reiner XP-Magnet
+
+| Key | Typ | Default | Beschreibung |
+|---|---|---|---|
+| `Mechanics.magnet.items` | `bool` | `true` | Item-Drops anziehen |
+| `Mechanics.magnet.experience` | `bool` | `false` | Erfahrungskugeln (`ExperienceOrb`) im `radius` mit derselben `pull_speed` anziehen |
+
+- Mindestens eines von beiden muss `true` sein; sonst (oder bei Nicht-Boolean-Werten) wird die Mechanic mit Warnung nicht geladen. Reiner XP-Magnet: `items: false`, `experience: true`.
+- XP-Orbs haben keinen Besitzer und keine Pickup-Verzögerung, `drop_filter` gilt nur für Items. Radius, Partikel, Sound, `plot_only`, `trusted_plots`, `wilderness_only` und die Plot-Prüfung an der Position der Kugel gelten für Items und Orbs gleich. Orbs ohne Erfahrungswert oder ungültige Orbs werden übersprungen.
+- Wie bei Items setzt der Magnet nur die Velocity; die Aufnahme (inklusive Mending) macht Vanilla. Bestehende Items laufen unverändert (`items: true`, `experience: false`).
+
+```yaml
+nordlicht_amulett:
+  Mechanics:
+    magnet:
+      radius: 8
+      pull_speed: 0.4
+      items: true
+      experience: true
+
+xp_magnet:
+  Mechanics:
+    magnet:
+      radius: 10
+      items: false
+      experience: true
+```
+
+Vollständige Beispiele: [MAGNET_CONFIG_EXAMPLE.yml](../../src/main/resources/examples/MAGNET_CONFIG_EXAMPLE.yml) (`nordlicht_amulett`, `xp_magnet`).

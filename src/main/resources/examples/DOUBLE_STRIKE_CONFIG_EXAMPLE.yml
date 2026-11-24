@@ -1,0 +1,18 @@
+# double_strike: verzögerter Zusatztreffer nach bestätigtem Nahkampftreffer (docs/mechanics/double_strike.md)
+# Zusatzschaden = min(max_damage, Basisschaden des Auslösers * damage_factor); Rüstung/Resistenz gelten erneut.
+schattenklinge:
+  itemname: "<dark_purple>Schattenklinge"
+  material: NETHERITE_SWORD
+  Mechanics:
+    double_strike:
+      id: schattenklinge      # gleiche ID = gemeinsame Planungssperre, Würfe und Cooldown
+      slot: mainhand
+      chance: 0.2             # 0-1
+      delay_ticks: 12         # 10-100; unter 10 läge der Treffer noch in der Unverwundbarkeit des Ziels
+      damage_factor: 0.5      # 0,05-2
+      max_damage: 8.0         # Obergrenze des Zusatzschadens vor Rüstung
+      range: 4.5              # Reichweite zur Ausführung, 1-8 Blöcke
+      cooldown: 6s            # startet erst, wenn der Zusatztreffer Gesundheit gekostet hat
+      targets:
+        pvp: false
+        exclude_bosses: true

@@ -68,6 +68,7 @@ public record EventTriggerMechanic(@Nullable OnKill onKill, @Nullable DamageModi
 
         @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
         public void onDamage(EntityDamageByEntityEvent event) {
+            if (TriggerEvents.secondary(event)) return;
             if (!(event.getDamager() instanceof Player player) || !(event.getEntity() instanceof LivingEntity target)) {
                 return;
             }
@@ -89,6 +90,7 @@ public record EventTriggerMechanic(@Nullable OnKill onKill, @Nullable DamageModi
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onDeath(EntityDeathEvent event) {
+            if (TriggerEvents.reacting()) return;
             LivingEntity victim = event.getEntity();
             Player player = victim.getKiller();
             if (player == null || processing.contains(player.getUniqueId())) {

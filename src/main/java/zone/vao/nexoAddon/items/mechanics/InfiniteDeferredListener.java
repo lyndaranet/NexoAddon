@@ -43,7 +43,7 @@ import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 
 /**
- * Eng begrenzter Abschluss für Vanilla-Knochenmehl und platzierte Pulverschneeeimer. Knochenmehl verlangt den
+ * Eng begrenzter Abschluss für Vanilla-Knochenmehl, platzierte Pulverschneeeimer und TNT. Knochenmehl verlangt den
  * nativen Quellstack (auch bei Menge null) und genau eine verbrauchte Einheit, unabhängig von sichtbarem Wachstum.
  * Pulverschnee verlangt zusätzlich das akzeptierte native BlockPlaceEvent und einen einzelnen leeren Ergebniseimer.
  * Abschluss im nächsten Entity-Tick oder vor einem weiteren Eingriff; kein Inventarscan, keine eigenen Weltänderungen.
@@ -61,6 +61,8 @@ public final class InfiniteDeferredListener implements Listener {
         BooleanSupplier bound = () -> true;
         boolean denied;
         boolean nativeUse;
+        /** Block placement of a PLACEABLE item (TNT): accepted only by a final BlockPlaceEvent, like powder snow. */
+        boolean placement;
 
         Pending(EquipmentSlot hand, ItemStack snapshot, Resolved resolved, boolean bucketResult) {
             this.hand = hand;
@@ -130,9 +132,14 @@ public final class InfiniteDeferredListener implements Listener {
         Resolved resolved = target(event);
         Player player = event.getPlayer();
         if (resolved == null || event.useItemInHand() == Event.Result.DENY || InfiniteSupport.creative(player)) return;
+        if (!same(event.getItem(), player.getInventory().getItem(event.getHand()))) {
+            event.setCancelled(true); // never bind an already empty/replaced slot as proof of later native consumption
+            return;
+        }
         boolean bucketResult = resolved.mechanic().application() == Application.BUCKET;
         Pending entry = new Pending(event.getHand(), event.getItem().clone(), resolved, bucketResult);
         entry.interaction = event;
+        entry.placement = resolved.mechanic().application() == Application.PLACEABLE;
         entry.bound = binding.apply(player, event.getHand());
         support.transferHold(event);
         support.reserve(player, resolved);
@@ -149,8 +156,8 @@ public final class InfiniteDeferredListener implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() == null
             || event.getClickedBlock() == null || event.getItem() == null) return null;
         Material held = event.getItem().getType(); // billiger Vorfilter vor der Nexo-Auflösung bei jedem Rechtsklick
-        if (held != Material.BONE_MEAL && held != Material.POWDER_SNOW_BUCKET) return null;
-        Resolved resolved = support.resolve(event.getItem(), Application.BONE_MEAL, Application.BUCKET);
+        if (held != Material.BONE_MEAL && held != Material.POWDER_SNOW_BUCKET && held != Material.TNT) return null;
+        Resolved resolved = support.resolve(event.getItem(), Application.BONE_MEAL, Application.BUCKET, Application.PLACEABLE);
         if (resolved == null) return null;
         if (resolved.mechanic().application() == Application.BUCKET
             && (event.getItem().getType() != Material.POWDER_SNOW_BUCKET
@@ -164,8 +171,9 @@ public final class InfiniteDeferredListener implements Listener {
         List<Pending> list = pending.get(event.getPlayer().getUniqueId());
         if (list == null) return;
         for (Pending entry : list) {
-            if (!entry.bucketResult || entry.snapshot.getType() != Material.POWDER_SNOW_BUCKET
-                || event.getHand() != entry.hand) continue;
+            boolean powder = entry.bucketResult && entry.snapshot.getType() == Material.POWDER_SNOW_BUCKET;
+            boolean tnt = entry.placement && event.getBlockPlaced().getType() == Material.TNT;
+            if ((!powder && !tnt) || event.getHand() != entry.hand) continue;
             entry.operation = event;
             if (!support.mayModify(event.getPlayer(), event.getBlockPlaced())) {
                 entry.denied = true;
@@ -206,7 +214,7 @@ public final class InfiniteDeferredListener implements Listener {
         List<Pending> mine = pending.get(player.getUniqueId());
         if (mine == null || blocks.isEmpty()) return;
         for (Pending entry : mine) {
-            if (entry.bucketResult) continue;
+            if (entry.bucketResult || entry.placement) continue;
             entry.operation = event;
             for (Block block : blocks) {
                 if (!support.mayModify(player, block)) {
@@ -335,7 +343,7 @@ public final class InfiniteDeferredListener implements Listener {
 
     private static boolean accepted(Pending entry) {
         if (entry.interaction.useItemInHand() == Event.Result.DENY) return false;
-        return !entry.bucketResult ? entry.nativeUse : entry.operation != null && !entry.operation.isCancelled()
+        return !entry.bucketResult && !entry.placement ? entry.nativeUse : entry.operation != null && !entry.operation.isCancelled()
             && !(entry.operation instanceof BlockPlaceEvent place && !place.canBuild());
     }
 

@@ -102,6 +102,14 @@ public final class NexoAddon extends JavaPlugin {
     @Setter
     private zone.vao.nexoAddon.items.mechanics.HitComboListener hitCombos;
     @Setter
+    private zone.vao.nexoAddon.items.mechanics.ConfirmedMeleeHits meleeHits;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.LavaWalkListener lavaWalk;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.BleedingListener bleeding;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.DoubleStrikeListener doubleStrike;
+    @Setter
     private zone.vao.nexoAddon.items.mechanics.ExtraJumpListener extraJumps;
     @Setter
     private zone.vao.nexoAddon.items.mechanics.AbsorptionShieldManager absorptionShields;
@@ -165,6 +173,9 @@ public final class NexoAddon extends JavaPlugin {
         if (lifeSteals != null) lifeSteals.close();
         if (combatRecovery != null) combatRecovery.close();
         if (hitCombos != null) hitCombos.close();
+        if (bleeding != null) bleeding.close();
+        if (doubleStrike != null) doubleStrike.close();
+        if (meleeHits != null) meleeHits.close();
         if (chargedAbilities != null) chargedAbilities.close();
         if (absorptionShields != null) absorptionShields.close();
         if (airSupply != null) airSupply.close();

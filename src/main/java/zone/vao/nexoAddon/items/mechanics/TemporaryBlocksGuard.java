@@ -44,6 +44,30 @@ public final class TemporaryBlocksGuard implements Listener {
         event.getItems().forEach(org.bukkit.entity.Item::remove);
         event.getItems().clear();
     }
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onDestroy(com.destroystokyo.paper.event.block.BlockDestroyEvent event) {
+        if (temporary.test(event.getBlock())) { event.setCancelled(true); event.setWillDrop(false); event.setExpToDrop(0); }
+    }
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBlockBreakBlock(io.papermc.paper.event.block.BlockBreakBlockEvent event) {
+        if (temporary.test(event.getBlock())) { event.getDrops().clear(); event.setExpToDrop(0); }
+    }
+    /** Golem/Wither construction consumes pattern blocks without EntityChangeBlockEvent on native Paper. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onConstruct(org.bukkit.event.entity.CreatureSpawnEvent event) {
+        if (!event.getSpawnReason().name().startsWith("BUILD_")) return;
+        var at = event.getLocation(); var world = at.getWorld();
+        for (int x = at.getBlockX() - 2; x <= at.getBlockX() + 2; x++)
+            for (int z = at.getBlockZ() - 2; z <= at.getBlockZ() + 2; z++) {
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                for (int y = Math.max(world.getMinHeight(), at.getBlockY() - 1); y <= Math.min(world.getMaxHeight() - 1, at.getBlockY() + 3); y++) {
+                    Block block = world.getBlockAt(x, y, z);
+                    if (zone.vao.nexoAddon.utils.PlacementSupport.ownedAndLoaded(block) && temporary.test(block)) {
+                        event.setCancelled(true); return;
+                    }
+                }
+            }
+    }
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlace(BlockPlaceEvent event) {
         if (!service.ownPlacement(event) && temporary.test(event.getBlockPlaced())) event.setCancelled(true);

@@ -206,6 +206,8 @@ public class ItemConfigUtil {
                 BlockLoaders.loadBlockTransformMechanic(itemSection, mechanic);
                 BlockLoaders.loadBlockStateMechanic(itemSection, mechanic);
                 BlockLoaders.loadTemporaryBlocksMechanic(itemSection, mechanic);
+                BlockLoaders.loadLavaWalkMechanic(itemSection, mechanic);
+                BlockLoaders.loadSpecialSpongeMechanic(itemSection, mechanic);
                 InventoryLoaders.loadInventoryTransformMechanic(itemSection, mechanic);
                 InventoryLoaders.loadContainerSortMechanic(itemSection, mechanic);
                 InventoryLoaders.loadMaterialCounterMechanic(itemSection, mechanic);
@@ -220,6 +222,8 @@ public class ItemConfigUtil {
                 CombatLoaders.loadHungerEfficiencyMechanic(itemSection, mechanic);
                 CombatLoaders.loadAirSupplyMechanic(itemSection, mechanic);
                 CombatLoaders.loadHitComboMechanic(itemSection, mechanic);
+                CombatLoaders.loadBleedingMechanic(itemSection, mechanic);
+                CombatLoaders.loadDoubleStrikeMechanic(itemSection, mechanic);
                 CombatLoaders.loadAbsorptionShieldMechanic(itemSection, mechanic);
                 CombatLoaders.loadDamageGuardMechanic(itemSection, mechanic);
                 CombatLoaders.loadEffectResistanceMechanic(itemSection, mechanic);
@@ -236,6 +240,14 @@ public class ItemConfigUtil {
         zone.vao.nexoAddon.items.mechanics.HitComboMechanic.validateDefinitions(
             NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
         if (NexoAddon.getInstance().getHitCombos() != null) NexoAddon.getInstance().getHitCombos().reload();
+        zone.vao.nexoAddon.items.mechanics.BleedingMechanic.validateDefinitions(
+            NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (NexoAddon.getInstance().getLavaWalk() != null) NexoAddon.getInstance().getLavaWalk().reload();
+        if (NexoAddon.getInstance().getBleeding() != null) NexoAddon.getInstance().getBleeding().reload();
+        zone.vao.nexoAddon.items.mechanics.DoubleStrikeMechanic.validateDefinitions(
+            NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
+        if (NexoAddon.getInstance().getDoubleStrike() != null) NexoAddon.getInstance().getDoubleStrike().reload();
+        if (NexoAddon.getInstance().getMeleeHits() != null) NexoAddon.getInstance().getMeleeHits().reload();
         zone.vao.nexoAddon.items.mechanics.ReactiveEffectMechanic.validateDefinitions(
             NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
         if (NexoAddon.getInstance().getReactiveEffects() != null) NexoAddon.getInstance().getReactiveEffects().reload();
@@ -885,9 +897,22 @@ public class ItemConfigUtil {
             return;
         }
 
+        Object rawItems = section.get("Mechanics.magnet.items", true);
+        Object rawExperience = section.get("Mechanics.magnet.experience", false);
+        if (!(rawItems instanceof Boolean items) || !(rawExperience instanceof Boolean experience)) {
+            NexoAddon.getInstance().getLogger().warning("magnet of '" + section.getName()
+                + "': items/experience must be true or false - mechanic not loaded");
+            return;
+        }
+        if (!items && !experience) {
+            NexoAddon.getInstance().getLogger().warning("magnet of '" + section.getName()
+                + "': items and experience are both false, nothing to attract - mechanic not loaded");
+            return;
+        }
+
         mechanic.setMagnet(enabled, radius, pullSpeed, particleType, particleAmount,
             soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly,
-            dropFilter);
+            dropFilter, items, experience);
     }
 
     private static void loadGrapplingHookMechanic(ConfigurationSection section, Mechanics mechanic) {

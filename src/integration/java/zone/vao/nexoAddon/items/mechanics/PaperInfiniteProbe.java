@@ -38,7 +38,7 @@ public final class PaperInfiniteProbe extends JavaPlugin implements Listener {
     private InfiniteSupport support;
     private final Map<String, InfiniteMechanic> profiles = new HashMap<>();
     private final List<Runnable> completions = new ArrayList<>();
-    private boolean cancelSpawn;
+    private boolean cancelSpawn, cancelConsume, cancelPlacement, cancelPrime;
     private int assertions;
     private int consumed, spawned, poured, placed, cauldrons, boosts;
 
@@ -53,7 +53,7 @@ public final class PaperInfiniteProbe extends JavaPlugin implements Listener {
                 Files.deleteIfExists(Path.of("PASS"));
                 Files.deleteIfExists(Path.of("FAILED"));
                 setup(); runProbe();
-                String result = "PASS " + assertions + " real Paper assertions; native consumption/spawn/placement, synthetic ServerPlayer; no Nexo/protection bootstrap";
+                String result = "PASS " + assertions + " real Paper assertions; native consumption/spawn/placement/milk cancellation/full inventory/slot change/TNT mining/ignition/restart; synthetic ServerPlayer; no Nexo/protection bootstrap";
                 Files.writeString(Path.of("PASS"), result);
                 getLogger().info(result);
             } catch (Throwable error) {
@@ -91,6 +91,7 @@ public final class PaperInfiniteProbe extends JavaPlugin implements Listener {
             var source = handle.getInventory().getItem(slot);
             return () -> handle.getInventory().getItem(slot) == source;
         }), this);
+        manager.registerEvents(new InfiniteTntListener(item -> support.resolve(item, InfiniteMechanic.Application.PLACEABLE)), this);
         manager.registerEvents(this, this);
         var listeners = HandlerList.getRegisteredListeners(this).stream().map(l -> l.getListener().getClass()).collect(java.util.stream.Collectors.toSet());
         require(listeners.containsAll(Set.of(InfiniteUseListener.class, InfiniteBucketListener.class, InfiniteDeferredListener.class)),
@@ -144,6 +145,10 @@ public final class PaperInfiniteProbe extends JavaPlugin implements Listener {
         tick();
     }
     private void runProbe() throws Exception {
+        if (Files.exists(Path.of("RESTART"))) {
+            var persisted = handle.getBukkitEntity().getWorld().getBlockAt(6, 100, 6);
+            require(persisted.getType() == Material.TNT && InfiniteTntOrigins.marked(persisted), "infinite TNT origin survives a real server restart");
+        }
         require(handle.getBukkitEntity().isOnline(), "synthetic player binding");
         for (Material material : List.of(Material.COOKED_BEEF, Material.MILK_BUCKET, Material.HONEY_BOTTLE,
             Material.MUSHROOM_STEW, Material.POTION)) {
@@ -227,7 +232,71 @@ public final class PaperInfiniteProbe extends JavaPlugin implements Listener {
             if (content == null) continue;
             require(!Set.of(Material.BUCKET, Material.BOWL, Material.GLASS_BOTTLE).contains(content.getType()), "unexpected remainder " + content);
         }
+        milkAndTnt();
     }
+
+    private void milkAndTnt() throws Exception {
+        var player = handle.getBukkitEntity(); var world = player.getWorld();
+        player.getInventory().clear();
+        for (EquipmentSlot hand : List.of(EquipmentSlot.HAND, EquipmentSlot.OFF_HAND)) {
+            for (int i = 0; i < 36; i++) player.getInventory().setItem(i, new ItemStack(Material.STONE, 64));
+            ItemStack milk = item(Material.MILK_BUCKET, 1, InfiniteMechanic.Application.CONSUMABLE, MechanicLimits.NONE);
+            hold(milk, hand);
+            player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.POISON, 200, 0));
+            cancelConsume = true; handle.startUsingItem(hand == EquipmentSlot.HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND); handle.completeUsingItem(); tick(); same(milk, hand, "late cancelled milk/full inventory");
+            require(player.hasPotionEffect(org.bukkit.potion.PotionEffectType.POISON), "cancelled milk preserves effects");
+            cancelConsume = false; consume(hand); same(milk, hand, "native milk/full inventory");
+            require(!player.hasPotionEffect(org.bukkit.potion.PotionEffectType.POISON), "successful milk clears effects");
+            for (ItemStack content : player.getInventory().getContents()) require(content == null || content.getType() != Material.BUCKET, "milk never emits an empty bucket");
+            // Switching a physical hotbar slot during drinking stops the native use before it can consume.
+            if (hand == EquipmentSlot.HAND) {
+                handle.startUsingItem(InteractionHand.MAIN_HAND);
+                player.getInventory().setHeldItemSlot(1);
+                var update = net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("updatingUsingItem"); update.setAccessible(true); update.invoke(handle);
+                require(!handle.isUsingItem(), "slot change aborts native drinking");
+                require(player.getInventory().getItem(0).isSimilar(milk), "slot change retains original milk");
+                require(player.getInventory().getItem(1).getType() == Material.STONE, "slot change never overwrites new hand");
+                player.getInventory().setHeldItemSlot(0);
+            }
+        }
+        player.getInventory().clear();
+        for (EquipmentSlot hand : List.of(EquipmentSlot.HAND, EquipmentSlot.OFF_HAND)) {
+            ItemStack tnt = item(Material.TNT, 1, InfiniteMechanic.Application.PLACEABLE, MechanicLimits.NONE);
+            hold(tnt, hand); cancelPlacement = true; useBlock(hand, Material.STONE);
+            same(tnt, hand, "cancelled native TNT placement");
+            require(world.getBlockAt(0, 100, 0).getType() == Material.AIR, "late cancellation rolls back TNT world write");
+            cancelPlacement = false; useBlock(hand, Material.STONE); same(tnt, hand, "accepted native TNT placement");
+            var placed = world.getBlockAt(0, 100, 0);
+            require(placed.getType() == Material.TNT && InfiniteTntOrigins.marked(placed), "accepted TNT has persistent origin");
+            require(!handle.gameMode.destroyBlock(new BlockPos(0, 100, 0)), "native survival TNT mining is refused");
+            require(placed.getType() == Material.TNT, "mining leaves infinite TNT in world");
+            // Native flint-and-steel use still creates a primed entity; no addon auto-ignition.
+            int before = world.getEntitiesByClass(org.bukkit.entity.TNTPrimed.class).size();
+            hold(new ItemStack(Material.FLINT_AND_STEEL), hand);
+            InteractionHand nmsHand = hand == EquipmentSlot.HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+            handle.gameMode.useItemOn(handle, handle.level(), handle.getItemInHand(nmsHand), nmsHand,
+                new BlockHitResult(new Vec3(.5, 101, .5), Direction.UP, new BlockPos(0, 100, 0), false));
+            require(placed.getType() == Material.AIR && world.getEntitiesByClass(org.bukkit.entity.TNTPrimed.class).size() == before + 1, "native TNT ignition remains unchanged");
+            world.getEntitiesByClass(org.bukkit.entity.TNTPrimed.class).forEach(org.bukkit.entity.Entity::remove);
+        }
+        var chain = world.getBlockAt(0, 100, 0); chain.setType(Material.TNT, false); InfiniteTntOrigins.mark(chain);
+        cancelPrime = true;
+        world.createExplosion(new Location(world, .5, 100.5, .5), 4, false, true);
+        require(chain.getType() == Material.TNT && InfiniteTntOrigins.marked(chain), "late-cancelled explosion priming preserves TNT origin");
+        cancelPrime = false;
+        world.createExplosion(new Location(world, .5, 100.5, .5), 4, false, true);
+        require(chain.getType() == Material.AIR && !world.getEntitiesByClass(org.bukkit.entity.TNTPrimed.class).isEmpty(), "native explosion chains prime infinite TNT normally");
+        require(world.getEntitiesByClass(org.bukkit.entity.Item.class).stream().noneMatch(i -> i.getItemStack().getType() == Material.TNT), "native explosion never drops tradeable infinite TNT");
+        world.getEntitiesByClass(org.bukkit.entity.TNTPrimed.class).forEach(org.bukkit.entity.Entity::remove);
+        var persisted = world.getBlockAt(6, 100, 6); persisted.setType(Material.TNT); InfiniteTntOrigins.mark(persisted);
+        world.save(); Files.writeString(Path.of("RESTART"), "verify chunk TNT origin at 6,100,6 on next boot");
+    }
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void latePrime(org.bukkit.event.block.TNTPrimeEvent event) { if (cancelPrime) event.setCancelled(true); }
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void lateConsume(org.bukkit.event.player.PlayerItemConsumeEvent event) { if (cancelConsume) event.setCancelled(true); }
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void latePlace(org.bukkit.event.block.BlockPlaceEvent event) { if (cancelPlacement) event.setCancelled(true); }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void cancel(ProjectileLaunchEvent event) { if (cancelSpawn) event.setCancelled(true); }

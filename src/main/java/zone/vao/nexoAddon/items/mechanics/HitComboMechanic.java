@@ -12,8 +12,11 @@ import java.util.function.*;
 
 /** A stable ability definition, independent of the equipment that grants it. */
 public record HitComboMechanic(String slot, Ability ability, MechanicLimits limits, List<EquipmentSetCondition> sets) {
-    public record Action(boolean self, List<OnHitMechanic.OnHitEffect> effects) {
+    /** Optional damage bonus armed for the player's next confirmed qualifying hit. */
+    public record NextHit(double factor, int windowSeconds, boolean melee, boolean projectiles) {}
+    public record Action(boolean self, List<OnHitMechanic.OnHitEffect> effects, NextHit nextHit) {
         public Action { effects = List.copyOf(effects); }
+        public Action(boolean self, List<OnHitMechanic.OnHitEffect> effects) { this(self, effects, null); }
     }
     public record Ability(String id, int hits, int maxIntervalSeconds, boolean resetOnTargetChange,
                           boolean melee, boolean projectiles, int cooldownSeconds, CombatTargets targets, Action action) {}
@@ -34,14 +37,18 @@ public record HitComboMechanic(String slot, Ability ability, MechanicLimits limi
         if (!melee && !projectiles) throw new IllegalArgumentException("melee/projectiles: enable at least one");
         var action = section.getConfigurationSection("action");
         if (action == null) throw new IllegalArgumentException("action: expected section");
-        keys(action, Set.of("type", "target", "effects"));
+        keys(action, Set.of("type", "target", "effects", "next_hit"));
         if (!"effects".equals(action.get("type", "effects"))) throw new IllegalArgumentException("action.type: expected effects");
         Object target = action.get("target", "self");
         if (!Set.of("self", "target").contains(target)) throw new IllegalArgumentException("action.target: expected self|target");
         boolean self = "self".equals(target);
-        var copy = new MemoryConfiguration();
-        copy.set("type", "effects"); copy.set("effects", action.get("effects"));
-        var effects = self ? EquippedActions.parse(copy, types).effects() : IncomingDamageConfig.effects(copy, types);
+        NextHit nextHit = nextHit(action);
+        List<OnHitMechanic.OnHitEffect> effects = List.of();
+        if (nextHit == null || action.contains("effects")) {
+            var copy = new MemoryConfiguration();
+            copy.set("type", "effects"); copy.set("effects", action.get("effects"));
+            effects = self ? EquippedActions.parse(copy, types).effects() : IncomingDamageConfig.effects(copy, types);
+        }
         if (!self && effects.stream().anyMatch(e -> e.type().getEffectCategory() != PotionEffectType.Category.HARMFUL))
             throw new IllegalArgumentException("action.effects: target actions require harmful effects");
         IncomingDamageConfig.validateLimits(section);
@@ -49,8 +56,20 @@ public record HitComboMechanic(String slot, Ability ability, MechanicLimits limi
         if (section.isConfigurationSection("conditions")) keys(section.getConfigurationSection("conditions"), Set.of("sets"));
         return new HitComboMechanic(slot.toLowerCase(Locale.ROOT), new Ability(id, (int) hits, interval,
             flag(section, "reset_on_target_change", true), melee, projectiles, IncomingDamageConfig.cooldown(section.get("cooldown", 0)),
-            CombatTargets.parse(section.getConfigurationSection("targets")), new Action(self, effects)),
+            CombatTargets.parse(section.getConfigurationSection("targets")), new Action(self, effects, nextHit)),
             MechanicLimits.fromSection(section), EquipmentSetConfig.conditions(section, "conditions.sets"));
+    }
+    private static NextHit nextHit(ConfigurationSection action) {
+        if (!action.contains("next_hit")) return null;
+        var section = action.getConfigurationSection("next_hit");
+        if (section == null) throw new IllegalArgumentException("action.next_hit: expected section");
+        keys(section, Set.of("factor", "window", "melee", "projectiles"));
+        double factor = IncomingDamageConfig.number(section.get("factor"), "action.next_hit.factor", 0.1, 5);
+        int window = IncomingDamageConfig.duration(section.get("window", 5), "action.next_hit.window");
+        if (window < 1 || window > 60) throw new IllegalArgumentException("action.next_hit.window: expected 1-60 whole seconds");
+        boolean melee = flag(section, "melee", true), projectiles = flag(section, "projectiles", true);
+        if (!melee && !projectiles) throw new IllegalArgumentException("action.next_hit: enable melee or projectiles");
+        return new NextHit(factor, window, melee, projectiles);
     }
     private static boolean flag(ConfigurationSection section, String key, boolean fallback) {
         if (!(section.get(key, fallback) instanceof Boolean value)) throw new IllegalArgumentException(key + ": expected boolean");

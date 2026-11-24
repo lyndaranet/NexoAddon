@@ -1,0 +1,13 @@
+# lava_walk: temporäre Plattform auf Lavaquellen unter/vor dem Träger (docs/mechanics/lava_walk.md)
+# Baut auf temporary_blocks auf: persistente Wiederherstellung, nicht abbaubar, nicht farmbar.
+# Vergibt KEINE Feuer-/Lavaimmunität; dafür effect_resistance/passive_effect o. Ä. separat konfigurieren.
+magmastiefel:
+  itemname: "<gold>Magmastiefel"
+  material: NETHERITE_BOOTS
+  Mechanics:
+    lava_walk:
+      slot: armor_feet       # Standard armor_feet; auch mainhand/offhand/any/armor_*
+      material: OBSIDIAN     # einfacher Vanilla-Vollblock (siehe temporary_blocks)
+      radius: 1              # 0-3, Plattform (2r+1)^2
+      block_limit: 9         # harte Obergrenze neu gesetzter Blöcke je Vorgang
+      duration: 4            # Sekunden 1-60; danach wird die Lava-Quelle wiederhergestellt

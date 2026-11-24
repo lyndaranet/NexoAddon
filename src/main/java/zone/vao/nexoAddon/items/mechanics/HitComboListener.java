@@ -70,6 +70,8 @@ public final class HitComboListener implements Listener, AutoCloseable {
     private final Map<UUID, State> states = new ConcurrentHashMap<>();
     private final Map<UUID, Shot> shots = new ConcurrentHashMap<>();
     private final Map<UUID, Window> windows = new ConcurrentHashMap<>();
+    private record Bonus(HitComboMechanic.NextHit hit, CombatTargets targets, long expires) {}
+    private final Map<UUID, Bonus> bonuses = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong();
     private final Set<EntityDamageEvent> handled = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private final Function<ItemStack, String> ids;
@@ -242,7 +244,8 @@ public final class HitComboListener implements Listener, AutoCloseable {
         targets.remove(target.getUniqueId());
         BooleanSupplier allowed = () -> eligible(state, target, sources) && access.test(state.player, target) && eligible(state, target, sources);
         boolean success;
-        if (ability.action().self()) {
+        if (ability.action().effects().isEmpty()) success = allowed.getAsBoolean();
+        else if (ability.action().self()) {
             success = EquippedActions.execute(state.player, ability.action().effects(), null, null, "hit_combo:" + ability.id(),
                 allowed, (p, e) -> apply.test(p, e), failure);
         } else success = TriggerEvents.reaction(() -> {
@@ -254,10 +257,33 @@ public final class HitComboListener implements Listener, AutoCloseable {
             }
             return applied;
         });
+        if (success && ability.action().nextHit() != null) arm(state.player, ability);
         if (success && ability.cooldownSeconds() > 0) {
             PersistentCooldowns.start(state.player, key, clock.getAsLong() + ability.cooldownSeconds() * 1000L);
             state.combos.remove(ability.id()); // also discard independent targets during the shared cooldown
         }
+    }
+    /** One bonus per player; the stronger factor wins, equal factors refresh the window. */
+    private void arm(Player player, HitComboMechanic.Ability ability) {
+        var hit = ability.action().nextHit();
+        long now = clock.getAsLong();
+        var fresh = new Bonus(hit, ability.targets(), now + hit.windowSeconds() * 1000L);
+        bonuses.merge(player.getUniqueId(), fresh, (old, add) ->
+            old.expires < now || add.hit.factor() >= old.hit.factor() ? add : old);
+    }
+    /** Runs after protection plugins (HIGH): the multiplier scales the raw base, like event_trigger.damage_modifier. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBonusDamage(EntityDamageEvent event) {
+        if (closed || bonuses.isEmpty() || TriggerEvents.secondary(event) || !(event.getEntity() instanceof LivingEntity target)
+            || !(TriggerEvents.attacker(event) instanceof Player player)) return;
+        UUID id = player.getUniqueId();
+        Bonus bonus = bonuses.get(id);
+        if (bonus == null) return;
+        if (clock.getAsLong() > bonus.expires) { bonuses.remove(id, bonus); return; }
+        boolean projectile = event.getCause() == EntityDamageEvent.DamageCause.PROJECTILE;
+        if (projectile ? !bonus.hit.projectiles() : !bonus.hit.melee()) return;
+        if (!owned.test(player) || !alive(player) || id.equals(target.getUniqueId()) || !bonus.targets.accepts(player, target)) return;
+        if (bonuses.remove(id, bonus)) event.setDamage(event.getDamage() * bonus.hit.factor());
     }
     private void tick(State state) {
         if (!active(state)) { reset(state); return; }
@@ -294,10 +320,10 @@ public final class HitComboListener implements Listener, AutoCloseable {
     public void reload() {
         new ArrayList<>(windows.values()).forEach(this::discard);
         new ArrayList<>(states.values()).forEach(this::reset);
-        shots.clear();
+        shots.clear(); bonuses.clear();
     }
     @Override public void close() { closed = true; reload(); }
-    @EventHandler public void onQuit(PlayerQuitEvent event) { State state = states.get(event.getPlayer().getUniqueId()); if (state != null) reset(state); }
+    @EventHandler public void onQuit(PlayerQuitEvent event) { bonuses.remove(event.getPlayer().getUniqueId()); State state = states.get(event.getPlayer().getUniqueId()); if (state != null) reset(state); }
     @EventHandler(priority = EventPriority.MONITOR) public void onDeath(EntityDeathEvent event) { remove(event.getEntity().getUniqueId()); }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onProjectileHit(ProjectileHitEvent event) {
         // Entity hits may still deal damage after this event, and piercing arrows may continue.
@@ -305,7 +331,7 @@ public final class HitComboListener implements Listener, AutoCloseable {
     }
     @EventHandler public void onRemove(com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent event) { remove(event.getEntity().getUniqueId()); }
     private void remove(UUID id) {
-        shots.remove(id);
+        shots.remove(id); bonuses.remove(id);
         Window window = windows.get(id); if (window != null) discard(window);
         State owner = states.get(id); if (owner != null) reset(owner);
         states.values().forEach(state -> state.combos.values().forEach(targets -> targets.remove(id)));

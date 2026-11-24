@@ -112,3 +112,33 @@ fancy_magnet_amulet:
         type: "BLOCK_AMETHYST_BLOCK_HIT"
         volume: 0.2
         pitch: 2.0
+
+# Nordlicht-Amulett: zieht zusätzlich Erfahrungskugeln (XP-Orbs) an.
+# items: true (Standard) = Item-Drops anziehen, experience: false (Standard) = XP-Orbs anziehen.
+# Nur XP: items: false + experience: true. Mindestens eines von beiden muss true sein.
+nordlicht_amulett:
+  lore:
+    - "<green>⚡ Magnet: <bold>AN</bold>"
+  Mechanics:
+    magnet:
+      radius: 8
+      pull_speed: 0.4
+      items: true
+      experience: true
+      active_lore: "<green>⚡ Magnet: <bold>AN</bold>"
+      inactive_lore: "<red>⚡ Magnet: <bold>AUS</bold>"
+      particle:
+        type: "END_ROD"
+        amount: 2
+
+# Reiner XP-Magnet: Items bleiben liegen, nur Orbs werden angezogen.
+xp_magnet:
+  lore:
+    - "<green>⚡ XP-Magnet: <bold>AN</bold>"
+  Mechanics:
+    magnet:
+      radius: 10
+      items: false
+      experience: true
+      active_lore: "<green>⚡ XP-Magnet: <bold>AN</bold>"
+      inactive_lore: "<red>⚡ XP-Magnet: <bold>AUS</bold>"

@@ -92,6 +92,10 @@ public class Mechanics {
     private HungerEfficiencyMechanic hungerEfficiencyMechanic;
     private AirSupplyMechanic airSupplyMechanic;
     private HitComboMechanic hitComboMechanic;
+    private BleedingMechanic bleedingMechanic;
+    private LavaWalkMechanic lavaWalkMechanic;
+    private SpecialSpongeMechanic specialSpongeMechanic;
+    private DoubleStrikeMechanic doubleStrikeMechanic;
     private AbsorptionShieldMechanic absorptionShieldMechanic;
     private DurabilityRegenMechanic durabilityRegenMechanic;
     private EventTriggerMechanic eventTriggerMechanic;
@@ -133,6 +137,10 @@ public class Mechanics {
     public void setProjectileReflectMechanic(ProjectileReflectMechanic mechanic) { this.projectileReflectMechanic = mechanic; }
 
     public void setHitComboMechanic(HitComboMechanic mechanic) { this.hitComboMechanic = mechanic; }
+    public void setSpecialSpongeMechanic(SpecialSpongeMechanic mechanic) { this.specialSpongeMechanic = mechanic; }
+    public void setLavaWalkMechanic(LavaWalkMechanic mechanic) { this.lavaWalkMechanic = mechanic; }
+    public void setBleedingMechanic(BleedingMechanic mechanic) { this.bleedingMechanic = mechanic; }
+    public void setDoubleStrikeMechanic(DoubleStrikeMechanic mechanic) { this.doubleStrikeMechanic = mechanic; }
 
     public void setHungerEfficiencyMechanic(HungerEfficiencyMechanic mechanic) { this.hungerEfficiencyMechanic = mechanic; }
 
@@ -309,9 +317,17 @@ public class Mechanics {
         String particleType, int particleAmount, String soundType, float soundVolume, float soundPitch,
         String activeLore, String inactiveLore, boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
         DropFilter dropFilter) {
+        setMagnet(enabled, radius, pullSpeed, particleType, particleAmount, soundType, soundVolume, soundPitch,
+            activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly, dropFilter, true, false);
+    }
+
+    public void setMagnet(boolean enabled, int radius, double pullSpeed,
+        String particleType, int particleAmount, String soundType, float soundVolume, float soundPitch,
+        String activeLore, String inactiveLore, boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
+        DropFilter dropFilter, boolean items, boolean experience) {
         this.magnet = new Magnet(enabled, radius, pullSpeed, particleType, particleAmount,
             soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly,
-            dropFilter);
+            dropFilter, items, experience);
     }
 
     public void setGrapplingHook(boolean enabled, int maxDistance, double pullSpeed, int cooldown,
@@ -609,6 +625,7 @@ public class Mechanics {
         registerListener(new InfiniteCompatibility(plugin), plugin);
         registerListener(new InfiniteBucketListener(), plugin);
         registerListener(new InfiniteDeferredListener(), plugin);
+        registerListener(new InfiniteTntListener(), plugin);
         registerListener(new InfiniteShears.InfiniteShearsListener(), plugin);
         registerListener(new InfiniteFluidBucket.InfiniteFluidBucketListener(), plugin);
         registerListener(new WideHoe.WideHoeListener(), plugin);
@@ -661,6 +678,10 @@ public class Mechanics {
         registerListener(new BlockTransformMechanic.BlockTransformMechanicListener(), plugin);
         registerListener(new BlockStateListener(), plugin);
         registerListener(new TemporaryBlocksListener(plugin, plugin.getTemporaryBlocks()), plugin);
+        var lavaWalk = new LavaWalkListener(plugin, plugin.getTemporaryBlocks());
+        plugin.setLavaWalk(lavaWalk);
+        registerListener(lavaWalk, plugin);
+        registerListener(new SpecialSpongeListener(plugin), plugin);
         registerListener(new InventoryTransformMechanic.InventoryTransformMechanicListener(), plugin);
         registerListener(new ContainerSortMechanic.ContainerSortMechanicListener(), plugin);
         registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);
@@ -697,6 +718,15 @@ public class Mechanics {
         var hitCombos = new HitComboListener(damageGuard);
         plugin.setHitCombos(hitCombos);
         registerListener(hitCombos, plugin);
+        var meleeHits = new ConfirmedMeleeHits(damageGuard);
+        plugin.setMeleeHits(meleeHits);
+        registerListener(meleeHits, plugin);
+        var bleeding = new BleedingListener(meleeHits);
+        plugin.setBleeding(bleeding);
+        registerListener(bleeding, plugin);
+        var doubleStrike = new DoubleStrikeListener(meleeHits);
+        plugin.setDoubleStrike(doubleStrike);
+        registerListener(doubleStrike, plugin);
         var recovery = new CombatRecoveryListener(damageGuard);
         plugin.setCombatRecovery(recovery);
         registerListener(recovery, plugin);

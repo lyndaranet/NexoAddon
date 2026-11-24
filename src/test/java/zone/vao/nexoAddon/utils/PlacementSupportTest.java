@@ -136,6 +136,18 @@ class PlacementSupportTest {
         }
     }
 
+    @Test void fluidRayStopsBeforeUnloadedChunksWithoutAnyBlockLookup() {
+        World world = mock(World.class); when(world.isChunkLoaded(0, 0)).thenReturn(true);
+        var eye = new Location(world, 15.5, 80, .5, -90, 0);
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(() -> Bukkit.isOwnedByCurrentRegion(org.mockito.ArgumentMatchers.any(Location.class))).thenReturn(true);
+            assertEquals(.25, PlacementSupport.loadedRayRange(eye, 4.5));
+            assertEquals(0, PlacementSupport.loadedRayRange(eye, Double.NaN));
+            assertEquals(0, PlacementSupport.loadedRayRange(eye, -1));
+            verify(world, never()).getBlockAt(anyInt(), anyInt(), anyInt());
+            verify(world, never()).getChunkAt(anyInt(), anyInt());
+        }
+    }
     public interface Jobs extends Plugin { Tracker placedBlocks(); }
     public static class Tracker {
         boolean marked;

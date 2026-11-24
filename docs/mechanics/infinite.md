@@ -36,7 +36,7 @@ Alle Optionen stehen unter Mechanics.infinite:
 | Option | Standard | Bedeutung |
 |---|---|---|
 | enabled | true | false lädt dieses Profil nicht. |
-| application | vom Material | rocket, bucket, bone_meal, consumable, thrown. Eigene native Consumables auf PAPER usw. benötigen ausdrücklich consumable. |
+| application | vom Material | rocket, bucket, bone_meal, consumable, thrown, placeable. Eigene native Consumables auf PAPER usw. benötigen ausdrücklich consumable. |
 | cooldown | 0 | Sekunden oder z. B. 5s/2min; vorhandener Parser rundet auf ganze Sekunden. Pro Spieler/Nexo-ID. Native Komponenten-/Material-Cooldowns gelten zusätzlich. |
 | allow_xp_bottle | false | EXPERIENCE_BOTTLE benötigt ausdrücklich true. |
 | uses.max | kein Limit | Positive Ganzzahl; genau eine Nutzung pro akzeptierter Anwendung. |
@@ -82,11 +82,11 @@ Es wird nie ein frisches Nexo-Standarditem erzeugt. PDC, Komponenten, Exemplar-I
 
 Vor Slotwechsel/Handtausch/Logout werden offene Vorgänge abgeschlossen. Swap-Ergebnisstacks übernehmen den abgeschlossenen Stand. Inventarklick/Drag während eines offenen Abschlusses werden für diesen Übergang abgebrochen; danach kann erneut geklickt werden.
 
-Die Mechanic setzt keine Blöcke, spawnt keine Projektile und wiederholt keine abgebrochenen Aktionen. Zusätzlich zu nativen Schutzentscheidungen verwendet sie BlockStateAccess.mayModify: gehärtete PlotSquared-/WorldGuard-/ProtectionLib-Provider-Abfragen einschließlich Straßen und fremder Plots. Knochenmehl prüft alle gemeldeten Änderungen in BlockFertilizeEvent/StructureGrowEvent; Wachstum über Schutzgrenzen wird abgelehnt. Projektile/Perlen bleiben im nativen Spawn-, Treffer- und Teleportvertrag.
+Die Mechanic lässt Vanilla die Blöcke setzen, spawnt keine Projektile und wiederholt keine abgebrochenen Aktionen. Zusätzlich zu nativen Schutzentscheidungen verwendet sie BlockStateAccess.mayModify: gehärtete PlotSquared-/WorldGuard-/ProtectionLib-Provider-Abfragen einschließlich Straßen und fremder Plots. Knochenmehl prüft alle gemeldeten Änderungen in BlockFertilizeEvent/StructureGrowEvent; Wachstum über Schutzgrenzen wird abgelehnt. Projektile/Perlen bleiben im nativen Spawn-, Treffer- und Teleportvertrag.
 
 ### Der begrenzte verzögerte Erhaltungspfad
 
-Nur Knochenmehl und normale Pulverschneeplatzierung besitzen hier keinen direkten Ergebnisitem-Schalter. Der konkrete Klick und das Exemplar werden festgehalten. Nach Vanilla wird nur ein exakt passender Verbrauch verarbeitet:
+Knochenmehl, normale Pulverschneeplatzierung und TNT besitzen hier keinen direkten Ergebnisitem-Schalter. Der konkrete Klick und das Exemplar werden festgehalten. Nach Vanilla wird nur ein exakt passender Verbrauch verarbeitet:
 
 - Knochenmehl: native USE_ITEM-Bestätigung über PlayerStatisticIncrementEvent für BONE_MEAL, derselbe rohe NMS-Quellstack im erfassten physischen Slot (auch bei Menge null) und exakt eine Einheit weniger. Eine beliebige leere Hand oder fremde Itementfernung genügt nicht. Gültige Versuche ohne sichtbares Wachstum zählen. Ein Abbruch nur der Statistikbuchung hebt die native Anwendung nicht auf.
 - Pulverschnee: endgültig erlaubtes BlockPlaceEvent aus derselben Hand und ein einzelner leerer Standardeimer. Ein bloßer Klick oder ein fremdes Ersatzitem genügt nicht.
@@ -129,3 +129,18 @@ Infinite*Test verwendet echte Eventobjekte mit Mockito-Spielern/Stacks: Config, 
 Vorbereitung: [Prepare-PaperInfiniteProbe.ps1](../../scripts/Prepare-PaperInfiniteProbe.ps1), vollständiges lauffähiges Paper-JAR, Maven-Pfad, frisches Verzeichnis außerhalb eines !-Pfades und bereits akzeptierte EULA-Datei angeben. Im isolierten server-Verzeichnis java -Xmx1G -jar paper.jar --nogui starten. PASS/FAILED und Log prüfen; das Probeplugin stoppt den Testserver. Die vom NMS-Build abgespeckte Paperclip-Datei allein ist kein vollständiger Serverlauncher.
 
 Ergebnisse und echte Serverfälle: [gemeinsame Staging-Liste](infinite_staging.md). Kein Commit und kein Deployment auf einen bestehenden Server.
+
+
+## Milcheimer und TNT
+
+Bestandsbewertung: `MILK_BUCKET` war bereits korrekt als `CONSUMABLE` eingeordnet. Der bestehende native `PlayerItemConsumeEvent#setReplacement`-Vertrag erhält die komplette normale Trinkdauer und Milchwirkung; ein gesonderter Rückgabe-Listener würde hier Duplikationen riskieren und wurde nicht ergänzt. Ein spätes Cancel verhindert nativ die Effekte und Itemänderung. Das vollständige Originalexemplar einschließlich Nexo-ID/PDC/Komponenten wird im Event als Ersatz gesetzt, ohne zusätzlichen leeren Eimer. Keine Inventarsuche und keine Wiederherstellung anhand alter Slot-Snapshots. Beide Hände, voller Speicher und native Unterbrechung bei Slotwechsel sind geprüft. Rest-Stacks über Menge 1 bleiben wie bisher abgelehnt.
+
+Für TNT fehlten ein Platzierungspfad und persistente Herkunft. Das neue Profil `application: placeable` gilt nur für TNT und nur mit ausdrücklich konfigurierter `Mechanics.infinite`-Sektion. Die Materialableitung erkennt ebenfalls TNT; `enabled: false` deaktiviert das Profil. Alte Infinite-Configs/Legacy-Aliasse bleiben gültig.
+
+TNT wird ausschließlich durch Vanilla platziert, initial ungezündet. Vorhandene Gates für Welt/Job/Verwendungen/Cooldown und BlockStateAccess-Platzierungsrechte bleiben wirksam. Der begrenzte Abschluss verlangt ein endgültig akzeptiertes `BlockPlaceEvent` derselben Hand und exakt eine verbrauchte Einheit desselben rohen NMS-Quellstacks im gebundenen physischen Slot. Ohne diese Bestätigung gibt es keine Rückgabe; fremde Ersatzitems/Slotinhalte werden nie überschrieben. Abschluss vor weiterem Klick, Slot-/Handwechsel, Logout oder im nächsten Entity-Tick; doppelter Abschluss ist ausgeschlossen. Bei Reconnect steht kein alter Auftrag mehr offen. Reload ändert die Itemdefinitionen; ein schon nativ akzeptierter Verbrauch schließt noch mit seiner erfassten Definition genau einmal ab.
+
+`InfiniteTntOrigins` speichert sortierte lokale Positionen im Chunk-PDC unter `nexoaddon:infinite_tnt`. Herkunft überlebt Chunk-Unload und Neustart. Markiertes TNT ist nicht abbaubar, verschiebbar oder durch Entity-/native Blockzerstörung als Item gewinnbar; Drop-Fallbacks entfernen TNT-Loot. Das verhindert auch Addon-Flächenabbau/Telekinese über deren reguläre Break-Events. Normale Zündung, Kettenzündung und Explosionen bleiben Vanilla. Markierungen werden während abbrechbarer Entfernungsereignisse bewusst nicht gelöscht: Auch spät abgesagte Zündung/Explosion darf einen noch vorhandenen TNT-Block nicht freigeben. Veraltete Positionen sind harmlose Herkunftsreste und werden bei normaler TNT-Neuplatzierung bzw. bei Kapazitätsprüfung bereinigt. Bei 4096 lebenden markierten Positionen pro Chunk wird weitere Infinite-TNT-Platzierung abgelehnt. Kein Chunk wird dafür nachgeladen.
+
+Milch- und TNT-Items stehen in [INFINITE_CONFIG_EXAMPLE.yml](../../src/main/resources/examples/INFINITE_CONFIG_EXAMPLE.yml) (`infinite_milk`, `infinite_tnt`). Native Prüfergebnisse und ausstehende Serverintegration: [combat_fluid_infinite_verification.md](combat_fluid_infinite_verification.md).
+
+Die Herkunftssperre ist für Spielerplatzierung gebaut. Dispenser, WorldEdit, direkte Plugin-Welt-/Inventaränderungen und Admin-Kopien sind keine unterstützten Infinite-Anwendungen. Werden Herkunftsdaten extern gelöscht oder Blöcke ohne Events umkopiert, kann der Dienst das nicht erkennen. Normale Chunk-Persistenz gilt; ein harter Prozess-/Datenträgerverlust vor Speicherung ist kein zugesicherter Journaling-Commit.

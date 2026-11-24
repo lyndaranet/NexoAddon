@@ -1,0 +1,18 @@
+# bleeding: Blutung nach bestätigtem Nahkampftreffer (docs/mechanics/bleeding.md)
+# Schaden pro Takt läuft als echter Schaden (Typ MAGIC, dem Träger zugeordnet).
+blutklinge:
+  itemname: "<dark_red>Blutklinge"
+  material: IRON_SWORD
+  Mechanics:
+    bleeding:
+      id: blutklinge          # gleiche ID = gleicher Zustand je Ziel, gemeinsamer Cooldown
+      slot: mainhand
+      chance: 0.3             # 0-1, ein Wurf je bestätigtem Treffer und ID
+      duration: 6s            # 1-600 Sekunden
+      interval_ticks: 20      # 10-200 Ticks zwischen zwei Schadenstakten
+      damage: 1.0             # 0,1-20 pro Takt (vor Rüstungs-/Resistenzregeln des Typs MAGIC)
+      max_total_damage: 4.0   # Gesamtdeckel je Zustand; Auffrischen füllt ihn nicht auf
+      cooldown: 8s            # startet erst bei tatsächlich angewendeter/aufgefrischter Blutung
+      targets:
+        pvp: false            # Spieler nur mit true
+        exclude_bosses: true

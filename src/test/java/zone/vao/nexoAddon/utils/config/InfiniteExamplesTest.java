@@ -40,4 +40,20 @@ class InfiniteExamplesTest {
         }
         assertTrue(loaded >= 25);
     }
+    @Test void shippedMilkAndTntExamplesLoadThroughTheExistingInfiniteLoader() throws Exception {
+        var resource = getClass().getResourceAsStream("/examples/INFINITE_CONFIG_EXAMPLE.yml");
+        assertNotNull(resource);
+        try (var reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {
+            var config = YamlConfiguration.loadConfiguration(reader);
+            for (String id : List.of("infinite_milk", "infinite_tnt")) {
+                var mechanic = new Mechanics(id); var warnings = new ArrayList<String>();
+                InfiniteLoaders.load(config.getConfigurationSection(id), mechanic, warnings::add);
+                assertNotNull(mechanic.getInfiniteMechanic(), warnings.toString());
+                assertEquals(id.equals("infinite_milk") ? zone.vao.nexoAddon.items.mechanics.InfiniteMechanic.Application.CONSUMABLE
+                    : zone.vao.nexoAddon.items.mechanics.InfiniteMechanic.Application.PLACEABLE, mechanic.getInfiniteMechanic().application());
+                assertEquals(1, config.getInt(id + ".Components.max_stack_size"));
+            }
+        }
+    }
+
 }

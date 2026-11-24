@@ -33,6 +33,7 @@ public record OnHitMechanic(List<OnHitEffect> effects, int cooldownSeconds, @Nul
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onEntityDamage(EntityDamageByEntityEvent event) {
+            if (TriggerEvents.secondary(event)) return;
             if (!(event.getDamager() instanceof Player player)) {
                 return;
             }

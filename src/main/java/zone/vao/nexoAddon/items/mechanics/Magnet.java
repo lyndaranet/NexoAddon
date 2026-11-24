@@ -35,7 +35,7 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
                      String soundType, float soundVolume, float soundPitch,
                      String activeLore, String inactiveLore,
                      boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
-                     @Nullable DropFilter dropFilter) {
+                     @Nullable DropFilter dropFilter, boolean items, boolean experience) {
 
     private static final NamespacedKey ACTIVE_KEY = new NamespacedKey(NexoAddon.getInstance(), "magnet_active");
     private static final MiniMessage MINI = MiniMessage.builder()
@@ -181,25 +181,32 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
 
             boolean pulledAny = false;
             for (Entity entity : nearby) {
-                if (entity.getType() != EntityType.ITEM) {
+                Entity item;
+                if (entity.getType() == EntityType.ITEM && magnet.items()) {
+                    Item dropped = (Item) entity;
+                    item = dropped;
+
+                    // Item-Owner (Paper): nur der Berechtigte darf es aufnehmen; unendliche Pickup-Verzögerung = nie aufnehmbar
+                    java.util.UUID owner = dropped.getOwner();
+                    if ((owner != null && !owner.equals(player.getUniqueId())) || dropped.getPickupDelay() == Short.MAX_VALUE) {
+                        continue;
+                    }
+
+                    // Drop-Filter: abgewiesene Items bleiben unberührt am Boden (kein Zug, keine Effekte)
+                    if (!DropFilter.allows(magnet.dropFilter(), dropped.getItemStack())) {
+                        continue;
+                    }
+                } else if (entity.getType() == EntityType.EXPERIENCE_ORB && magnet.experience()) {
+                    item = entity; // XP-Orbs: kein Besitzer, kein Drop-Filter; nur Plot-Schutz und Radius
+                    if (!entity.isValid() || ((org.bukkit.entity.ExperienceOrb) entity).getExperience() <= 0) {
+                        continue;
+                    }
+                } else {
                     continue;
                 }
 
-                Item item = (Item) entity;
-
-                // Item-Owner (Paper): nur der Berechtigte darf es aufnehmen; unendliche Pickup-Verzögerung = nie aufnehmbar
-                java.util.UUID owner = item.getOwner();
-                if ((owner != null && !owner.equals(player.getUniqueId())) || item.getPickupDelay() == Short.MAX_VALUE) {
-                    continue;
-                }
-
-                // Plot-Schutz an der Position der Item-Entity (nicht des Spielers): fremde Plots bleiben unberührt
+                // Plot-Schutz an der Position der Entity (nicht des Spielers): fremde Plots bleiben unberührt
                 if (!mayPullFromPlotAt(player, item.getLocation(), magnet.trustedPlots())) {
-                    continue;
-                }
-
-                // Drop-Filter: abgewiesene Items bleiben unberührt am Boden (kein Zug, keine Effekte)
-                if (!DropFilter.allows(magnet.dropFilter(), item.getItemStack())) {
                     continue;
                 }
 

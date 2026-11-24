@@ -1,0 +1,32 @@
+# special_sponge: Rechtsklick auf Flüssigkeit saugt zusammenhängendes Wasser/Lava auf (docs/mechanics/special_sponge.md)
+lavaschwamm:
+  itemname: "<red>Lavaschwamm"
+  material: SPONGE            # Platzieren als Block ist IMMER gesperrt (Werkzeug, kein Block)
+  Mechanics:
+    special_sponge:
+      fluids: [lava]          # water | lava | both (oder Liste)
+      radius: 6               # 1-12 Blöcke um den angeklickten Flüssigkeitsblock
+      max_blocks: 128         # 1-1024 tatsächlich entfernte Blöcke
+      sources: true
+      flowing: true
+      mode: reusable          # reusable (Cooldown) | limited (uses)
+      cooldown: 10s
+      particle: SMOKE
+      particle_count: 30
+      sound: BLOCK_FIRE_EXTINGUISH
+universalschwamm:
+  itemname: "<aqua>Universalschwamm"
+  material: WET_SPONGE
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    special_sponge:
+      fluids: both
+      radius: 5
+      max_blocks: 96
+      drain_waterlogged: true # Wasser aus wassergefüllten Blöcken, ohne den Block zu zerstören
+      mode: limited
+      uses:
+        max: 8
+        on_empty: destroy
+        lore: "<gray>Aufsaugungen: <white>{uses}/{max}"

@@ -48,6 +48,30 @@ public final class CombatLoaders {
         }
     }
 
+    public static void loadBleedingMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.bleeding")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.bleeding");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setBleedingMechanic(zone.vao.nexoAddon.items.mechanics.BleedingMechanic.fromSection(section));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid bleeding for item '" + mechanic.getId()
+                + "' at Mechanics.bleeding: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadDoubleStrikeMechanic(ConfigurationSection item, Mechanics mechanic) {
+        if (!item.contains("Mechanics.double_strike")) return;
+        try {
+            var section = item.getConfigurationSection("Mechanics.double_strike");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setDoubleStrikeMechanic(zone.vao.nexoAddon.items.mechanics.DoubleStrikeMechanic.fromSection(section));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid double_strike for item '" + mechanic.getId()
+                + "' at Mechanics.double_strike: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
     public static void loadCombatRecoveryMechanic(ConfigurationSection item, Mechanics mechanic) {
         if (!item.contains("Mechanics.combat_recovery")) return;
         try {

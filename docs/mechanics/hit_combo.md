@@ -85,3 +85,43 @@ Direkte `setHealth`-Änderungen fremder Plugins ohne Ereignis können zwischen B
 Native Proben verwenden echte Schadens-/Trank-/Resistenz-/PDC-Pfade, synthetische Spieler und explizit ausgelöste Abschussereignisse mit echten Items; Beobachterticks und Uhr sind deterministisch gesteuert. Nexo und Schutzplugins werden dort nicht gestartet. Echte Client-Schüsse einschließlich Armbrust-Multishot/Piercing, Schildausrichtung, Nexo-Itemreload, Jobs/Sets, Regions-/Plotgrenzen, MysticRifts und tatsächliche Reconnects/Neustarts bleiben Zielserver-Integrationstests.
 
 Ergebnisse: [Prüfbericht vom 22.11.2026](../verification/hit_combo-2026-11-22.md).
+
+## Nächster-Treffer-Bonus (`action.next_hit`)
+
+Neben oder statt Trankeffekten kann die Aktion den **nächsten bestätigten Treffer** des Spielers verstärken (Beispiel Polarjäger: „Nächster Treffer +20 % Schaden“).
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `action.next_hit.factor` | Pflicht | 0,1–5; multipliziert den Basisschaden (`event.getDamage()`) des nächsten Treffers. Rüstung, Resistenz und Verzauberungen wirken danach wie gewohnt. |
+| `action.next_hit.window` | `5` | 1–60 ganze Sekunden (`6s`); danach verfällt der Bonus ungenutzt. |
+| `action.next_hit.melee`, `action.next_hit.projectiles` | beide `true` | Welche Treffer den Bonus verbrauchen; mindestens eine Art muss aktiv sein. |
+
+- `action.effects` ist optional, sobald `next_hit` gesetzt ist; beides lässt sich kombinieren (z. B. Tempo plus Bonus). Ohne `next_hit` bleibt `effects` Pflicht.
+- Der Bonus wird beim Erreichen der Schwelle vorgemerkt (derselbe Zeitpunkt wie die Effektaktion) und startet bei Erfolg den normalen Cooldown. Der auslösende Treffer selbst bekommt ihn nie.
+- Er ist **pro Spieler genau einer**: ein stärkerer Faktor ersetzt einen schwächeren, bei gleichem Faktor wird das Zeitfenster erneuert. Faktoren verschiedener IDs addieren oder multiplizieren sich nicht.
+- Verbraucht wird er vom ersten Treffer des Spielers, der Quellart (Nahkampf/Projektil), den `targets`-Filtern und dem Selbsttreffer-Ausschluss genügt. Er läuft nach Schutzplugins (Priorität HIGH, abgebrochene Ereignisse zählen nicht). Wird der Treffer danach noch von einem anderen Plugin abgebrochen, ist der Bonus trotzdem verbraucht.
+- Sekundärschaden (Blutungstakte, Double Strike, reflektierter Schaden, Reaktionen) verbraucht und erhält den Bonus nie.
+- Der Bonus hängt nicht an der Waffe: ein Waffenwechsel nach Erreichen der Schwelle ändert nichts. Tod, Logout, Reload und Disable verwerfen ihn; der Cooldown bleibt persistent.
+- Zusammen mit `event_trigger.damage_modifier` multiplizieren sich beide Faktoren auf den Basisschaden.
+
+```yaml
+polarjaeger:
+  itemname: "<aqua>Polarjäger"
+  material: BOW
+  Mechanics:
+    hit_combo:
+      id: polarjaeger
+      hits: 3
+      max_interval: 4s
+      melee: false
+      projectiles: true
+      cooldown: 12s
+      action:
+        type: effects
+        target: self
+        next_hit:
+          factor: 1.2
+          window: 6s
+```
+
+Vollständiges Beispiel: [HIT_COMBO_CONFIG_EXAMPLE.yml](../../src/main/resources/examples/HIT_COMBO_CONFIG_EXAMPLE.yml) (`polarjaeger`).

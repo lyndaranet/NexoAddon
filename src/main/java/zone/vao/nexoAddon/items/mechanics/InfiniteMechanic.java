@@ -33,7 +33,9 @@ public record InfiniteMechanic(Application application, int cooldownSeconds, Mec
         /** Nahrung, Getränke, Nexo-Consumables (alles, was {@code PlayerItemConsumeEvent} auslöst). */
         CONSUMABLE,
         /** Schneebälle, Eier, Enderperlen, Wurf-/Verweiltränke, auf Freigabe XP-Fläschchen. */
-        THROWN
+        THROWN,
+        /** TNT-Block platzieren; Herkunft des Blocks wird über Chunk-Neustarts erhalten (kein Rückgewinn als Item). */
+        PLACEABLE
     }
 
     public static final Set<Material> BUCKETS =
@@ -52,6 +54,7 @@ public record InfiniteMechanic(Application application, int cooldownSeconds, Mec
     public static Application derive(@Nullable Material material) {
         if (material == null) return null;
         if (material == Material.FIREWORK_ROCKET) return Application.ROCKET;
+        if (material == Material.TNT) return Application.PLACEABLE;
         if (BUCKETS.contains(material)) return Application.BUCKET;
         if (material == Material.BONE_MEAL) return Application.BONE_MEAL;
         if (THROWABLES.contains(material)) return Application.THROWN;
@@ -80,6 +83,7 @@ public record InfiniteMechanic(Application application, int cooldownSeconds, Mec
             case BUCKET -> material != null && BUCKETS.contains(material);
             case BONE_MEAL -> material == Material.BONE_MEAL;
             case THROWN -> material != null && THROWABLES.contains(material);
+            case PLACEABLE -> material == Material.TNT;
         };
     }
 
@@ -104,7 +108,7 @@ public record InfiniteMechanic(Application application, int cooldownSeconds, Mec
             try {
                 application = Application.valueOf(explicit.trim().toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException error) {
-                warn.accept(prefix + "unknown application '" + explicit + "' (rocket|bucket|bone_meal|consumable|thrown)");
+                warn.accept(prefix + "unknown application '" + explicit + "' (rocket|bucket|bone_meal|consumable|thrown|placeable)");
                 return null;
             }
             if (forced != null && forced != application) {

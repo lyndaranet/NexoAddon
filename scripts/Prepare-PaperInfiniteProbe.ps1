@@ -19,7 +19,7 @@ try {
     & javac --release 21 -encoding UTF-8 -cp "$taskRoot/target/classes;$taskClasspath" -d "$taskRun/stage" "$taskRoot/src/integration/java/zone/vao/nexoAddon/items/mechanics/PaperInfiniteProbe.java"
     if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed.' }
     $taskPackage = "$taskRun/stage/zone/vao/nexoAddon/items/mechanics"
-    foreach ($taskName in @('InfiniteSupport', 'InfiniteUseListener', 'InfiniteBucketListener', 'InfiniteDeferredListener', 'InfiniteMechanic', 'MechanicLimits')) {
+    foreach ($taskName in @('InfiniteSupport', 'InfiniteUseListener', 'InfiniteBucketListener', 'InfiniteDeferredListener', 'InfiniteMechanic', 'MechanicLimits', 'InfiniteTntListener', 'InfiniteTntOrigins')) {
         Get-ChildItem -LiteralPath "$taskRoot/target/classes/zone/vao/nexoAddon/items/mechanics" -Filter "$taskName*.class" |
             Copy-Item -Destination $taskPackage
     }

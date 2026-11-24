@@ -25,3 +25,32 @@ jaegerbogen:
           - type: SLOWNESS
             amplifier: 1
             duration: 3
+
+# Polarjäger: nach drei Treffern verstärkt sich der NÄCHSTE bestätigte Treffer um 20 %.
+# next_hit braucht keine Effekte; es lässt sich aber mit effects kombinieren (z. B. zusätzlich Tempo).
+polarjaeger:
+  itemname: "<aqua>Polarjäger"
+  material: BOW
+  lore:
+    - "<gray>Drei Treffer: Dein nächster Treffer richtet 20 % mehr Schaden an."
+    - "<gray>Der Bonus hält 6 Sekunden, danach 12 Sekunden Cooldown."
+  Mechanics:
+    hit_combo:
+      id: polarjaeger
+      slot: mainhand
+      hits: 3
+      max_interval: 4s
+      melee: false
+      projectiles: true
+      cooldown: 12s
+      targets:
+        pvp: false
+        exclude_bosses: true
+      action:
+        type: effects
+        target: self
+        next_hit:
+          factor: 1.2          # 0,1-5; multipliziert den Basisschaden des nächsten Treffers
+          window: 6s           # 1-60 Sekunden, Standard 5s
+          melee: true          # Standard true
+          projectiles: true    # Standard true

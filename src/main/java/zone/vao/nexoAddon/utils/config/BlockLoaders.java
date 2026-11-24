@@ -71,6 +71,38 @@ public final class BlockLoaders {
         }
     }
 
+    public static void loadLavaWalkMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.lava_walk")) return;
+        try {
+            mechanic.setLavaWalkMechanic(zone.vao.nexoAddon.items.mechanics.LavaWalkMechanic.fromSection(
+                section.getConfigurationSection("Mechanics.lava_walk")));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid lava_walk for item '" + section.getName()
+                + "' at Mechanics.lava_walk: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadSpecialSpongeMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.special_sponge")) return;
+        try {
+            validateSpongeOwnership(section);
+            mechanic.setSpecialSpongeMechanic(zone.vao.nexoAddon.items.mechanics.SpecialSpongeMechanic.fromSection(
+                section.getConfigurationSection("Mechanics.special_sponge")));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid special_sponge for item '" + section.getName()
+                + "' at Mechanics.special_sponge: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
+    static void validateSpongeOwnership(ConfigurationSection section) {
+        for (String other : List.of("infinite", "infinite_bucket", "infinite_fluid_bucket", "temporary_blocks",
+            "block_state", "block_transform", "area_harvest", "harvesting", "growth", "consumable",
+            "inventory_transform", "container_sort", "mob_capture")) {
+            if (section.contains("Mechanics." + other)) throw new IllegalArgumentException(
+                "special_sponge cannot share right-click ownership with Mechanics." + other);
+        }
+    }
+
     public static void loadBlockStateMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.block_state")) return;
         try {

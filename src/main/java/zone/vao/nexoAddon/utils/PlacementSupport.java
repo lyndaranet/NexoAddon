@@ -5,6 +5,7 @@ import com.nexomc.nexo.api.NexoFurniture;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Material;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
 import org.bukkit.block.data.BlockData;
@@ -86,8 +87,25 @@ public final class PlacementSupport {
         var attribute = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
         double reach = attribute == null ? 4.5 : attribute.getValue();
         var eye = player.getEyeLocation();
+        reach = loadedRayRange(eye, reach);
+        if (reach <= 0) return null;
         var ray = player.getWorld().rayTraceBlocks(eye, eye.getDirection(), reach, FluidCollisionMode.SOURCE_ONLY, true);
         return ray != null && ray.getHitBlock() != null && isFluid(ray.getHitBlock().getType()) ? ray.getHitBlock() : null;
+    }
+
+    /** Stop ray traces before an unloaded/foreign region: CraftWorld's native trace may otherwise fetch chunks. */
+    public static double loadedRayRange(Location eye, double requested) {
+        if (!Double.isFinite(requested) || requested <= 0) return 0;
+        double reach = Math.min(requested, 16), safe = 0;
+        var direction = eye.getDirection();
+        for (double distance = 0; distance <= reach + .249; distance += .25) {
+            double step = Math.min(distance, reach);
+            Location at = eye.clone().add(direction.clone().multiply(step));
+            if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4) || !Bukkit.isOwnedByCurrentRegion(at)) return safe;
+            safe = step;
+            if (step == reach) break;
+        }
+        return safe;
     }
 
     /** Preserve JobSystem's player-placed classification across synthetic placement notifications. */

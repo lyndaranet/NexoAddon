@@ -156,3 +156,17 @@ Custom-Waffen und Skill-Items.
 `src/main/java/zone/vao/nexoAddon/items/mechanics/` dokumentiert – Config-Keys und Defaults sind
 daher verbindlich. Bekannte Code-Eigenheiten (z. B. tote Config-Keys, nicht durchgesetzte Filter)
 sind in den jeweiligen "Hinweise & Besonderheiten"-Abschnitten vermerkt, nicht verschwiegen.
+
+## Ergänzungen: Kampf, Lava und Flüssigkeiten
+
+| Mechanic | Beschreibung |
+|---|---|
+| [Bleeding](bleeding.md) | Bestätigte Blutung mit Auffrischung, festem Schadensbudget und Schutzprüfung pro Takt. |
+| [Double Strike](double_strike.md) | Verzögerter Zusatztreffer mit gebundener Ausrüstung, Frame-Prüfung und Erfolgscooldown. |
+| [Lava Walk](lava_walk.md) | Automatische Lava-Plattformen über die persistente temporary_blocks-Wiederherstellung. |
+| [Special Sponge](special_sponge.md) | Begrenztes zusammenhängendes Aufsaugen mit Einzelrechten, Wasserlogging und Erfolgskosten. |
+| [Infinite: Milch und TNT](infinite.md#milcheimer-und-tnt) | Native Milch und optional platzierbares TNT mit persistenter Herkunftssperre. |
+| [Hit Combo: Nächster-Treffer-Bonus](hit_combo.md#nächster-treffer-bonus-action-next_hit) | `action.next_hit` verstärkt den nächsten bestätigten Treffer (Polarjäger), auch ohne Effekte. |
+| [Magnet: XP-Orbs](magnet.md#erfahrung-xp-orbs-und-reiner-xp-magnet) | `experience`/`items`: zieht Erfahrungskugeln an, auch als reiner XP-Magnet. |
+
+[Prüfbericht und verbleibende Integrationstests](combat_fluid_infinite_verification.md).

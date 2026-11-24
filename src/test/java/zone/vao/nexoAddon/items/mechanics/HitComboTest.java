@@ -287,6 +287,60 @@ class HitComboTest {
         y = yaml(); y.set("action.target", "self"); var self = y; assertThrows(IllegalArgumentException.class, () -> parse(self));
         y = yaml(); y.set("action.effects", List.of(Map.of("type", "SPEED"))); var positive = y; assertThrows(IllegalArgumentException.class, () -> parse(positive));
     }
+    private YamlConfiguration bonusYaml() {
+        var y = yaml(); y.set("action.target", "self"); y.set("action.effects", null);
+        y.set("action.next_hit.factor", 1.2); y.set("action.next_hit.window", "6s"); return y;
+    }
+    private Double bonusHit(Entity source, EntityDamageEvent.DamageCause cause) {
+        var e = mock(EntityDamageByEntityEvent.class); when(e.getEntity()).thenReturn(target); when(e.getDamager()).thenReturn(source);
+        when(e.getCause()).thenReturn(cause); when(e.getDamage()).thenReturn(10.0); listener.onBonusDamage(e);
+        return mockingDetails(e).getInvocations().stream().filter(i -> i.getMethod().getName().equals("setDamage"))
+            .map(i -> (Double) i.getArgument(0)).findFirst().orElse(null);
+    }
+    @Test void comboArmsNextHitBonusThatScalesBaseDamageExactlyOnce() {
+        configs.put("hunter", parse(bonusYaml())); triple();
+        assertTrue(effects.isEmpty()); assertTrue(cooling());
+        assertEquals(12.0, bonusHit(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK), 1e-9);
+        assertNull(bonusHit(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK));
+    }
+    @Test void bonusIsInactiveBeforeComboAndAfterWindow() {
+        configs.put("hunter", parse(bonusYaml())); hit(); hit();
+        assertNull(bonusHit(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK)); hit();
+        now += 6001; assertNull(bonusHit(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK));
+    }
+    @Test void bonusHonoursMeleeProjectileFlagsAndIgnoresForeignDamage() {
+        var y = bonusYaml(); y.set("action.next_hit.melee", false); configs.put("hunter", parse(y)); triple();
+        assertNull(bonusHit(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK));
+        assertNull(bonusHit(target, EntityDamageEvent.DamageCause.ENTITY_ATTACK));
+        assertEquals(12.0, bonusHit(arrow(), EntityDamageEvent.DamageCause.PROJECTILE), 1e-9);
+    }
+    @Test void bonusDiesWithItsOwnerAndOnReload() {
+        configs.put("hunter", parse(bonusYaml())); triple(); listener.reload();
+        assertNull(bonusHit(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK));
+        triple(); now += 10001; triple(); var death = mock(EntityDeathEvent.class); when(death.getEntity()).thenReturn(player); listener.onDeath(death);
+        assertNull(bonusHit(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK));
+    }
+    @Test void bonusCanBeCombinedWithEffectsAndNeedsEitherOne() {
+        var y = bonusYaml(); y.set("action.effects", List.of(Map.of("type", "SPEED", "amplifier", 0, "duration", 3))); configs.put("hunter", parse(y)); triple();
+        assertEquals(1, effects.size()); assertEquals(12.0, bonusHit(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK), 1e-9);
+        var none = yaml(); none.set("action.effects", null); assertThrows(IllegalArgumentException.class, () -> parse(none));
+    }
+    @Test void strictNextHitConfig() {
+        for (Object value : List.of(0, 0.05, 5.5, "x", Double.NaN)) { var y = bonusYaml(); y.set("action.next_hit.factor", value); assertThrows(IllegalArgumentException.class, () -> parse(y), String.valueOf(value)); }
+        for (Object value : List.of(0, 61, -1, "nonsense")) { var y = bonusYaml(); y.set("action.next_hit.window", value); assertThrows(IllegalArgumentException.class, () -> parse(y), String.valueOf(value)); }
+        var both = bonusYaml(); both.set("action.next_hit.melee", false); both.set("action.next_hit.projectiles", false); assertThrows(IllegalArgumentException.class, () -> parse(both));
+        var typo = bonusYaml(); typo.set("action.next_hit.typo", 1); assertThrows(IllegalArgumentException.class, () -> parse(typo));
+        var scalar = bonusYaml(); scalar.set("action.next_hit", 1.2); assertThrows(IllegalArgumentException.class, () -> parse(scalar));
+        var missing = bonusYaml(); missing.set("action.next_hit.factor", null); assertThrows(IllegalArgumentException.class, () -> parse(missing));
+    }
+    @Test void shippedPolarHunterParses() throws Exception {
+        try (var stream = getClass().getClassLoader().getResourceAsStream("examples/HIT_COMBO_CONFIG_EXAMPLE.yml")) {
+            var y = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            var m = HitComboMechanic.fromSection(y.getConfigurationSection("polarjaeger.Mechanics.hit_combo"), n -> SLOW);
+            assertEquals(1.2, m.ability().action().nextHit().factor(), 1e-9); assertEquals(6, m.ability().action().nextHit().windowSeconds());
+            assertTrue(m.ability().action().effects().isEmpty());
+        }
+    }
     @Test void shippedHunterBowParses() throws Exception {
         try (var stream = getClass().getClassLoader().getResourceAsStream("examples/HIT_COMBO_CONFIG_EXAMPLE.yml")) {
             assertNotNull(stream); var y = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));

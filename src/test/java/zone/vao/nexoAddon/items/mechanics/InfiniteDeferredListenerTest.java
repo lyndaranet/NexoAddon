@@ -285,4 +285,40 @@ class InfiniteDeferredListenerTest {
         assertEquals(2, limits.getUses(swap.getOffHandItem()));
         assertEquals(Material.STONE, swap.getMainHandItem().getType());
     }
+    @Test void tntNeedsAnAcceptedPlacementAndRestoresExactlyOneNativeUnit() {
+        kit.configure("tnt", Application.PLACEABLE, 5, MechanicLimits.NONE);
+        Fake tnt = kit.hold(EquipmentSlot.OFF_HAND, Material.TNT, 4, "tnt", "unique");
+        when(clicked.getType()).thenReturn(Material.TNT);
+        click(tnt, EquipmentSlot.OFF_HAND);
+        var place = new org.bukkit.event.block.BlockPlaceEvent(clicked, mock(BlockState.class), clicked, tnt.item, kit.player, true, EquipmentSlot.OFF_HAND);
+        listener.onPowderPlace(place); tnt.amount--; runTasks();
+        assertEquals(4, kit.slots.get(EquipmentSlot.OFF_HAND).getAmount());
+        assertEquals("unique", InfiniteTestKit.FAKES.get(kit.slots.get(EquipmentSlot.OFF_HAND)).tag);
+        assertEquals(InfiniteSupport.Denial.COOLDOWN, kit.support.check(kit.player, tnt.item, kit.support.resolve(tnt.item, Application.PLACEABLE)));
+    }
+    @Test void cancelledTntAndMissingBindingNeverRestoreOldInventorySnapshots() {
+        kit.configure("tnt", Application.PLACEABLE, 0, MechanicLimits.NONE);
+        Fake tnt = kit.hold(EquipmentSlot.HAND, Material.TNT, 1, "tnt", "old");
+        when(clicked.getType()).thenReturn(Material.TNT);
+        click(tnt, EquipmentSlot.HAND);
+        var place = new org.bukkit.event.block.BlockPlaceEvent(clicked, mock(BlockState.class), clicked, tnt.item, kit.player, true, EquipmentSlot.HAND);
+        listener.onPowderPlace(place); place.setCancelled(true);
+        Fake replacement = kit.hold(EquipmentSlot.HAND, Material.DIAMOND, 2, null, "new"); runTasks();
+        assertSame(replacement.item, kit.slots.get(EquipmentSlot.HAND));
+        listener = new InfiniteDeferredListener(kit.support, (p, action) -> tasks.add(action), (p, hand) -> () -> false);
+        kit.hold(EquipmentSlot.HAND, Material.TNT, 1, "tnt", "old"); click(tnt, EquipmentSlot.HAND);
+        var accepted = new org.bukkit.event.block.BlockPlaceEvent(clicked, mock(BlockState.class), clicked, tnt.item, kit.player, true, EquipmentSlot.HAND);
+        listener.onPowderPlace(accepted); kit.slots.remove(EquipmentSlot.HAND); runTasks(); assertNull(kit.slots.get(EquipmentSlot.HAND));
+    }
+
+    @Test void sourceRemovedDuringInteractionNeverBindsTheEmptySlotForARefund() {
+        kit.configure("tnt", Application.PLACEABLE, 0, MechanicLimits.NONE);
+        Fake tnt = kit.hold(EquipmentSlot.HAND, Material.TNT, 1, "tnt", "source");
+        var event = new PlayerInteractEvent(kit.player, Action.RIGHT_CLICK_BLOCK, tnt.item, clicked, BlockFace.UP, EquipmentSlot.HAND);
+        listener.beforeInteract(event); listener.gate(event);
+        kit.slots.remove(EquipmentSlot.HAND); // a callback took ownership before MONITOR
+        listener.record(event); assertTrue(event.isCancelled());
+        runTasks(); assertNull(kit.slots.get(EquipmentSlot.HAND));
+    }
+
 }

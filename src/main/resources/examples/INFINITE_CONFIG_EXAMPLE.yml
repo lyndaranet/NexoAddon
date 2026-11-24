@@ -78,3 +78,16 @@ infinite_custom_consumable:
   Mechanics:
     infinite:
       application: consumable
+
+# Optional: nur Items mit dieser Infinite-Config werden unendlich platziert.
+infinite_tnt:
+  material: TNT
+  itemname: "<red>Unendliches TNT"
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    infinite:
+      application: placeable
+      cooldown: 1s
+# TNT bleibt zunächst ungezündet. Platzierte Herkunft überlebt Chunk-Unload/Neustart.
+# Kein Abbau/Drop/Kolben-Rückgewinn; normale Zündung und Explosion gelten weiter.
