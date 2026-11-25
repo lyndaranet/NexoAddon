@@ -6,6 +6,7 @@ import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.AreaPlantMechanic;
 import zone.vao.nexoAddon.items.mechanics.BuilderWandMechanic;
 import zone.vao.nexoAddon.items.mechanics.ItemSealMechanic;
+import zone.vao.nexoAddon.items.mechanics.MeasureMechanic;
 import zone.vao.nexoAddon.items.mechanics.RandomPlaceMechanic;
 
 import java.util.List;
@@ -51,7 +52,7 @@ public final class ToolLoaders {
     }
 
     /** Gemeinsame Rechtsklick-Konflikte der Block-Werkzeuge (builder_wand, random_place; area_plant hat eine Ausnahme). */
-    static final List<String> PLACER_TOOLS = List.of("builder_wand", "random_place", "area_plant");
+    static final List<String> PLACER_TOOLS = List.of("builder_wand", "random_place", "area_plant", "measure");
 
     private static void rejectRightClickOwners(ConfigurationSection item, String self) {
         List<String> others = new java.util.ArrayList<>(RIGHT_CLICK_OWNERS);
@@ -74,8 +75,17 @@ public final class ToolLoaders {
         load(item, "area_plant", () -> {
             List<String> others = new java.util.ArrayList<>(RIGHT_CLICK_OWNERS);
             others.remove("area_harvest");
-            others.addAll(List.of("builder_wand", "random_place"));
+            others.addAll(List.of("builder_wand", "random_place", "measure"));
             rejectWith(item, "area_plant", others);
         }, () -> AreaPlantMechanic.fromSection(item.getConfigurationSection("Mechanics.area_plant")), mechanic::setAreaPlantMechanic);
+    }
+
+    /** measure ist ein reines Anzeige-Werkzeug; Klick-Konflikte entstehen mit allen Rechtsklick-/Linksklick-Mechanics. */
+    public static void loadMeasureMechanic(ConfigurationSection item, Mechanics mechanic) {
+        load(item, "measure", () -> {
+            List<String> others = new java.util.ArrayList<>(RIGHT_CLICK_OWNERS);
+            others.addAll(List.of("builder_wand", "random_place", "area_plant"));
+            rejectWith(item, "measure", others);
+        }, () -> MeasureMechanic.fromSection(item.getConfigurationSection("Mechanics.measure")), mechanic::setMeasureMechanic);
     }
 }

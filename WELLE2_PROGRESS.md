@@ -15,7 +15,7 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
   - [x] Doku, Example-YAML, Testitems, Language-Keys, Konfliktliste, Build, Commit
 - [x] Phase 3 – `random_place` (Mechanic, Palette-Quellen als Interface+Registry, Doku, Example/Testitems, Language-Keys, Konfliktliste, Build)
 - [x] Phase 4 – `area_plant` (Mechanic, Planner, Listener, Doku inkl. Querverweise, Example/Testitems, Language-Keys, Konfliktliste, Build)
-- [ ] Phase 5 – `measure`
+- [x] Phase 5 – `measure` (Mechanic, Geometrie, Listener mit einem Task, Doku, Example/Testitem, Language-Keys, Build)
 - [ ] Phase 6 – Abschluss (Gesamtprüfung, Changelog, Bericht)
 
 ## Bestandsaufnahme (Phase 0)
@@ -94,6 +94,13 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
 - Priorität bei Kombination: Klick auf einen Block aus `area_harvest.crops` gehört immer der Ernte (auch unreif, wie in AreaHarvestListener), alles andere dem Pflanzen; dadurch nie beide pro Klick, unabhängig von der Reihenfolge der MONITOR-Listener.
 - `till`: Boden wird vor dem Setzen zu Ackerland (nur DIRT/GRASS_BLOCK/DIRT_PATH, nur mit `mayModify`) und bei nicht gesetzter Pflanze wieder zurückgesetzt; Verschleiß `till_durability` pro behaltener gehackter Fläche über `ItemStack.damage`.
 - area_plant benutzt `BlockFilter.PERMISSIVE` (keine Default-Denylist), weil die Pflanzentabelle selbst die erlaubten Blöcke festlegt; Stützprüfung (`supportCheck`) aus, weil Licht nicht geprüft werden soll.
+
+**Phase 5 – measure**
+- Ein gemeinsamer Task (alle 5 Ticks); pro Spieler eigenes Update-Intervall (`outline_interval`), Live-Maße bei nur einem Punkt jeden Lauf. Zählung: 4096 Zellen pro Lauf und Spieler, nur geladene, von dieser Region verwaltete Chunks; übersprungene Chunks markieren das Ergebnis mit `+`.
+- Linksklick/Rechtsklick-Events werden auf `HIGHEST` abgebrochen (nicht `MONITOR`), damit Abbau bzw. Kisten-Öffnen sicher ausbleiben; geschützte (von anderen Plugins abgebrochene) Klicks werden trotzdem gemessen, da nichts verändert wird.
+- Der Reset-Klick wirkt nur in die Luft (laut Spec), die Positionsklicks nur auf Blöcke; alle drei Trigger müssen verschieden sein.
+- `measure` steht in der Konfliktliste mit allen Rechtsklick-Mechanics und den anderen Welle-2-Werkzeugen; die Anzeige-Textvorlage liegt in der Language-DB (`measure.display`), `actionbar` überschreibt sie.
+- `ItemConfigUtil`-Reload löscht alle Messpunkte (`MeasureListener.clear()`).
 
 ## Offene Punkte für den Menschen
 

@@ -227,5 +227,20 @@ INSERT INTO `language_messages` (`language_key`, `message_key`, `message_value`)
 ('de', 'nexoaddon.area_plant.cooldown', '<red>Das Werkzeug ist noch nicht bereit.'),
 ('en', 'nexoaddon.area_plant.cooldown', '<red>The tool is not ready yet.'),
 ('de', 'nexoaddon.area_plant.empty', '<red>Das Werkzeug ist aufgebraucht.'),
-('en', 'nexoaddon.area_plant.empty', '<red>The tool is used up.')
+('en', 'nexoaddon.area_plant.empty', '<red>The tool is used up.'),
+-- measure
+('de', 'nexoaddon.measure.display', '<gray>Maße: <white><x>×<y>×<z> <dark_gray>| <gray>Volumen: <white><volume>'),
+('en', 'nexoaddon.measure.display', '<gray>Size: <white><x>×<y>×<z> <dark_gray>| <gray>Volume: <white><volume>'),
+('de', 'nexoaddon.measure.pos1_set', '<aqua>Punkt 1 gesetzt: <white>{0}'),
+('en', 'nexoaddon.measure.pos1_set', '<aqua>Point 1 set: <white>{0}'),
+('de', 'nexoaddon.measure.pos2_set', '<aqua>Punkt 2 gesetzt: <white>{0}'),
+('en', 'nexoaddon.measure.pos2_set', '<aqua>Point 2 set: <white>{0}'),
+('de', 'nexoaddon.measure.reset', '<gray>Messung zurückgesetzt.'),
+('en', 'nexoaddon.measure.reset', '<gray>Measurement reset.'),
+('de', 'nexoaddon.measure.too_large', '<red>Der Bereich ist zu groß (maximal {0} Blöcke pro Kante).'),
+('en', 'nexoaddon.measure.too_large', '<red>The area is too large (at most {0} blocks per edge).'),
+('de', 'nexoaddon.measure.summary', '<gray>Maße: <white>{0}×{1}×{2} <gray>| Volumen: <white>{3} <gray>| Fläche: <white>{4} <gray>| Abstand: <white>{5}'),
+('en', 'nexoaddon.measure.summary', '<gray>Size: <white>{0}×{1}×{2} <gray>| Volume: <white>{3} <gray>| Area: <white>{4} <gray>| Distance: <white>{5}'),
+('de', 'nexoaddon.measure.summary_blocks', '<gray>Maße: <white>{0}×{1}×{2} <gray>| Volumen: <white>{3} <gray>| Fläche: <white>{4} <gray>| Abstand: <white>{5} <gray>| Blöcke: <white>{6}'),
+('en', 'nexoaddon.measure.summary_blocks', '<gray>Size: <white>{0}×{1}×{2} <gray>| Volume: <white>{3} <gray>| Area: <white>{4} <gray>| Distance: <white>{5} <gray>| Blocks: <white>{6}')
 ON DUPLICATE KEY UPDATE `message_value` = VALUES(`message_value`);

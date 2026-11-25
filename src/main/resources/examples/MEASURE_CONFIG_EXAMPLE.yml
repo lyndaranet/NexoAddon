@@ -1,0 +1,40 @@
+# measure: Messstab. Zwei Klicks setzen Punkt 1 und 2, die Actionbar zeigt Maße und Volumen,
+# ein Partikelrahmen ist nur für den haltenden Spieler sichtbar (docs/mechanics/measure.md).
+# Verändert nichts an der Welt und lädt keine Chunks. `uses` wird abgelehnt (reines Anzeige-Werkzeug).
+
+messstab:
+  material: SPYGLASS
+  itemname: "<aqua>Messstab"
+  lore:
+    - "<gray>Linksklick auf einen Block: Punkt 1."
+    - "<gray>Rechtsklick auf einen Block: Punkt 2."
+    - "<gray>Shift + Rechtsklick in die Luft: zurücksetzen."
+  Mechanics:
+    measure:
+      pos1_trigger: left_click          # left_click | right_click | shift_left_click | shift_right_click
+      pos2_trigger: right_click
+      reset_trigger: shift_right_click  # wirkt nur in die Luft
+      target: block                     # block | face (Block vor der angeklickten Seite)
+      max_range: 128                    # maximale Kantenlänge
+      outline: true
+      outline_particle: DUST            # Partikel ohne Zusatzdaten oder DUST (+ outline_particle_color: "#40CEFC")
+      outline_particle_color: "#40CEFC"
+      outline_interval: 10              # Ticks
+      outline_max_points: 400           # Punktbudget pro Update
+      count_blocks: true                # Nicht-Luft-Blöcke zählen (budgetiert, nur geladene Chunks)
+      count_max_volume: 32768
+      chat_summary: true
+      # Platzhalter: <x> <y> <z> <volume> <area> <distance> <blocks> <pos1> <pos2>
+      actionbar: "<gray>Maße: <white><x>×<y>×<z> <dark_gray>| <gray>Volumen: <white><volume> <dark_gray>| <gray>Blöcke: <white><blocks>"
+
+test_measure:
+  material: STICK
+  itemname: "<yellow>Test: Messstab"
+  lore:
+    - "<gray>1. Linksklick auf einen Block: Punkt 1 (der Block wird nicht abgebaut)."
+    - "<gray>2. Zielen: Live-Maße bis zum anvisierten Block."
+    - "<gray>3. Rechtsklick auf einen anderen Block: Punkt 2, Rahmen und Maße erscheinen."
+    - "<gray>4. Stab wegstecken: Anzeige verschwindet. Shift + Rechtsklick in die Luft setzt zurück."
+  Mechanics:
+    measure:
+      count_blocks: true

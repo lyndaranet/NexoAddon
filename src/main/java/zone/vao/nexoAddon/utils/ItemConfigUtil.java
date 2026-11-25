@@ -213,6 +213,7 @@ public class ItemConfigUtil {
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadBuilderWandMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadRandomPlaceMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadAreaPlantMechanic(itemSection, mechanic);
+                zone.vao.nexoAddon.utils.config.ToolLoaders.loadMeasureMechanic(itemSection, mechanic);
                 InventoryLoaders.loadContainerSortMechanic(itemSection, mechanic);
                 InventoryLoaders.loadMaterialCounterMechanic(itemSection, mechanic);
                 InventoryLoaders.loadDurabilityRegenMechanic(itemSection, mechanic);
@@ -244,6 +245,7 @@ public class ItemConfigUtil {
         zone.vao.nexoAddon.items.mechanics.HitComboMechanic.validateDefinitions(
             NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
         if (NexoAddon.getInstance().getHitCombos() != null) NexoAddon.getInstance().getHitCombos().reload();
+        if (NexoAddon.getInstance().getMeasure() != null) NexoAddon.getInstance().getMeasure().clear();
         zone.vao.nexoAddon.items.mechanics.BleedingMechanic.validateDefinitions(
             NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
         if (NexoAddon.getInstance().getLavaWalk() != null) NexoAddon.getInstance().getLavaWalk().reload();
