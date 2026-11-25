@@ -16,7 +16,12 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
 - [x] Phase 3 – `random_place` (Mechanic, Palette-Quellen als Interface+Registry, Doku, Example/Testitems, Language-Keys, Konfliktliste, Build)
 - [x] Phase 4 – `area_plant` (Mechanic, Planner, Listener, Doku inkl. Querverweise, Example/Testitems, Language-Keys, Konfliktliste, Build)
 - [x] Phase 5 – `measure` (Mechanic, Geometrie, Listener mit einem Task, Doku, Example/Testitem, Language-Keys, Build)
-- [ ] Phase 6 – Abschluss (Gesamtprüfung, Changelog, Bericht)
+- [x] Phase 6 – Abschluss
+  - [x] Gesamtprüfung gegen den Auftrag (siehe „Gesamtprüfung“)
+  - [x] Querprüfung: Konfliktlisten, Language-Keys (kein Duplikat, DE+EN, alle im Code genutzten Keys vorhanden, keine ungenutzten), Example-YAMLs (nur Keys, die die Loader lesen; gültiges YAML; Sound-Namen gegen die API geprüft), README/Limits/Querverweise
+  - [x] Build final grün (auch ein sauberer Checkout von HEAD ohne die fremden uncommitteten Änderungen: kompiliert, 1062 Tests grün)
+  - [x] `WELLE2_CHANGELOG.md`
+  - [x] Bericht + Ingame-Testliste (unten)
 
 ## Bestandsaufnahme (Phase 0)
 
@@ -106,3 +111,50 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
 
 - Ingame-Tests siehe Bericht am Ende (Phase 6).
 - Fremde uncommittete Änderungen (siehe oben) bleiben uncommittet.
+
+## Gesamtprüfung
+
+- **Phase 1 item_seal:** Cursor-Klick (Links/Shift-Links) wie `repair`, Event abgebrochen; `SealType` + `SealTypes`; `break_guard` (PlayerItemDamageEvent, `leave_durability`, Sound/Meldung; Nexo hat keine eigene Abbuchung); `soulbound` (Drops raus, Rückgabe nach Respawn, PDC-serialisiert, keepInventory/Welt gesperrt = nichts verbraucht); PDC pro Typ mit Ladungen + Siegel-ID, Regeln zur Laufzeit aus der Config des Siegels, Lore-Zeile per Klartext, Refresh beim Join; `repair` + `item_seal` am selben Item wird abgelehnt; Siegel-auf-Siegel nicht möglich; Doku inkl. Totem/Death-Chest/Amboss, Example, Testitems, Language-Keys.
+- **Phase 2 PlacementService/builder_wand:** alle geforderten Prüfungen pro Position, Event `AddonMultiPlaceEvent`, Re-Validierung, Abbuchung nach Verifikation, Creative frei, CoreProtect per Reflection, Ergebnisobjekt mit Gründen, Default-Denylist (überschreibbar), Nexo-Blöcke über die Nexo-API, Formblöcke mit Physik; Modi per Interface + Registry, Umschalten, Mode-Lore, Preview mit einem Task, Undo, `uses_per`, Cooldown; Entwickler-Doku `docs/placement_service.md`.
+- **Phase 3 random_place:** Palette-Quellen hotbar/row/fixed als Interface + Registry, Gewichte, avoid_repeat, Orientierung/Rotation, nur PlacementService für Schutz und Abbuchung.
+- **Phase 4 area_plant:** Raster/Abstand/Höhentoleranz, Saatgut-Quellen, Standardtabelle + `plants`/`plants_only`, `till` mit Haltbarkeit, `uses_per`, Kombination mit area_harvest/auto_replant (Priorität im Code), Querverweise in den Doku-Seiten von Area Harvest und Auto Replant.
+- **Phase 5 measure:** Trigger, `target`, Platzhalter, Live-Maße, Rahmen (Punktbudget), Zählung (budgetiert, geladene Chunks), Chat-Zusammenfassung, Zustand nur im Speicher, ein gemeinsamer Task, `uses` abgelehnt.
+- **Bewusst abweichend/nicht gebaut:** keine. Technische Einschränkung: Verhalten, das einen laufenden Server braucht (Events, Nexo, Schutz-Plugins), ist nur kompiliert und über reine Logik-Tests abgedeckt – siehe Ingame-Tests.
+
+## Bericht
+
+**Gebaut:** `item_seal` (+ `SealType`-Registry mit `break_guard`, `soulbound`), `PlacementService` (Paket `utils/placement`: `Placement`, `BlockRef`, `BlockFilter`, `BlockOrientation`, `AddonMultiPlaceEvent`, `PlacementResult`), `builder_wand` (+ `WandMode`-Registry), `random_place` (+ `PaletteSource`-Registry), `area_plant`, `measure`. Gemeinsame Helfer: `StrictConfig`, `MessageOverrides`, `ParticleSpec`, `StatusLore`, `ToolLoaders`. Fünf Doku-Seiten, eine Entwickler-Doku, sechs Example-YAMLs mit allen geforderten Testitems, 41 Language-Keys je DE/EN, 6 Test-Klassen (Config-/Logik-Tests, schnell).
+
+**Commits (alle auf `feature/new-mechanics`, nicht gepusht):** progress file, item_seal, builder_wand (+ ein Folgecommit für die Loader-Registrierung in `ItemConfigUtil`), random_place, area_plant, measure, abschluss.
+
+**Entscheidungen/Abweichungen:** siehe Abschnitt „Entscheidungen / Abweichungen“ oben (je Phase).
+
+**Wichtige Ingame-Prüfpunkte (Annahmen, die ohne Server nicht verifizierbar waren):**
+1. `PlayerItemDamageEvent#getItem()` liefert die lebende Item-Instanz (Mirror), sodass der Ladungsabzug von `break_guard` am echten Item ankommt.
+2. JobSystem-Tracker hat eine `mark(Block)`-Methode; sonst zählen mit dem PlacementService gesetzte Blöcke dort nicht als „platziert“ (Place-and-break-XP möglich).
+3. `PlayerPostRespawnEvent` löst die Rückgabe von `soulbound` im richtigen Moment aus; Verhalten zusammen mit der verwendeten Death-Chest-Lösung.
+4. Amboss/Schleifstein behalten das Item-PDC der Siegel (Doku nennt das als „im Spiel prüfen“).
+5. CoreProtect-Eintrag je gesetztem Block (`logPlacement`) und Rückgängig (`logRemoval`).
+
+## Ingame-Testliste (Staging)
+
+**item_seal** (Items: `werkzeugschutz_siegel`, `bergungsmarke`, `test_item_seal_target`, `test_item_seal_break`, `test_item_seal_soul`)
+- `test_item_seal_target` + `test_item_seal_break`: Siegel auf den Cursor, Linksklick auf die Spitzhacke. Erwartet: Siegel wird verbraucht, Hacke bekommt die Zeile „Bruchschutz: 2“. Shift-Linksklick geht ebenso. Ein drittes Siegel: Meldung „maximale Ladungen“, nichts verbraucht.
+- Hacke abnutzen bis 1 Haltbarkeit übrig: sie zerbricht nicht, Ladungen sinken, Sound/Meldung kommen.
+- `test_item_seal_soul` auf ein Item; ohne keepInventory sterben: Item droppt nicht, nach dem Respawn im alten Slot, Ladung -1. Mit keepInventory an: nichts passiert, Ladung bleibt. In einer `worlds.deny`-Welt (`bergungsmarke`, Welt `event`): Item droppt normal.
+- Stack mit mehr als einem Item als Ziel: Meldung, keine Kosten. Siegel auf Siegel: normaler Klick.
+
+**builder_wand** (`baumeisterstab`, `test_builder_wand_surface`, `test_builder_wand_line`)
+- Steine ins Inventar, Steinwand rechtsklicken (Surface): eine Lage wächst nach außen, nächste Blöcke zuerst, Material wird abgebucht. Ohne Material: so viele wie vorhanden, Meldung mit Anzahl.
+- Zielen: Partikelvorschau nur für dich. `test_builder_wand_line`: Linie bis zum ersten Hindernis, Shift + Linksklick wechselt zu Reihe (quer zur Blickrichtung). Shift + Rechtsklick in die Luft innerhalb von 15 s: Blöcke weg, Material zurück.
+- Truhe anklicken: öffnet sich nicht, wenn gesetzt würde; Schutzregion/fremdes Plot: nichts gesetzt. `baumeisterstab`: Ladungen sinken pro gesetztem Block (Lore).
+
+**random_place** (`bauwuerfel`, `test_random_place_fixed`)
+- Hotbar mit mehreren Blöcken füllen, Fläche rechtsklicken: zufälliger Block, Actionbar zeigt ihn, nie zweimal derselbe (`avoid_repeat`), Gewichte nach Menge. `test_random_place_fixed`: nur Blöcke, die du hast, werden gewürfelt; Treppen werden zufällig gedreht. Leere Palette: Meldung, keine Kosten. Würfel wird nie gesetzt.
+
+**area_plant** (`aussaat_handschuh`, `setzlingsbeutel`, `test_area_plant_combo`)
+- Weizensamen in die Hotbar, Ackerland rechtsklicken: 3x3 wird bepflanzt, ein Use pro Klick. Zu wenig Samen: Mitte zuerst, Meldung mit Anzahl. `setzlingsbeutel`: verschiedene Setzlinge im Inventar, Rasen rechtsklicken: 5x5 im Abstand 2, gemischt.
+- `test_area_plant_combo`: Klick auf reifen Weizen erntet (und pflanzt nach), Klick auf freies Ackerland pflanzt; nie beides bei einem Klick. Mit `till`: Erde wird erst zu Ackerland, Haltbarkeit sinkt.
+
+**measure** (`messstab`, `test_measure`)
+- Linksklick Punkt 1 (Block wird nicht abgebaut), Zielen: Live-Maße. Rechtsklick Punkt 2: Rahmen nur für dich, Actionbar mit Maßen, Chat-Zusammenfassung (mit Blockzahl bei `messstab`). Stab wegstecken: Anzeige weg. Shift + Rechtsklick in die Luft: zurückgesetzt. Weltwechsel/Tod/Logout setzen zurück. Bereich > 128: Meldung.

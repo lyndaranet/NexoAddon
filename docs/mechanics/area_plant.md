@@ -11,7 +11,7 @@
 
 ## Was macht sie?
 
-Vom Klickpunkt aus wird ein Quadrat mit `radius` (0–4, bis 9x9) abgesucht, Mitte zuerst, dann nach Abstand. Jede Säule wird einzeln geprüft: freier Block (Luft) über einem Boden, der für das Saatgut erlaubt ist (innerhalb von `height_tolerance` nach oben oder unten, gleiche Höhe zuerst). Gepflanzt wird nur, wo Vanilla es erlauben würde: Boden plus freier Block darüber, das Licht wird nicht geprüft. Die Pflanzungen laufen durch den PlacementService (Entity-Prüfung, Schutz, `AddonMultiPlaceEvent`, CoreProtect-Logging, Abbuchung nach dem Setzen). Reicht das Saatgut nicht, wird so weit gepflanzt wie es reicht (Mitte zuerst) und die Meldung nennt die Anzahl.
+Vom Klickpunkt aus wird ein Quadrat mit `radius` (0–4, bis 9x9) abgesucht, Mitte zuerst, dann nach Abstand. Jede Säule wird einzeln geprüft: freier Block (Luft) über einem Boden, der für das Saatgut erlaubt ist (innerhalb von `height_tolerance` nach oben oder unten, gleiche Höhe zuerst). Gepflanzt wird nur, wo Vanilla es erlauben würde: Boden plus freier Block darüber, das Licht wird nicht geprüft. Die Pflanzungen laufen durch den PlacementService (Entity-Prüfung, Schutz, `AddonMultiPlaceEvent`, Block-Logging, Abbuchung nach dem Setzen). Reicht das Saatgut nicht, wird so weit gepflanzt wie es reicht (Mitte zuerst) und die Meldung nennt die Anzahl.
 
 Saatgut-Auflösung (`seed_source`): `offhand` (nur Nebenhand), `first_hotbar` (erstes passendes Saatgut von links in der Hotbar, eine Sorte pro Klick), `mixed` (alle passenden Sorten aus dem ganzen Inventar und der Nebenhand, reihum je Feld). Saatgut, das schon die Sorte bestimmt, wird nur aus dem jeweiligen Bereich abgebucht.
 

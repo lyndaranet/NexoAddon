@@ -11,7 +11,7 @@
 
 ## Was macht sie?
 
-Der Würfel würfelt unter den Kandidaten der Palette einen Block und setzt ihn dort, wo normales Platzieren ihn hinsetzen würde (in ein ersetzbares Zielfeld wie Gras direkt, sonst an die angeklickte Seite). Schutz, Entities im Weg, Abbuchung und CoreProtect-Logging laufen ausschließlich im PlacementService; es gibt keine zweite Implementierung. Gesetzt wird mit Handanimation und Platziersound des Blocks, es gilt die normale Reichweite. Der Würfel selbst wird nie als Block gesetzt; Container und andere interaktive Blöcke öffnen sich wie bei einem normalen Block (außer beim Schleichen).
+Der Würfel würfelt unter den Kandidaten der Palette einen Block und setzt ihn dort, wo normales Platzieren ihn hinsetzen würde (in ein ersetzbares Zielfeld wie Gras direkt, sonst an die angeklickte Seite). Schutz, Entities im Weg, Abbuchung und Block-Logging laufen ausschließlich im PlacementService; es gibt keine zweite Implementierung. Gesetzt wird mit Handanimation und Platziersound des Blocks, es gilt die normale Reichweite. Der Würfel selbst wird nie als Block gesetzt; Container und andere interaktive Blöcke öffnen sich wie bei einem normalen Block (außer beim Schleichen).
 
 Palette-Quellen (`palette.source`, erweiterbar über `PaletteSource` + `PaletteSources.register`):
 
