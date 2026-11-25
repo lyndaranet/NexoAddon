@@ -5,6 +5,7 @@ import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.BuilderWandMechanic;
 import zone.vao.nexoAddon.items.mechanics.ItemSealMechanic;
+import zone.vao.nexoAddon.items.mechanics.RandomPlaceMechanic;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -60,5 +61,10 @@ public final class ToolLoaders {
     public static void loadBuilderWandMechanic(ConfigurationSection item, Mechanics mechanic) {
         load(item, "builder_wand", () -> rejectRightClickOwners(item, "builder_wand"),
             () -> BuilderWandMechanic.fromSection(item.getConfigurationSection("Mechanics.builder_wand")), mechanic::setBuilderWandMechanic);
+    }
+
+    public static void loadRandomPlaceMechanic(ConfigurationSection item, Mechanics mechanic) {
+        load(item, "random_place", () -> rejectRightClickOwners(item, "random_place"),
+            () -> RandomPlaceMechanic.fromSection(item.getConfigurationSection("Mechanics.random_place")), mechanic::setRandomPlaceMechanic);
     }
 }

@@ -203,5 +203,16 @@ INSERT INTO `language_messages` (`language_key`, `message_key`, `message_value`)
 ('de', 'nexoaddon.builder_wand.undo_nothing', '<yellow>Nichts zum Rückgängigmachen.'),
 ('en', 'nexoaddon.builder_wand.undo_nothing', '<yellow>Nothing to undo.'),
 ('de', 'nexoaddon.builder_wand.empty', '<red>Der Baumeisterstab ist aufgebraucht.'),
-('en', 'nexoaddon.builder_wand.empty', '<red>The builder wand is used up.')
+('en', 'nexoaddon.builder_wand.empty', '<red>The builder wand is used up.'),
+-- random_place
+('de', 'nexoaddon.random_place.chosen', '<gray>Gesetzt: <white>{0}'),
+('en', 'nexoaddon.random_place.chosen', '<gray>Placed: <white>{0}'),
+('de', 'nexoaddon.random_place.empty_palette', '<red>Keine passenden Blöcke in der Palette.'),
+('en', 'nexoaddon.random_place.empty_palette', '<red>No matching blocks in the palette.'),
+('de', 'nexoaddon.random_place.cooldown', '<red>Der Bauwürfel ist noch nicht bereit.'),
+('en', 'nexoaddon.random_place.cooldown', '<red>The building dice is not ready yet.'),
+('de', 'nexoaddon.random_place.nothing_placed', '<yellow>Hier kann nichts gesetzt werden (belegt, geschützt oder nicht geladen).'),
+('en', 'nexoaddon.random_place.nothing_placed', '<yellow>Nothing can be placed here (occupied, protected or not loaded).'),
+('de', 'nexoaddon.random_place.empty', '<red>Der Bauwürfel ist aufgebraucht.'),
+('en', 'nexoaddon.random_place.empty', '<red>The building dice is used up.')
 ON DUPLICATE KEY UPDATE `message_value` = VALUES(`message_value`);

@@ -13,7 +13,7 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
   - [x] PlacementService + Event + Entwickler-Doku (`docs/placement_service.md`)
   - [x] builder_wand (surface/line/row, Preview, Undo)
   - [x] Doku, Example-YAML, Testitems, Language-Keys, Konfliktliste, Build, Commit
-- [ ] Phase 3 – `random_place`
+- [x] Phase 3 – `random_place` (Mechanic, Palette-Quellen als Interface+Registry, Doku, Example/Testitems, Language-Keys, Konfliktliste, Build)
 - [ ] Phase 4 – `area_plant`
 - [ ] Phase 5 – `measure`
 - [ ] Phase 6 – Abschluss (Gesamtprüfung, Changelog, Bericht)
@@ -78,6 +78,13 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
 - Preview rechnet ohne Schutz-/Materialprüfung (billig, gedrosselt, Plan-Cache 20 Ticks); Task läuft über den Bukkit-Scheduler wie bei MaterialCounter/ExtraJump.
 - Physik: nur formabhängige Blöcke (und deren Nachbarn) mit Physik, alles andere ohne.
 - Rechtsklick-Konflikte: neue Mechanics prüfen in `ToolLoaders` gegen eine gemeinsame Liste; die bestehenden Prüfungen von `special_sponge` und `area_harvest` wurden um `builder_wand`/`random_place`/`area_plant` (sponge) bzw. `builder_wand`/`random_place` (harvest; `area_plant` bleibt erlaubt) erweitert.
+
+**Phase 3 – random_place**
+- Zielposition wie Vanilla: ersetzbarer angeklickter Block (Gras, Schnee; keine Flüssigkeit) wird direkt ersetzt, sonst die angrenzende Position. Interaktive Blöcke öffnen sich wie bei normalem Platzieren (nicht beim Schleichen); der Würfel wird nie gesetzt.
+- `BlockOrientation` (neu, generisch in `utils/placement`): Achse nach angeklickter Fläche, Treppen = Blickrichtung, Halbblöcke/Treppen nach Klickhöhe, sonstige gerichtete Blöcke zum Spieler hin, Pistons/Observer nach Fläche; `random_rotation` wählt nur gültige Zustände (`getFaces/getAxes`, 16 Rotationen).
+- Platziersound: Vanilla-Placesound des Blocks; für Nexo-Blöcke ohne `sound` keiner (Trägerblock-Sound wäre falsch).
+- Gewählter Block in der Actionbar als `<lang:block...>` (clientseitig übersetzt), Nexo als ID; per `messages.chosen: ""` abschaltbar.
+- `avoid_repeat` merkt den letzten Block pro Spieler nur im Arbeitsspeicher.
 
 ## Offene Punkte für den Menschen
 

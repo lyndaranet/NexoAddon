@@ -181,7 +181,7 @@ public final class PlacementService {
         return result;
     }
 
-    static int count(PlayerInventory inventory, BlockRef ref, boolean offhand) {
+    public static int count(PlayerInventory inventory, BlockRef ref, boolean offhand) {
         int total = 0;
         for (int slot : slots(offhand)) {
             ItemStack stack = inventory.getItem(slot);

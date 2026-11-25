@@ -1,0 +1,39 @@
+# random_place: Rechtsklick auf eine Fläche setzt einen zufälligen Block der Palette an der angrenzenden Position
+# und bucht ihn aus dem Inventar ab (docs/mechanics/random_place.md). Der Würfel selbst wird nie platziert.
+
+bauwuerfel:
+  material: HEART_OF_THE_SEA
+  itemname: "<gold>Bauwürfel"
+  lore:
+    - "<gray>Alle Blöcke in deiner Hotbar sind die Palette."
+    - "<gray>Rechtsklick auf eine Fläche: ein zufälliger Block."
+  Mechanics:
+    random_place:
+      palette:
+        source: hotbar          # hotbar | row | fixed
+        weight: amount          # equal | amount (nach Stackmenge)
+      orientation: player       # player | none: gerichtete Blöcke wie beim normalen Platzieren
+      random_rotation: false
+      avoid_repeat: true
+      allow_nexo_blocks: true
+      # sound: BLOCK_STONE_PLACE   # Standard: Platziersound des Blocks
+
+test_random_place_fixed:
+  material: PRISMARINE_SHARD
+  itemname: "<yellow>Test: Bauwürfel (feste Palette)"
+  lore:
+    - "<gray>1. Je ein Stack Steinziegel, rissige Steinziegel und bemooste Steinziegel ins Inventar."
+    - "<gray>2. Auf eine Fläche rechtsklicken: gewürfelt wird (5 : 2 : 1) unter den Blöcken, die du hast."
+    - "<gray>3. Gerichtete Blöcke (Treppen, Stämme) werden zufällig gedreht."
+    - "<gray>4. Ohne Material der Palette: Meldung, keine Kosten."
+  Mechanics:
+    random_place:
+      palette:
+        source: fixed
+        entries:
+          - { block: STONE_BRICKS, weight: 5 }
+          - { block: CRACKED_STONE_BRICKS, weight: 2 }
+          - { block: MOSSY_STONE_BRICKS, weight: 1 }
+          - { block: STONE_BRICK_STAIRS, weight: 1 }
+      random_rotation: true
+      cooldown: 1s

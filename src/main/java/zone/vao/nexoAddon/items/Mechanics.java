@@ -97,6 +97,7 @@ public class Mechanics {
     private SpecialSpongeMechanic specialSpongeMechanic;
     private ItemSealMechanic itemSealMechanic;
     private BuilderWandMechanic builderWandMechanic;
+    private RandomPlaceMechanic randomPlaceMechanic;
     private DoubleStrikeMechanic doubleStrikeMechanic;
     private AbsorptionShieldMechanic absorptionShieldMechanic;
     private DurabilityRegenMechanic durabilityRegenMechanic;
@@ -142,6 +143,7 @@ public class Mechanics {
     public void setSpecialSpongeMechanic(SpecialSpongeMechanic mechanic) { this.specialSpongeMechanic = mechanic; }
     public void setItemSealMechanic(ItemSealMechanic mechanic) { this.itemSealMechanic = mechanic; }
     public void setBuilderWandMechanic(BuilderWandMechanic mechanic) { this.builderWandMechanic = mechanic; }
+    public void setRandomPlaceMechanic(RandomPlaceMechanic mechanic) { this.randomPlaceMechanic = mechanic; }
     public void setLavaWalkMechanic(LavaWalkMechanic mechanic) { this.lavaWalkMechanic = mechanic; }
     public void setBleedingMechanic(BleedingMechanic mechanic) { this.bleedingMechanic = mechanic; }
     public void setDoubleStrikeMechanic(DoubleStrikeMechanic mechanic) { this.doubleStrikeMechanic = mechanic; }
@@ -691,6 +693,7 @@ public class Mechanics {
         plugin.setBuilderWand(builderWand);
         registerListener(builderWand, plugin);
         builderWand.start(plugin);
+        registerListener(new RandomPlaceListener(), plugin);
         for (SealType sealType : SealTypes.all()) registerListener(sealType.listener(), plugin);
         registerListener(new InventoryTransformMechanic.InventoryTransformMechanicListener(), plugin);
         registerListener(new ContainerSortMechanic.ContainerSortMechanicListener(), plugin);

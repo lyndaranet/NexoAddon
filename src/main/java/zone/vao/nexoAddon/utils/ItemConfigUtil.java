@@ -211,6 +211,7 @@ public class ItemConfigUtil {
                 InventoryLoaders.loadInventoryTransformMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadItemSealMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadBuilderWandMechanic(itemSection, mechanic);
+                zone.vao.nexoAddon.utils.config.ToolLoaders.loadRandomPlaceMechanic(itemSection, mechanic);
                 InventoryLoaders.loadContainerSortMechanic(itemSection, mechanic);
                 InventoryLoaders.loadMaterialCounterMechanic(itemSection, mechanic);
                 InventoryLoaders.loadDurabilityRegenMechanic(itemSection, mechanic);
