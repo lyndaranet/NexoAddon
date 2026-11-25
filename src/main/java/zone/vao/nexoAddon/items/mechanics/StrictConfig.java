@@ -40,7 +40,9 @@ final class StrictConfig {
 
     static int integer(ConfigurationSection section, String key, int fallback, int min, int max) {
         Object raw = section.contains(key) ? section.get(key) : fallback;
-        double value = IncomingDamageConfig.number(raw, key, min, max);
+        double value;
+        try { value = IncomingDamageConfig.number(raw, key, min, max); }
+        catch (IllegalArgumentException error) { throw new IllegalArgumentException(clean(error)); }
         if (value != Math.rint(value)) throw new IllegalArgumentException(key + ": expected a whole number");
         return (int) value;
     }
@@ -61,7 +63,15 @@ final class StrictConfig {
 
     /** Seconds from a number or {@code 5s}/{@code 2min}; reuses the shared duration parser. */
     static int duration(ConfigurationSection section, String key, int fallback) {
-        return section.contains(key) ? IncomingDamageConfig.duration(section.get(key), key) : fallback;
+        if (!section.contains(key)) return fallback;
+        try { return IncomingDamageConfig.duration(section.get(key), key); }
+        catch (IllegalArgumentException error) { throw new IllegalArgumentException(clean(error)); }
+    }
+
+    /** The shared parsers prefix their messages with a dot; the path is relative here. */
+    private static String clean(IllegalArgumentException error) {
+        String text = String.valueOf(error.getMessage());
+        return text.startsWith(".") ? text.substring(1) : text;
     }
 
     static Sound sound(ConfigurationSection section, String key) {

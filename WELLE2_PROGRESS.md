@@ -9,10 +9,10 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
   - [x] Mechanic + Loader + Listener (Anwenden per Cursor-Klick)
   - [x] SealType-Interface + Registry (`break_guard`, `soulbound`)
   - [x] Doku, Example-YAML, Testitems, Language-Keys, Build, Commit
-- [ ] Phase 2 – `PlacementService` + `builder_wand`
-  - [ ] PlacementService + Event + Entwickler-Doku
-  - [ ] builder_wand (surface/line/row, Preview, Undo)
-  - [ ] Doku, Example-YAML, Testitems, Language-Keys, Konfliktliste, Build, Commit
+- [x] Phase 2 – `PlacementService` + `builder_wand`
+  - [x] PlacementService + Event + Entwickler-Doku (`docs/placement_service.md`)
+  - [x] builder_wand (surface/line/row, Preview, Undo)
+  - [x] Doku, Example-YAML, Testitems, Language-Keys, Konfliktliste, Build, Commit
 - [ ] Phase 3 – `random_place`
 - [ ] Phase 4 – `area_plant`
 - [ ] Phase 5 – `measure`
@@ -68,6 +68,16 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
 - Soulbound: `PlayerDeathEvent` HIGHEST (Drops entfernen, Pending im Spieler-PDC als `serializeItemsAsBytes` + Slots), `MONITOR` löscht Pending bei nachträglichem keepInventory, Auslieferung per `PlayerPostRespawnEvent` und `PlayerJoinEvent` (nicht wenn tot).
 - Lore-Refresh nach Nexo-Rebuild: beim Join (`SealData.refreshLore`), nicht per Dauer-Scan.
 - Neuer Unit-Test `ItemSealTest` (Damage-Cap, Loader-Pfade); Rest braucht einen Server.
+
+**Phase 2 – PlacementService / builder_wand**
+- Der Service feuert **kein** `BlockPlaceEvent` (Spec: eigenes Event; sonst doppeltes CoreProtect-Logging). Stattdessen: CoreProtect-API per Reflection (`logPlacement`/`logRemoval`) und ein optionales `mark(Block)` am JobSystem-Placed-Tracker (nur wenn die Methode existiert, sonst still ignoriert). **Offen:** Ingame prüfen, ob das JobSystem platzierte Blöcke so wirklich markiert (sonst Place-and-break-XP möglich).
+- `blocks.deny` ersetzt die Default-Denylist, wenn der Key vorhanden ist (auch leer); ohne Key gilt die Default-Denylist. Alternative (deny immer additiv) verworfen, weil die Spec die Denylist „überschreibbar“ nennt.
+- Quellen-Check beim Anklicken: nur Blöcke mit Item-Form (`Material.isItem`), z. B. keine Wandfackel/Redstone-Draht; Nexo-Blöcke nur mit `allow_nexo_blocks`.
+- `switch_trigger` erlaubt `none | left_click | shift_left_click` (kein `shift_right_click`, weil das mit Undo/Sneak-Platzieren kollidiert).
+- Interaktive Blöcke: Wird gesetzt, bleibt `useInteractedBlock = DENY`; wird nichts gesetzt, bleibt das normale Verhalten. Das Item selbst wird immer von der Nutzung ausgeschlossen (`useItemInHand = DENY`, plus `BlockPlaceEvent` LOWEST).
+- Preview rechnet ohne Schutz-/Materialprüfung (billig, gedrosselt, Plan-Cache 20 Ticks); Task läuft über den Bukkit-Scheduler wie bei MaterialCounter/ExtraJump.
+- Physik: nur formabhängige Blöcke (und deren Nachbarn) mit Physik, alles andere ohne.
+- Rechtsklick-Konflikte: neue Mechanics prüfen in `ToolLoaders` gegen eine gemeinsame Liste; die bestehenden Prüfungen von `special_sponge` und `area_harvest` wurden um `builder_wand`/`random_place`/`area_plant` (sponge) bzw. `builder_wand`/`random_place` (harvest; `area_plant` bleibt erlaubt) erweitert.
 
 ## Offene Punkte für den Menschen
 

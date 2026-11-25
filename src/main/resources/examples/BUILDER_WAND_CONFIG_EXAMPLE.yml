@@ -1,0 +1,65 @@
+# builder_wand: Rechtsklick auf eine Blockfläche setzt mehrere Blöcke des angeklickten Typs aus dem Inventar
+# (docs/mechanics/builder_wand.md, Baustein: docs/placement_service.md).
+# Der Stab selbst wird nie als Block platziert. Material wird erst nach erfolgreichem Setzen abgebucht.
+
+baumeisterstab:
+  material: BLAZE_ROD
+  itemname: "<gold>Baumeisterstab"
+  lore:
+    - "<gray>Rechtsklick auf eine Fläche: setzt mehrere Blöcke."
+    - "<gray>Shift + Linksklick: Modus wechseln."
+    - "<gray>Shift + Rechtsklick in die Luft: Rückgängig (10 s)."
+  Mechanics:
+    builder_wand:
+      modes: [surface, line, row]       # erster = Startmodus
+      switch_trigger: shift_left_click  # none | left_click | shift_left_click
+      surface_match: block              # block | state
+      max_blocks: 32                    # 1-256 (surface)
+      length: 8                         # 1-64 (line/row)
+      row_anchor: center                # center | right | left
+      copy_state: true                  # Ausrichtung, Treppen, Halbstufen übernehmen
+      allow_nexo_blocks: false
+      replace: air                      # air | replaceable
+      fluids: false
+      preview: true
+      preview_particle: END_ROD         # Partikel ohne Zusatzdaten oder DUST (+ preview_particle_color: "#40CEFC")
+      undo_seconds: 10
+      uses_per: block                   # activation | block
+      mode_lore: "<gray>Modus: <white>{mode}"
+      sound: BLOCK_STONE_PLACE
+      uses:
+        max: 500
+        on_empty: destroy
+        lore: "<gray>Ladungen: <white>{uses}/{max}"
+      # blocks:
+      #   allow: [STONE_BRICKS, COBBLESTONE, "nexo:mossy_path"]
+      #   deny: [TNT]                   # ersetzt die Standard-Denylist (Container, Türen, Betten, Spawner ...)
+
+test_builder_wand_surface:
+  material: BLAZE_ROD
+  itemname: "<yellow>Test: Baumeisterstab (Fläche)"
+  lore:
+    - "<gray>1. Steine ins Inventar legen (z. B. 20x Stein)."
+    - "<gray>2. Auf eine Steinwand rechtsklicken: die Fläche wächst um eine Lage nach außen."
+    - "<gray>3. Ohne Material: so viele Blöcke wie vorhanden, Meldung mit Anzahl."
+    - "<gray>4. Beim Zielen erscheinen Vorschau-Partikel nur für dich."
+  Mechanics:
+    builder_wand:
+      modes: [surface]
+      max_blocks: 16
+      preview: true
+
+test_builder_wand_line:
+  material: STICK
+  itemname: "<yellow>Test: Baumeisterstab (Linie, unbegrenzt)"
+  lore:
+    - "<gray>1. Material ins Inventar legen, Block anklicken: 8 Blöcke in Klickrichtung."
+    - "<gray>2. Shift + Linksklick wechselt zu Reihe und zurück."
+    - "<gray>3. Shift + Rechtsklick in die Luft macht die letzte Aktivierung rückgängig (15 s)."
+    - "<gray>4. Truhen öffnen sich nicht, wenn der Stab etwas setzen würde."
+  Mechanics:
+    builder_wand:
+      modes: [line, row]
+      length: 8
+      undo_seconds: 15
+      mode_lore: "<gray>Modus: <white>{mode}"

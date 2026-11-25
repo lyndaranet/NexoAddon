@@ -176,3 +176,4 @@ sind in den jeweiligen "Hinweise & Besonderheiten"-Abschnitten vermerkt, nicht v
 | Mechanic | Beschreibung |
 |---|---|
 | [Item Seal](item_seal.md) | Siegel per Cursor-Klick auf ein Ziel-Item: `break_guard` (Bruchschutz) und `soulbound` (Seelenbindung), erweiterbare Typen. |
+| [Builder Wand](builder_wand.md) | Baumeisterstab: setzt per Rechtsklick Fläche, Linie oder Reihe des angeklickten Blocks aus dem Inventar, mit Vorschau und Undo. Baustein: [PlacementService](../placement_service.md). |

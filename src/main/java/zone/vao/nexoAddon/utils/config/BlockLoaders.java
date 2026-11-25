@@ -55,7 +55,7 @@ public final class BlockLoaders {
     }
 
     public static void validateAreaHarvestOwnership(ConfigurationSection section) {
-        for (String other : List.of("harvesting", "growth", "block_transform", "block_state", "temporary_blocks"))
+        for (String other : List.of("harvesting", "growth", "block_transform", "block_state", "temporary_blocks", "builder_wand", "random_place"))
             if (section.contains("Mechanics." + other)) throw new IllegalArgumentException(
                 "area_harvest cannot share right-click ownership with Mechanics." + other + "; remove one mechanic");
     }
@@ -97,7 +97,7 @@ public final class BlockLoaders {
     static void validateSpongeOwnership(ConfigurationSection section) {
         for (String other : List.of("infinite", "infinite_bucket", "infinite_fluid_bucket", "temporary_blocks",
             "block_state", "block_transform", "area_harvest", "harvesting", "growth", "consumable",
-            "inventory_transform", "container_sort", "mob_capture")) {
+            "inventory_transform", "container_sort", "mob_capture", "builder_wand", "random_place", "area_plant")) {
             if (section.contains("Mechanics." + other)) throw new IllegalArgumentException(
                 "special_sponge cannot share right-click ownership with Mechanics." + other);
         }

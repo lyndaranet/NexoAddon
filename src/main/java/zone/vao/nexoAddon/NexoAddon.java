@@ -82,6 +82,8 @@ public final class NexoAddon extends JavaPlugin {
     @Setter
     private zone.vao.nexoAddon.items.mechanics.MaterialCounterListener materialCounter;
     @Setter
+    private zone.vao.nexoAddon.items.mechanics.BuilderWandListener builderWand;
+    @Setter
     private zone.vao.nexoAddon.items.mechanics.ChargedAbilityListener chargedAbilities;
     @Setter
     private zone.vao.nexoAddon.items.mechanics.LowHealthTriggerListener lowHealthTriggers;

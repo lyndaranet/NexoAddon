@@ -3,6 +3,7 @@ package zone.vao.nexoAddon.utils.config;
 import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.items.mechanics.BuilderWandMechanic;
 import zone.vao.nexoAddon.items.mechanics.ItemSealMechanic;
 
 import java.util.List;
@@ -45,5 +46,19 @@ public final class ToolLoaders {
         load(item, "item_seal", () -> {
             rejectWith(item, "item_seal", List.of("repair"));
         }, () -> ItemSealMechanic.fromSection(item.getConfigurationSection("Mechanics.item_seal")), mechanic::setItemSealMechanic);
+    }
+
+    /** Gemeinsame Rechtsklick-Konflikte der Block-Werkzeuge (builder_wand, random_place; area_plant hat eine Ausnahme). */
+    static final List<String> PLACER_TOOLS = List.of("builder_wand", "random_place", "area_plant");
+
+    private static void rejectRightClickOwners(ConfigurationSection item, String self) {
+        List<String> others = new java.util.ArrayList<>(RIGHT_CLICK_OWNERS);
+        others.addAll(PLACER_TOOLS.stream().filter(tool -> !tool.equals(self)).toList());
+        rejectWith(item, self, others);
+    }
+
+    public static void loadBuilderWandMechanic(ConfigurationSection item, Mechanics mechanic) {
+        load(item, "builder_wand", () -> rejectRightClickOwners(item, "builder_wand"),
+            () -> BuilderWandMechanic.fromSection(item.getConfigurationSection("Mechanics.builder_wand")), mechanic::setBuilderWandMechanic);
     }
 }
