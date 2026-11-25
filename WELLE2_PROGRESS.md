@@ -14,7 +14,7 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
   - [x] builder_wand (surface/line/row, Preview, Undo)
   - [x] Doku, Example-YAML, Testitems, Language-Keys, Konfliktliste, Build, Commit
 - [x] Phase 3 – `random_place` (Mechanic, Palette-Quellen als Interface+Registry, Doku, Example/Testitems, Language-Keys, Konfliktliste, Build)
-- [ ] Phase 4 – `area_plant`
+- [x] Phase 4 – `area_plant` (Mechanic, Planner, Listener, Doku inkl. Querverweise, Example/Testitems, Language-Keys, Konfliktliste, Build)
 - [ ] Phase 5 – `measure`
 - [ ] Phase 6 – Abschluss (Gesamtprüfung, Changelog, Bericht)
 
@@ -85,6 +85,15 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
 - Platziersound: Vanilla-Placesound des Blocks; für Nexo-Blöcke ohne `sound` keiner (Trägerblock-Sound wäre falsch).
 - Gewählter Block in der Actionbar als `<lang:block...>` (clientseitig übersetzt), Nexo als ID; per `messages.chosen: ""` abschaltbar.
 - `avoid_repeat` merkt den letzten Block pro Spieler nur im Arbeitsspeicher.
+
+**Phase 4 – area_plant**
+- `PlacementOptions.offhand` wurde zu `SlotScope` (`STORAGE`, `STORAGE_AND_OFFHAND`, `HOTBAR`, `OFFHAND`), damit `seed_source` die Abbuchung wirklich auf Offhand/Hotbar beschränkt. Call-Sites von builder_wand/random_place angepasst (Verhalten unverändert: STORAGE).
+- Saatgut-Auflösung von auto_replant wird nicht ausgelagert: area_plant nutzt dieselben Bausteine (`BlockRef.matches` entspricht `AutoReplantMechanic.matches`: Vanilla ohne Metadaten bzw. exakte Nexo-ID) und eine eigene Tabelle. auto_replant bleibt unverändert (Alternative: Helper extrahieren) – kein Mehrwert, aber Risiko für bestehendes Verhalten.
+- `plants` **ergänzt/überschreibt** die Standardtabelle (statt sie zu ersetzen), `plants_only` schränkt sie ein (Items, `saplings`, `crops`). Sonst müsste man für ein Nexo-Saatgut die ganze Tabelle abschreiben.
+- `mixed`: reihum je Feld über alle passenden Sorten des gesamten Inventars + Nebenhand (nicht erschöpfend nacheinander); `first_hotbar`: eine Sorte pro Klick aus der Hotbar; `offhand`: nur Nebenhand. Abbuchung ist auf den jeweiligen Bereich beschränkt.
+- Priorität bei Kombination: Klick auf einen Block aus `area_harvest.crops` gehört immer der Ernte (auch unreif, wie in AreaHarvestListener), alles andere dem Pflanzen; dadurch nie beide pro Klick, unabhängig von der Reihenfolge der MONITOR-Listener.
+- `till`: Boden wird vor dem Setzen zu Ackerland (nur DIRT/GRASS_BLOCK/DIRT_PATH, nur mit `mayModify`) und bei nicht gesetzter Pflanze wieder zurückgesetzt; Verschleiß `till_durability` pro behaltener gehackter Fläche über `ItemStack.damage`.
+- area_plant benutzt `BlockFilter.PERMISSIVE` (keine Default-Denylist), weil die Pflanzentabelle selbst die erlaubten Blöcke festlegt; Stützprüfung (`supportCheck`) aus, weil Licht nicht geprüft werden soll.
 
 ## Offene Punkte für den Menschen
 

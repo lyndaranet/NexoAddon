@@ -18,6 +18,8 @@ import java.util.function.Predicate;
  */
 public final class BlockFilter {
     public static final BlockFilter DEFAULT = new BlockFilter(Set.of(), Set.of(), true, true);
+    /** No denylist at all (the caller restricts what it places itself, e.g. crops of a plant table). */
+    public static final BlockFilter PERMISSIVE = new BlockFilter(Set.of(), Set.of(), false, true);
     private static final Map<Material, Boolean> DEFAULT_DENIED = new ConcurrentHashMap<>();
     private static final Set<Material> DENIED = EnumSet.of(Material.BEDROCK, Material.BARRIER, Material.LIGHT, Material.SPAWNER,
         Material.TRIAL_SPAWNER, Material.VAULT, Material.STRUCTURE_BLOCK, Material.STRUCTURE_VOID, Material.JIGSAW,

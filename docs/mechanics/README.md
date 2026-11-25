@@ -178,3 +178,4 @@ sind in den jeweiligen "Hinweise & Besonderheiten"-Abschnitten vermerkt, nicht v
 | [Item Seal](item_seal.md) | Siegel per Cursor-Klick auf ein Ziel-Item: `break_guard` (Bruchschutz) und `soulbound` (Seelenbindung), erweiterbare Typen. |
 | [Builder Wand](builder_wand.md) | Baumeisterstab: setzt per Rechtsklick Fläche, Linie oder Reihe des angeklickten Blocks aus dem Inventar, mit Vorschau und Undo. Baustein: [PlacementService](../placement_service.md). |
 | [Random Place](random_place.md) | Bauwürfel: setzt einen zufälligen Block aus Hotbar, Inventarzeile oder fester Palette; nutzt den PlacementService. |
+| [Area Plant](area_plant.md) | Aussaat-Handschuh/Setzlingsbeutel: pflanzt Saatgut im Quadrat um den Klickpunkt, mit Raster, Hacken und Kombination mit Area Harvest. |

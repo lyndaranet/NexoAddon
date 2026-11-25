@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.utils.placement.BlockRef;
+import zone.vao.nexoAddon.utils.placement.PlacementOptions;
 import zone.vao.nexoAddon.utils.placement.PlacementService;
 
 import java.util.*;
@@ -75,7 +76,7 @@ public final class PaletteSources {
         @Override public List<Candidate> candidates(Player player, int heldSlot, Palette palette) {
             List<Candidate> result = new ArrayList<>();
             for (Candidate entry : palette.entries())
-                if (PlacementService.count(player.getInventory(), entry.ref(), false) > 0) result.add(entry);
+                if (PlacementService.count(player.getInventory(), entry.ref(), PlacementOptions.SlotScope.STORAGE) > 0) result.add(entry);
             return result;
         }
     }

@@ -42,7 +42,7 @@ import java.util.*;
 public final class PlacementService {
     private PlacementService() {}
 
-    private static final int FIRST_SLOT = 0, LAST_SLOT = 35, OFFHAND_SLOT = 40;
+    private static final int FIRST_SLOT = 0, HOTBAR_LAST = 8, LAST_SLOT = 35, OFFHAND_SLOT = 40;
 
     /** Whether the cell may receive a block at all (loaded, owned, free). Cheap; used by planners and previews. */
     public static boolean isFree(Block block, PlacementOptions options) {
@@ -89,7 +89,7 @@ public final class PlacementService {
             Reason reason = check(player, placement, options);
             if (reason == null && options.supportCheck() && placement.data() != null && !placement.data().isSupported(placement.block())) reason = Reason.UNSUPPORTED;
             if (reason != null) { skipped.add(new Skipped(placement, reason)); continue; }
-            int slot = creative ? -1 : findSlot(player.getInventory(), placement.cost(), options.offhand());
+            int slot = creative ? -1 : findSlot(player.getInventory(), placement.cost(), options.slots());
             if (!creative && slot < 0) { skipped.add(new Skipped(placement, Reason.NO_MATERIAL)); continue; }
             BlockState before = placement.block().getState();
             if (!set(placement)) { restore(before); skipped.add(new Skipped(placement, Reason.FAILED)); continue; }
@@ -173,7 +173,7 @@ public final class PlacementService {
         List<Placement> result = new ArrayList<>();
         for (Placement placement : valid) {
             BlockRef cost = placement.cost();
-            int left = available.computeIfAbsent(cost, ref -> count(player.getInventory(), ref, options.offhand()));
+            int left = available.computeIfAbsent(cost, ref -> count(player.getInventory(), ref, options.slots()));
             if (left <= 0) { skipped.add(new Skipped(placement, Reason.NO_MATERIAL)); continue; }
             available.put(cost, left - 1);
             result.add(placement);
@@ -181,17 +181,17 @@ public final class PlacementService {
         return result;
     }
 
-    public static int count(PlayerInventory inventory, BlockRef ref, boolean offhand) {
+    public static int count(PlayerInventory inventory, BlockRef ref, PlacementOptions.SlotScope scope) {
         int total = 0;
-        for (int slot : slots(offhand)) {
+        for (int slot : slots(scope)) {
             ItemStack stack = inventory.getItem(slot);
             if (ref.matches(stack)) total += stack.getAmount();
         }
         return total;
     }
 
-    private static int findSlot(PlayerInventory inventory, BlockRef ref, boolean offhand) {
-        for (int slot : slots(offhand)) if (ref.matches(inventory.getItem(slot))) return slot;
+    private static int findSlot(PlayerInventory inventory, BlockRef ref, PlacementOptions.SlotScope scope) {
+        for (int slot : slots(scope)) if (ref.matches(inventory.getItem(slot))) return slot;
         return -1;
     }
 
@@ -203,11 +203,14 @@ public final class PlacementService {
         return true;
     }
 
-    private static int[] slots(boolean offhand) {
-        int[] slots = new int[LAST_SLOT - FIRST_SLOT + 1 + (offhand ? 1 : 0)];
-        for (int i = 0; i <= LAST_SLOT; i++) slots[i] = i;
-        if (offhand) slots[slots.length - 1] = OFFHAND_SLOT;
-        return slots;
+    private static int[] slots(PlacementOptions.SlotScope scope) {
+        return switch (scope) {
+            case OFFHAND -> new int[]{OFFHAND_SLOT};
+            case HOTBAR -> java.util.stream.IntStream.rangeClosed(0, HOTBAR_LAST).toArray();
+            case STORAGE -> java.util.stream.IntStream.rangeClosed(FIRST_SLOT, LAST_SLOT).toArray();
+            case STORAGE_AND_OFFHAND -> java.util.stream.IntStream.concat(java.util.stream.IntStream.rangeClosed(FIRST_SLOT, LAST_SLOT),
+                java.util.stream.IntStream.of(OFFHAND_SLOT)).toArray();
+        };
     }
 
     // ------------------------------------------------------------------ world changes

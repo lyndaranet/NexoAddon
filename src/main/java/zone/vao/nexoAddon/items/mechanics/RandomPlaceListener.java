@@ -78,7 +78,7 @@ public final class RandomPlaceListener implements Listener {
         Placement placement = ref.isNexo() ? Placement.nexo(target, ref.nexoId())
             : Placement.of(target, ref, BlockOrientation.create(ref.material(), player, event.getBlockFace(), hitY,
                 cfg.orientPlayer(), cfg.randomRotation(), ThreadLocalRandom.current()));
-        var options = new PlacementOptions(PlacementOptions.Replace.REPLACEABLE, false, false, true, cfg.blocks());
+        var options = new PlacementOptions(PlacementOptions.Replace.REPLACEABLE, false, PlacementOptions.SlotScope.STORAGE, true, cfg.blocks());
         ItemStack before = tool.clone();
         PlacementResult result = PlacementService.place(player, "random_place", List.of(placement), options);
         if (result.isEmpty()) { cfg.messages().send(player, "nothing_placed", "random_place.nothing_placed"); return; }

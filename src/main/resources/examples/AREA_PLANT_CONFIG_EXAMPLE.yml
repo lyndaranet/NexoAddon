@@ -1,0 +1,56 @@
+# area_plant: Rechtsklick auf Boden (oder eine junge Pflanze) pflanzt Saatgut/Setzlinge im Quadrat um den Klickpunkt
+# (docs/mechanics/area_plant.md). Gepflanzt wird nur, wo Vanilla es erlauben würde (Boden + freier Block darüber, ohne Lichtprüfung).
+
+aussaat_handschuh:
+  material: LEATHER
+  itemname: "<green>Aussaat-Handschuh"
+  lore:
+    - "<gray>Saatgut in die Hotbar legen, auf Ackerland rechtsklicken:"
+    - "<gray>pflanzt im 3x3-Feld."
+  Mechanics:
+    area_plant:
+      radius: 1               # 0-4 (bis 9x9)
+      height_tolerance: 0     # 0-2
+      spacing: 1              # 1 = jedes Feld, 2/3 = nur jedes 2./3. Feld
+      seed_source: first_hotbar   # offhand | first_hotbar | mixed
+      uses_per: activation    # activation | plant
+      plants_only: [crops]    # Saatgut-Items, "saplings" oder "crops"
+      uses:
+        max: 16
+        on_empty: destroy
+        lore: "<gray>Aussaaten: <white>{uses}/{max}"
+
+setzlingsbeutel:
+  material: BUNDLE
+  itemname: "<dark_green>Setzlingsbeutel"
+  lore:
+    - "<gray>Pflanzt Setzlinge aus deinem ganzen Inventar"
+    - "<gray>im Abstand von 2 Feldern (5x5)."
+  Mechanics:
+    area_plant:
+      radius: 2
+      spacing: 2
+      seed_source: mixed
+      plants_only: [saplings]
+      uses:
+        max: 8
+        on_empty: destroy
+
+test_area_plant_combo:
+  material: IRON_HOE
+  itemname: "<yellow>Test: Sichel (Ernten + Pflanzen)"
+  lore:
+    - "<gray>1. Weizensamen in die Hotbar, Ackerland und reifen Weizen vorbereiten."
+    - "<gray>2. Rechtsklick auf reifen Weizen: Ernte im Umkreis, Saatgut aus den Drops wird nachgepflanzt."
+    - "<gray>3. Rechtsklick auf freies Ackerland: pflanzt Weizensamen aus der Hotbar."
+    - "<gray>4. Nie beides bei einem Klick. Mit 'till: true' wird Erde/Gras vorher gehackt (Haltbarkeit sinkt)."
+  Mechanics:
+    area_harvest:
+      radius: 1
+    auto_replant:
+      inventory_fallback: true
+    area_plant:
+      radius: 1
+      till: true
+      till_durability: 1
+      seed_source: first_hotbar

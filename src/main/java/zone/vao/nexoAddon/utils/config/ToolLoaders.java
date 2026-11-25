@@ -3,6 +3,7 @@ package zone.vao.nexoAddon.utils.config;
 import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.items.mechanics.AreaPlantMechanic;
 import zone.vao.nexoAddon.items.mechanics.BuilderWandMechanic;
 import zone.vao.nexoAddon.items.mechanics.ItemSealMechanic;
 import zone.vao.nexoAddon.items.mechanics.RandomPlaceMechanic;
@@ -66,5 +67,15 @@ public final class ToolLoaders {
     public static void loadRandomPlaceMechanic(ConfigurationSection item, Mechanics mechanic) {
         load(item, "random_place", () -> rejectRightClickOwners(item, "random_place"),
             () -> RandomPlaceMechanic.fromSection(item.getConfigurationSection("Mechanics.random_place")), mechanic::setRandomPlaceMechanic);
+    }
+
+    /** area_plant darf als einziges Werkzeug mit area_harvest (und auto_replant) am selben Item stehen. */
+    public static void loadAreaPlantMechanic(ConfigurationSection item, Mechanics mechanic) {
+        load(item, "area_plant", () -> {
+            List<String> others = new java.util.ArrayList<>(RIGHT_CLICK_OWNERS);
+            others.remove("area_harvest");
+            others.addAll(List.of("builder_wand", "random_place"));
+            rejectWith(item, "area_plant", others);
+        }, () -> AreaPlantMechanic.fromSection(item.getConfigurationSection("Mechanics.area_plant")), mechanic::setAreaPlantMechanic);
     }
 }

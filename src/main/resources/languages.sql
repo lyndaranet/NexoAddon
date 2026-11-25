@@ -214,5 +214,18 @@ INSERT INTO `language_messages` (`language_key`, `message_key`, `message_value`)
 ('de', 'nexoaddon.random_place.nothing_placed', '<yellow>Hier kann nichts gesetzt werden (belegt, geschützt oder nicht geladen).'),
 ('en', 'nexoaddon.random_place.nothing_placed', '<yellow>Nothing can be placed here (occupied, protected or not loaded).'),
 ('de', 'nexoaddon.random_place.empty', '<red>Der Bauwürfel ist aufgebraucht.'),
-('en', 'nexoaddon.random_place.empty', '<red>The building dice is used up.')
+('en', 'nexoaddon.random_place.empty', '<red>The building dice is used up.'),
+-- area_plant
+('de', 'nexoaddon.area_plant.planted', '<green>{0} Pflanzen gesetzt.'),
+('en', 'nexoaddon.area_plant.planted', '<green>Planted {0}.'),
+('de', 'nexoaddon.area_plant.partial', '<yellow>Nur {0} von {1} Pflanzen gesetzt, das Saatgut reicht nicht.'),
+('en', 'nexoaddon.area_plant.partial', '<yellow>Planted only {0} of {1}, not enough seeds.'),
+('de', 'nexoaddon.area_plant.no_soil', '<yellow>Hier ist kein passender freier Boden.'),
+('en', 'nexoaddon.area_plant.no_soil', '<yellow>No suitable free soil here.'),
+('de', 'nexoaddon.area_plant.no_seed', '<red>Dir fehlt passendes Saatgut.'),
+('en', 'nexoaddon.area_plant.no_seed', '<red>You have no matching seeds.'),
+('de', 'nexoaddon.area_plant.cooldown', '<red>Das Werkzeug ist noch nicht bereit.'),
+('en', 'nexoaddon.area_plant.cooldown', '<red>The tool is not ready yet.'),
+('de', 'nexoaddon.area_plant.empty', '<red>Das Werkzeug ist aufgebraucht.'),
+('en', 'nexoaddon.area_plant.empty', '<red>The tool is used up.')
 ON DUPLICATE KEY UPDATE `message_value` = VALUES(`message_value`);

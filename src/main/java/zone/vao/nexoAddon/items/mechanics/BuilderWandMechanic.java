@@ -29,7 +29,7 @@ public record BuilderWandMechanic(List<String> modes, String switchTrigger, Stri
     }
 
     public PlacementOptions options() {
-        return new PlacementOptions(replace, fluids, false, true, blocks);
+        return new PlacementOptions(replace, fluids, PlacementOptions.SlotScope.STORAGE, true, blocks);
     }
 
     public static BuilderWandMechanic fromSection(ConfigurationSection section) {
