@@ -170,3 +170,9 @@ sind in den jeweiligen "Hinweise & Besonderheiten"-Abschnitten vermerkt, nicht v
 | [Magnet: XP-Orbs](magnet.md#erfahrung-xp-orbs-und-reiner-xp-magnet) | `experience`/`items`: zieht Erfahrungskugeln an, auch als reiner XP-Magnet. |
 
 [Prüfbericht und verbleibende Integrationstests](combat_fluid_infinite_verification.md).
+
+## Ergänzungen: Werkzeuge (Welle 2)
+
+| Mechanic | Beschreibung |
+|---|---|
+| [Item Seal](item_seal.md) | Siegel per Cursor-Klick auf ein Ziel-Item: `break_guard` (Bruchschutz) und `soulbound` (Seelenbindung), erweiterbare Typen. |

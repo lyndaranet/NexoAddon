@@ -155,5 +155,26 @@ INSERT INTO `language_messages` (`language_key`, `message_key`, `message_value`)
 ('de', 'nexoaddon.infinite.busy', '<red>Die vorige Anwendung wird noch abgeschlossen.'),
 ('en', 'nexoaddon.infinite.busy', '<red>The previous use is still being completed.'),
 ('de', 'nexoaddon.infinite.requirement', '<red>Du erfüllst die Voraussetzungen für dieses Item nicht.'),
-('en', 'nexoaddon.infinite.requirement', '<red>You do not meet this item''s requirements.')
+('en', 'nexoaddon.infinite.requirement', '<red>You do not meet this item''s requirements.'),
+-- item_seal
+('de', 'nexoaddon.item_seal.applied', '<green>Siegel angewendet. Ladungen: <white>{0}'),
+('en', 'nexoaddon.item_seal.applied', '<green>Seal applied. Charges: <white>{0}'),
+('de', 'nexoaddon.item_seal.full', '<red>Dieses Item hat bereits die maximale Anzahl Ladungen ({0}).'),
+('en', 'nexoaddon.item_seal.full', '<red>This item already has the maximum number of charges ({0}).'),
+('de', 'nexoaddon.item_seal.denied', '<red>Du kannst dieses Siegel hier nicht anwenden.'),
+('en', 'nexoaddon.item_seal.denied', '<red>You cannot use this seal here.'),
+('de', 'nexoaddon.item_seal.not_enough_xp', '<red>Dafür brauchst du {0} Erfahrungspunkte.'),
+('en', 'nexoaddon.item_seal.not_enough_xp', '<red>You need {0} experience points for this.'),
+('de', 'nexoaddon.item_seal.empty', '<red>Dieses Siegel ist aufgebraucht.'),
+('en', 'nexoaddon.item_seal.empty', '<red>This seal is used up.'),
+('de', 'nexoaddon.item_seal.single_item_only', '<red>Siegel lassen sich nur auf einzelne Items anwenden, nicht auf Stapel.'),
+('en', 'nexoaddon.item_seal.single_item_only', '<red>Seals can only be applied to single items, not to stacks.'),
+('de', 'nexoaddon.item_seal.triggered_break_guard', '<gold>Siegel hat das Item vor dem Zerbrechen bewahrt. Ladungen: <white>{0}'),
+('en', 'nexoaddon.item_seal.triggered_break_guard', '<gold>The seal saved the item from breaking. Charges: <white>{0}'),
+('de', 'nexoaddon.item_seal.triggered_soulbound', '<light_purple>Seelengebundenes Item zurückerhalten. Ladungen: <white>{0}'),
+('en', 'nexoaddon.item_seal.triggered_soulbound', '<light_purple>Soulbound item returned. Charges: <white>{0}'),
+('de', 'nexoaddon.item_seal.lore_break_guard', '<gray>Bruchschutz: <white>{charges}'),
+('en', 'nexoaddon.item_seal.lore_break_guard', '<gray>Break guard: <white>{charges}'),
+('de', 'nexoaddon.item_seal.lore_soulbound', '<gray>Seelengebunden: <white>{charges}'),
+('en', 'nexoaddon.item_seal.lore_soulbound', '<gray>Soulbound: <white>{charges}')
 ON DUPLICATE KEY UPDATE `message_value` = VALUES(`message_value`);

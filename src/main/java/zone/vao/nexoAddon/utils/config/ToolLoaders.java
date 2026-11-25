@@ -1,0 +1,49 @@
+package zone.vao.nexoAddon.utils.config;
+
+import org.bukkit.configuration.ConfigurationSection;
+import zone.vao.nexoAddon.NexoAddon;
+import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.items.mechanics.ItemSealMechanic;
+
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * Config-Loader der Welle-2-Werkzeuge (item_seal, builder_wand, random_place, area_plant, measure). Ungültige Werte
+ * deaktivieren nur diese Mechanic an diesem Item; die Warnung nennt Item-ID und genauen Pfad.
+ */
+public final class ToolLoaders {
+    private ToolLoaders() {}
+
+    /** Rechtsklick-Mechanics, die sich keinen Klick teilen dürfen (Basis der Konfliktlisten der Welle-2-Werkzeuge). */
+    static final List<String> RIGHT_CLICK_OWNERS = List.of("harvesting", "growth", "block_transform", "block_state",
+        "temporary_blocks", "special_sponge", "infinite", "infinite_bucket", "infinite_fluid_bucket", "consumable",
+        "inventory_transform", "container_sort", "mob_capture", "area_harvest");
+
+    /** Lädt eine Mechanic fail-closed: Fehler der Prüfung oder des Parsers werden zur Warnung, nichts wird gesetzt. */
+    static <T> void load(ConfigurationSection item, String key, Runnable ownership, Supplier<T> parse, Consumer<T> set) {
+        if (!item.contains("Mechanics." + key)) return;
+        try {
+            ownership.run();
+            set.accept(parse.get());
+        } catch (RuntimeException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid " + key + " for item '" + item.getName() + "' at Mechanics." + key
+                + (String.valueOf(error.getMessage()).startsWith(":") ? "" : ".") + error.getMessage() + " - " + key + " not loaded");
+        }
+    }
+
+    /** Wirft, wenn eine der {@code others} am Item steht. */
+    static void rejectWith(ConfigurationSection item, String key, List<String> others) {
+        for (String other : others) {
+            if (item.contains("Mechanics." + other)) throw new IllegalArgumentException(
+                ": cannot be combined with Mechanics." + other + " on the same item; remove one of them");
+        }
+    }
+
+    public static void loadItemSealMechanic(ConfigurationSection item, Mechanics mechanic) {
+        load(item, "item_seal", () -> {
+            rejectWith(item, "item_seal", List.of("repair"));
+        }, () -> ItemSealMechanic.fromSection(item.getConfigurationSection("Mechanics.item_seal")), mechanic::setItemSealMechanic);
+    }
+}

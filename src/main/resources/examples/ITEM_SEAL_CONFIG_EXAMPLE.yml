@@ -1,0 +1,83 @@
+# item_seal: Siegel auf den Cursor nehmen, Linksklick (auch Shift-Linksklick) auf ein Ziel-Item im Inventar.
+# Das Siegel schreibt Ladungen ins Ziel-Item (docs/mechanics/item_seal.md). Ohne `uses` wird pro Anwendung 1 Siegel vom Stack verbraucht.
+
+werkzeugschutz_siegel:
+  material: PAPER
+  itemname: "<aqua>Werkzeugschutz-Siegel"
+  lore:
+    - "<gray>Auf Cursor nehmen und auf ein Werkzeug,"
+    - "<gray>eine Waffe oder Rüstung linksklicken."
+    - "<gray>Das Item zerbricht nicht mehr."
+  Mechanics:
+    item_seal:
+      type: break_guard
+      charges: 3              # Ladungen pro Anwendung
+      max_charges: 6          # Obergrenze am Ziel-Item
+      leave_durability: 1     # nur break_guard: so viele Haltbarkeitspunkte bleiben übrig
+      targets:
+        allow: [tools, weapons, armor]   # oder Materialien / nexo:<id>
+        deny: [ELYTRA]
+      xp_cost: 0
+      target_lore: "<gray>Bruchschutz: <white>{charges}"
+      apply_sound: BLOCK_ANVIL_USE
+      trigger_sound: ITEM_SHIELD_BREAK
+
+bergungsmarke:
+  material: NAME_TAG
+  itemname: "<light_purple>Bergungsmarke"
+  lore:
+    - "<gray>Das markierte Item bleibt beim Tod erhalten"
+    - "<gray>und kehrt nach dem Respawn zu dir zurück."
+  Mechanics:
+    item_seal:
+      type: soulbound
+      charges: 1
+      max_charges: 3
+      targets:
+        allow: [any]
+      worlds:
+        deny: [event]         # dort greift die Wirkung nicht, das Item droppt normal
+      apply_sound: ENTITY_EXPERIENCE_ORB_PICKUP
+
+test_item_seal_target:
+  material: DIAMOND_PICKAXE
+  itemname: "<yellow>Test: Ziel für Siegel"
+  lore:
+    - "<gray>Nur 20 Haltbarkeit. Nimm ein Siegel auf den Cursor und linksklicke dieses Item."
+  Components:
+    durability: 20
+
+test_item_seal_break:
+  material: PAPER
+  itemname: "<yellow>Test: Bruchschutz-Siegel"
+  lore:
+    - "<gray>1. Siegel auf den Cursor nehmen, Linksklick auf <white>Test: Ziel für Siegel<gray>."
+    - "<gray>2. Die Ziel-Spitzhacke bekommt eine Zeile 'Bruchschutz'."
+    - "<gray>3. Damit Stein abbauen, bis nur noch 1 Haltbarkeit übrig ist."
+    - "<gray>4. Weiterabbauen: Item zerbricht nicht, Ladungen sinken."
+  Mechanics:
+    item_seal:
+      type: break_guard
+      charges: 2
+      max_charges: 2
+      targets:
+        allow: [tools]
+      apply_sound: BLOCK_ANVIL_USE
+
+test_item_seal_soul:
+  material: NAME_TAG
+  itemname: "<yellow>Test: Bergungsmarke"
+  lore:
+    - "<gray>1. Marke auf den Cursor nehmen, Linksklick auf ein beliebiges Item."
+    - "<gray>2. Sterben (keepInventory aus): das markierte Item droppt nicht."
+    - "<gray>3. Nach dem Respawn liegt es im alten Slot, eine Ladung weniger."
+    - "<gray>4. Mit keepInventory an passiert nichts, keine Ladung wird verbraucht."
+  Mechanics:
+    item_seal:
+      type: soulbound
+      charges: 1
+      max_charges: 2
+      targets:
+        allow: [any]
+      messages:
+        applied: "<green>Markiert (Test). Ladungen: {0}"

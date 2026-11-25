@@ -95,6 +95,7 @@ public class Mechanics {
     private BleedingMechanic bleedingMechanic;
     private LavaWalkMechanic lavaWalkMechanic;
     private SpecialSpongeMechanic specialSpongeMechanic;
+    private ItemSealMechanic itemSealMechanic;
     private DoubleStrikeMechanic doubleStrikeMechanic;
     private AbsorptionShieldMechanic absorptionShieldMechanic;
     private DurabilityRegenMechanic durabilityRegenMechanic;
@@ -138,6 +139,7 @@ public class Mechanics {
 
     public void setHitComboMechanic(HitComboMechanic mechanic) { this.hitComboMechanic = mechanic; }
     public void setSpecialSpongeMechanic(SpecialSpongeMechanic mechanic) { this.specialSpongeMechanic = mechanic; }
+    public void setItemSealMechanic(ItemSealMechanic mechanic) { this.itemSealMechanic = mechanic; }
     public void setLavaWalkMechanic(LavaWalkMechanic mechanic) { this.lavaWalkMechanic = mechanic; }
     public void setBleedingMechanic(BleedingMechanic mechanic) { this.bleedingMechanic = mechanic; }
     public void setDoubleStrikeMechanic(DoubleStrikeMechanic mechanic) { this.doubleStrikeMechanic = mechanic; }
@@ -682,6 +684,8 @@ public class Mechanics {
         plugin.setLavaWalk(lavaWalk);
         registerListener(lavaWalk, plugin);
         registerListener(new SpecialSpongeListener(plugin), plugin);
+        registerListener(new ItemSealListener(), plugin);
+        for (SealType sealType : SealTypes.all()) registerListener(sealType.listener(), plugin);
         registerListener(new InventoryTransformMechanic.InventoryTransformMechanicListener(), plugin);
         registerListener(new ContainerSortMechanic.ContainerSortMechanicListener(), plugin);
         registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);

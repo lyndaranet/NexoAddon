@@ -5,10 +5,10 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
 ## Checkliste
 
 - [x] Phase 0 – Bestandsaufnahme, Fortschrittsdatei, Ausgangsbuild
-- [ ] Phase 1 – `item_seal`
-  - [ ] Mechanic + Loader + Listener (Anwenden per Cursor-Klick)
-  - [ ] SealType-Interface + Registry (`break_guard`, `soulbound`)
-  - [ ] Doku, Example-YAML, Testitems, Language-Keys, Build, Commit
+- [x] Phase 1 – `item_seal`
+  - [x] Mechanic + Loader + Listener (Anwenden per Cursor-Klick)
+  - [x] SealType-Interface + Registry (`break_guard`, `soulbound`)
+  - [x] Doku, Example-YAML, Testitems, Language-Keys, Build, Commit
 - [ ] Phase 2 – `PlacementService` + `builder_wand`
   - [ ] PlacementService + Event + Entwickler-Doku
   - [ ] builder_wand (surface/line/row, Preview, Undo)
@@ -57,6 +57,17 @@ Auftrag: `docs/WELLE2_AUFTRAG.md`. Branch: `feature/new-mechanics` (kein neuer B
 ## Entscheidungen / Abweichungen
 
 (Wird laufend ergänzt.)
+
+**Phase 1 – item_seal**
+- Gemeinsame Bausteine neu: `StrictConfig` (strikte Parser mit Pfad in der Fehlermeldung), `MessageOverrides` (`messages.<name>`, leer = aus), `ParticleSpec`, `StatusLore` (Lore-Zeile per PDC-Text statt Index), `ToolLoaders` (fail-closed Lade-Helper). Warum: alle fünf Mechanics brauchen dasselbe; Alternative wäre Duplikat pro Mechanic.
+- Passt ein Ziel-Item nicht (Typ/`targets`/Siegel auf Siegel), bleibt es ein normaler Inventarklick (wie `repair`). Abgelehnte Anwendungen mit Meldung (voll, XP, uses leer, Welt/Job, Stapel) brechen den Klick ab und kosten nichts.
+- `max_charges` kappt: Anwendung füllt nur bis zum Maximum auf (z. B. 5 von 6 + 3 = 6); bei erreichtem Maximum nichts. Alternative (alles-oder-nichts) verworfen, weil Spieler sonst Siegel verschwenden oder blockiert sind.
+- Gleicher Typ mit anderem Siegel: das zuletzt angewendete Siegel bestimmt die Regeln (Source-ID wird überschrieben).
+- Stapel (Menge > 1) werden abgelehnt (`single_item_only`), damit nie ein ganzer Stack gesiegelt wird.
+- `conditions.sets` entfällt bei item_seal (Inventarklick, keine Ausrüstungsfähigkeit); steht in der Doku.
+- Soulbound: `PlayerDeathEvent` HIGHEST (Drops entfernen, Pending im Spieler-PDC als `serializeItemsAsBytes` + Slots), `MONITOR` löscht Pending bei nachträglichem keepInventory, Auslieferung per `PlayerPostRespawnEvent` und `PlayerJoinEvent` (nicht wenn tot).
+- Lore-Refresh nach Nexo-Rebuild: beim Join (`SealData.refreshLore`), nicht per Dauer-Scan.
+- Neuer Unit-Test `ItemSealTest` (Damage-Cap, Loader-Pfade); Rest braucht einen Server.
 
 ## Offene Punkte für den Menschen
 
