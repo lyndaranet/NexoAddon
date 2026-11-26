@@ -106,6 +106,7 @@ import zone.vao.nexoAddon.items.mechanics.MiningTools;
 import zone.vao.nexoAddon.items.mechanics.MobCaptureMechanic;
 import zone.vao.nexoAddon.items.mechanics.MobPullMechanic;
 import zone.vao.nexoAddon.items.mechanics.ModeSwitchMechanic;
+import zone.vao.nexoAddon.items.mechanics.NexoHarvestingBreakListener;
 import zone.vao.nexoAddon.items.mechanics.OnHitMechanic;
 import zone.vao.nexoAddon.items.mechanics.ParticleAuraMechanic;
 import zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic;
@@ -788,6 +789,7 @@ public class Mechanics {
         registerListener(new OnHitMechanic.OnHitMechanicListener(), plugin);
         registerListener(new AreaMiningMechanic.AreaMiningMechanicListener(), plugin);
         registerListener(new AreaHarvestListener(), plugin);
+        registerListener(new NexoHarvestingBreakListener(), plugin);
         registerListener(new SingleHarvestListener(), plugin);
         registerListener(new AutoReplantListener(), plugin);
         var passiveEffects = new PassiveEffectMechanic.PassiveEffectMechanicListener();
