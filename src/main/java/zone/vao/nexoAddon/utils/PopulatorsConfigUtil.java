@@ -177,18 +177,6 @@ public class PopulatorsConfigUtil {
             .collect(Collectors.toList());
   }
 
-  private World loadWorld(String worldName) {
-    File worldFolder = new File(NexoAddon.getInstance().getServer().getWorldContainer(), worldName);
-    if (!worldFolder.exists() || !worldFolder.isDirectory()) {
-      NexoAddon.getInstance().getLogger().warning("World folder for " + worldName + " does not exist.");
-      return null;
-    }
-
-    NexoAddon.getInstance().getLogger().info("Loaded world:" + worldName);
-    WorldCreator creator = new WorldCreator(worldName);
-    return NexoAddon.getInstance().getServer().createWorld(creator);
-  }
-
   private List<Biome> parseBiomes(List<World> worlds, List<String> biomeNames) {
     if (Biome.class.isEnum()) {
       return parseBiomesOld(Arrays.asList(Biome.class.getEnumConstants()), biomeNames);
@@ -252,11 +240,6 @@ public class PopulatorsConfigUtil {
       e.printStackTrace();
     }
     return result.isEmpty() ? new ArrayList<>(biomes) : result;
-  }
-
-
-  private List<Biome> getAllBiomes() {
-    return Registry.BIOME.stream().toList();
   }
 
   private List<Material> parseMaterials(List<String> materialNames) {
