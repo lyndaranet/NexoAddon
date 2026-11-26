@@ -66,10 +66,7 @@ public final class LowHealthTriggerListener implements Listener, AutoCloseable {
         this(NexoItems::idFromItem, id -> {
             Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getLowHealthTriggerMechanic();
-        }, id -> {
-            Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        }, CraftItemStack::unwrap, (player, action) -> {
+        }, ItemMechanics::memberships, CraftItemStack::unwrap, (player, action) -> {
             var task = NexoAddon.getInstance().getFoliaLib().getScheduler().runAtEntityTimer(player, action, 1L, 1L);
             return task::cancel;
         }, (player, effect) -> PotionApplications.apply(player, effect, EntityPotionEffectEvent.Cause.PLUGIN),

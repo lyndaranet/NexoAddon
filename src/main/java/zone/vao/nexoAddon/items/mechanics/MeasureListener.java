@@ -13,7 +13,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -23,8 +22,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetEvaluator;
 import zone.vao.nexoAddon.items.mechanics.MeasureGeometry.Dimensions;
 import zone.vao.nexoAddon.utils.Messages;
 import zone.vao.nexoAddon.utils.PlacementSupport;
@@ -92,17 +89,8 @@ public final class MeasureListener implements Listener {
         selections.clear();
     }
 
-    static MeasureMechanic mechanic(ItemStack item) {
-        String id = item == null || item.getType().isAir() ? null : NexoItems.idFromItem(item);
-        Mechanics m = id == null ? null : NexoAddon.getInstance().getMechanics().get(id);
-        return m == null ? null : m.getMeasureMechanic();
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onPlace(BlockPlaceEvent event) {
-        if (mechanic(event.getItemInHand()) == null) return;
-        event.setBuild(false);
-        event.setCancelled(true);
+    static MeasureMechanic mechanic(final ItemStack item) {
+        return ItemMechanics.of(item, Mechanics::getMeasureMechanic);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -110,7 +98,7 @@ public final class MeasureListener implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
         MeasureMechanic cfg = mechanic(player.getInventory().getItemInMainHand());
-        if (cfg == null || !allowed(player, cfg)) return;
+        if (cfg == null || !ToolSupport.allowed(player, cfg.limits(), cfg.sets())) return;
         Action action = event.getAction();
         boolean sneaking = player.isSneaking();
         Block clicked = event.getClickedBlock();
@@ -153,7 +141,7 @@ public final class MeasureListener implements Listener {
             ItemStack held = player.getInventory().getItemInMainHand();
             MeasureMechanic cfg = mechanic(held);
             if (selection != null && !selection.world.equals(player.getWorld().getUID())) { selections.remove(player.getUniqueId()); continue; }
-            if (cfg == null || !allowed(player, cfg)) continue;
+            if (cfg == null || !ToolSupport.allowed(player, cfg.limits(), cfg.sets())) continue;
             if (selection != null && selection.count != null && !selection.count.done) selection.count.advance(COUNT_BUDGET_PER_RUN);
             int[] a = selection == null ? null : selection.pos1, b = selection == null ? null : selection.pos2;
             boolean live = false;
@@ -205,14 +193,6 @@ public final class MeasureListener implements Listener {
         if (ray == null || ray.getHitBlock() == null) return null;
         Block hit = cfg.face() && ray.getHitBlockFace() != null ? ray.getHitBlock().getRelative(ray.getHitBlockFace()) : ray.getHitBlock();
         return new int[]{hit.getX(), hit.getY(), hit.getZ()};
-    }
-
-    private boolean allowed(Player player, MeasureMechanic cfg) {
-        return EquipmentConditions.matches(player, "mainhand", EquipmentSlot.HAND, cfg.limits(), cfg.sets(),
-            EquipmentSetEvaluator.snapshot(player, NexoItems::idFromItem), id -> {
-                Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-                return m == null ? Set.of() : m.getEquipmentSets();
-            });
     }
 
     @EventHandler public void onWorldChange(PlayerChangedWorldEvent event) { selections.remove(event.getPlayer().getUniqueId()); }

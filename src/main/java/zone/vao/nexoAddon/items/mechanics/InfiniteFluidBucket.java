@@ -49,32 +49,8 @@ public record InfiniteFluidBucket(boolean enabled, int uses, String waterLore, S
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
         meta.getPersistentDataContainer().set(USES_KEY, PersistentDataType.INTEGER, maxUses);
-        applyUsesLore(meta, maxUses);
+        InfiniteSupport.applyUsesLore(meta, LORE_INDEX_KEY, maxUses);
         item.setItemMeta(meta);
-    }
-
-    private static void applyUsesLore(ItemMeta meta, int remaining) {
-        List<Component> lore = meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-        PersistentDataContainer pdc = meta.getPersistentDataContainer();
-
-        Component usesLine = MiniMessage.miniMessage()
-            .deserialize("<!italic><gray>Verwendungen: <white>" + remaining + "</white></gray>");
-
-        if (pdc.has(LORE_INDEX_KEY, PersistentDataType.INTEGER)) {
-            Integer idxBoxed = pdc.get(LORE_INDEX_KEY, PersistentDataType.INTEGER);
-            int idx = idxBoxed != null ? idxBoxed : -1;
-            if (idx >= 0 && idx < lore.size()) {
-                lore.set(idx, usesLine);
-            } else {
-                lore.add(usesLine);
-                pdc.set(LORE_INDEX_KEY, PersistentDataType.INTEGER, lore.size() - 1);
-            }
-        } else {
-            lore.add(usesLine);
-            pdc.set(LORE_INDEX_KEY, PersistentDataType.INTEGER, lore.size() - 1);
-        }
-
-        meta.lore(lore);
     }
 
     /** Gibt den aktuellen Modus des Items zurück ("WATER" oder "LAVA"). */
@@ -178,7 +154,7 @@ public record InfiniteFluidBucket(boolean enabled, int uses, String waterLore, S
 
                     int newRemaining = remaining - 1;
                     pdc.set(USES_KEY, PersistentDataType.INTEGER, newRemaining);
-                    applyUsesLore(meta, newRemaining);
+                    InfiniteSupport.applyUsesLore(meta, LORE_INDEX_KEY, newRemaining);
                     item.setItemMeta(meta);
                     player.getInventory().setItemInMainHand(item);
                 }

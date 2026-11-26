@@ -32,10 +32,7 @@ public final class HungerEfficiencyListener implements Listener {
         this(NexoItems::idFromItem, id -> {
             var m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getHungerEfficiencyMechanic();
-        }, id -> {
-            var m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        });
+        }, ItemMechanics::memberships);
     }
 
     HungerEfficiencyListener(Function<ItemStack, String> ids, Function<String, HungerEfficiencyMechanic> mechanics,

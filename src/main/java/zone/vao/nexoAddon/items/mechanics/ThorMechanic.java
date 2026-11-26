@@ -60,7 +60,7 @@ public record ThorMechanic(String trigger, int lightningBoltsAmount, double rand
             String itemId = NexoItems.idFromItem(event.getItem());
             long remaining = cooldowns.remainingMillisFor(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
-                actionBar(player, "<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!");
+                AbilityActions.actionBar(player, "<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!");
                 return;
             }
             if (mechanic.cooldownSeconds() > 0) {
@@ -97,10 +97,6 @@ public record ThorMechanic(String trigger, int lightningBoltsAmount, double rand
             if (mechanic.sound() != null) {
                 world.playSound(target, mechanic.sound(), 1.0f, 1.0f);
             }
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
         }
 
         @Nullable

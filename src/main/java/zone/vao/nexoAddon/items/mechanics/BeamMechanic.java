@@ -53,7 +53,7 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
     }
 
     public record BeamConditions(boolean requireSneaking, int requireHealthBelowPercent,
-                                 @Nullable String requirePermission) {
+                                 @Nullable String requirePermission) implements AbilityActions.Requirements {
     }
 
     public static class BeamMechanicListener implements Listener {
@@ -119,8 +119,8 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
         private static void handleBeam(Player player, BeamMechanic mechanic, @Nullable String itemId, Location start) {
             UUID playerId = player.getUniqueId();
 
-            if (!conditionsMet(player, mechanic.conditions())) {
-                actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
+            if (!AbilityActions.conditionsMet(player, mechanic.conditions())) {
+                AbilityActions.actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
                 return;
             }
 
@@ -128,7 +128,7 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
             long remainingMs = cooldowns.remainingMillisFor(playerId, itemId, mechanic.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
-                actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
+                AbilityActions.actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
                 return;
             }
 
@@ -137,7 +137,7 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
             }
 
             // Self actions, once per use.
-            applyEffects(player, mechanic.selfEffects());
+            AbilityActions.applyEffects(player, mechanic.selfEffects());
             if (mechanic.selfDamage() > 0) {
                 player.damage(mechanic.selfDamage());
             }
@@ -199,8 +199,8 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
             if (mechanic.knockback() > 0) {
                 entity.setVelocity(entity.getVelocity().add(dir.clone().multiply(mechanic.knockback())));
             }
-            applyEffects(entity, mechanic.effects());
-            runCommands(player, entity, mechanic.commands());
+            AbilityActions.applyEffects(entity, mechanic.effects());
+            AbilityActions.runCommands(player, entity, mechanic.commands());
             if (mechanic.hitParticle() != null) {
                 entity.getWorld().spawnParticle(mechanic.hitParticle(),
                     entity.getLocation().add(0, entity.getHeight() / 2, 0), 10, 0.3, 0.3, 0.3, 0.0);
@@ -224,55 +224,6 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
         }
 
         // --- Shared helpers --------------------------------------------------
-
-        private static void applyEffects(LivingEntity entity, List<AbilityEffect> effects) {
-            for (AbilityEffect effect : effects) {
-                if (effect.chance() < 1.0 && Math.random() >= effect.chance()) {
-                    continue;
-                }
-                entity.addPotionEffect(new PotionEffect(
-                    effect.type(), effect.durationSeconds() * 20, effect.amplifier()));
-            }
-        }
-
-        private static void runCommands(Player player, LivingEntity target, List<String> commands) {
-            if (commands.isEmpty()) {
-                return;
-            }
-            String name = player.getName();
-            String targetName = target.getName();
-            for (String raw : commands) {
-                String command = raw.replace("{player}", name).replace("{target}", targetName);
-                NexoAddon.getInstance().getFoliaLib().getScheduler()
-                    .runNextTick(t -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-            }
-        }
-
-        private static boolean conditionsMet(Player player, BeamConditions c) {
-            if (c.requireSneaking() && !player.isSneaking()) {
-                return false;
-            }
-            if (c.requirePermission() != null && !c.requirePermission().isEmpty()
-                && !player.hasPermission(c.requirePermission())) {
-                return false;
-            }
-            if (c.requireHealthBelowPercent() < 100) {
-                double max = 20.0;
-                AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
-                if (maxHealth != null && maxHealth.getValue() > 0) {
-                    max = maxHealth.getValue();
-                }
-                double healthPercent = (player.getHealth() / max) * 100.0;
-                if (healthPercent > c.requireHealthBelowPercent()) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
-        }
 
         @Nullable
         private static BeamMechanic resolve(@Nullable ItemStack item) {

@@ -40,9 +40,7 @@ public final class AutoReplantListener implements Listener {
             public AutoReplantMechanic mechanic(String id) {
                 var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? null : m.getAutoReplantMechanic();
             }
-            public Set<String> memberships(String id) {
-                var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? Set.of() : m.getEquipmentSets();
-            }
+            public Set<String> memberships(String id) { return ItemMechanics.memberships(id); }
             public boolean owns(Block block) { return PlacementSupport.ownedAndLoaded(block); }
             public boolean vanilla(Block block) { return !TemporaryBlocks.isTemporary(block) && PlacementSupport.vanilla(block); }
             public boolean mayPlant(Player player, Block block) { return ProtectionLib.canBuild(player, block.getLocation()); }

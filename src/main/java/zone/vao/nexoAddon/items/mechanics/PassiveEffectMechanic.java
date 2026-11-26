@@ -87,10 +87,7 @@ public record PassiveEffectMechanic(String slot, int reapplyTicks, List<PassiveP
             this(NexoItems::idFromItem, id -> {
                 Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
                 return m == null ? null : m.getPassiveEffectMechanic();
-            }, id -> {
-                Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-                return m == null ? Set.of() : m.getEquipmentSets();
-            }, null, Bukkit::getCurrentTick);
+            }, ItemMechanics::memberships, null, Bukkit::getCurrentTick);
         }
 
         // Tests use the same reconciliation and event handlers with an explicit clock and task queue.

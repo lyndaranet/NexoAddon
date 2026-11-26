@@ -63,7 +63,7 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
     public static final String SHAPE_LINE = "line";
 
     public record ShapeConditions(boolean requireSneaking, int requireHealthBelowPercent,
-                                  @Nullable String requirePermission, int minTargetsRequired) {
+                                  @Nullable String requirePermission, int minTargetsRequired) implements AbilityActions.Requirements {
     }
 
     public static class ShapeWaveMechanicListener implements Listener {
@@ -145,8 +145,8 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
                     return;
                 }
 
-                if (!conditionsMet(player, mechanic.conditions())) {
-                    actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
+                if (!AbilityActions.conditionsMet(player, mechanic.conditions())) {
+                    AbilityActions.actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
                     return;
                 }
 
@@ -154,7 +154,7 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
                 long remainingMs = cooldowns.remainingMillisFor(playerId, itemId, mechanic.cooldownSeconds(), now);
                 if (remainingMs > 0) {
                     long remainingSeconds = (remainingMs + 999) / 1000;
-                    actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
+                    AbilityActions.actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
                     return;
                 }
 
@@ -311,8 +311,8 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
                     target.setVelocity(target.getVelocity().add(kb.normalize().multiply(m.knockback())));
                 }
             }
-            applyEffects(target, m.effects());
-            runCommands(player, target, m.commands());
+            AbilityActions.applyEffects(target, m.effects());
+            AbilityActions.runCommands(player, target, m.commands());
             if (m.soundHit() != null) {
                 target.getWorld().playSound(target.getLocation(), m.soundHit(), 1.0f, 1.0f);
             }
@@ -320,12 +320,12 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
 
         private static void applyToSelf(Player player, ShapeWaveMechanic m) {
             if (m.selfHeal() > 0) {
-                heal(player, m.selfHeal());
+                AbilityActions.heal(player, m.selfHeal());
             }
             if (m.selfDamage() > 0) {
                 player.damage(m.selfDamage());
             }
-            applyEffects(player, m.selfEffects());
+            AbilityActions.applyEffects(player, m.selfEffects());
         }
 
         // --- Particle fill ---------------------------------------------------
@@ -487,64 +487,6 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
         }
 
         // --- Shared helpers --------------------------------------------------
-
-        private static void heal(LivingEntity entity, double amount) {
-            double max = 20.0;
-            AttributeInstance maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
-            if (maxHealth != null && maxHealth.getValue() > 0) {
-                max = maxHealth.getValue();
-            }
-            entity.setHealth(Math.min(entity.getHealth() + amount, max));
-        }
-
-        private static void applyEffects(LivingEntity entity, List<AbilityEffect> effects) {
-            for (AbilityEffect effect : effects) {
-                if (effect.chance() < 1.0 && Math.random() >= effect.chance()) {
-                    continue;
-                }
-                entity.addPotionEffect(new PotionEffect(
-                    effect.type(), effect.durationSeconds() * 20, effect.amplifier()));
-            }
-        }
-
-        private static void runCommands(Player player, LivingEntity target, List<String> commands) {
-            if (commands.isEmpty()) {
-                return;
-            }
-            String name = player.getName();
-            String targetName = target.getName();
-            for (String raw : commands) {
-                String command = raw.replace("{player}", name).replace("{target}", targetName);
-                NexoAddon.getInstance().getFoliaLib().getScheduler()
-                    .runNextTick(t -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-            }
-        }
-
-        private static boolean conditionsMet(Player player, ShapeConditions c) {
-            if (c.requireSneaking() && !player.isSneaking()) {
-                return false;
-            }
-            if (c.requirePermission() != null && !c.requirePermission().isEmpty()
-                && !player.hasPermission(c.requirePermission())) {
-                return false;
-            }
-            if (c.requireHealthBelowPercent() < 100) {
-                double max = 20.0;
-                AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
-                if (maxHealth != null && maxHealth.getValue() > 0) {
-                    max = maxHealth.getValue();
-                }
-                double healthPercent = (player.getHealth() / max) * 100.0;
-                if (healthPercent > c.requireHealthBelowPercent()) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
-        }
 
         @Nullable
         private static ShapeWaveMechanic resolve(@Nullable ItemStack item) {

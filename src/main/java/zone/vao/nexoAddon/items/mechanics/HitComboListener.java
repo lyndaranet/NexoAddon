@@ -91,10 +91,7 @@ public final class HitComboListener implements Listener, AutoCloseable {
         this(NexoItems::idFromItem, id -> {
             var m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getHitComboMechanic();
-        }, id -> {
-            var m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        }, CraftItemStack::unwrap, (entity, action) -> {
+        }, ItemMechanics::memberships, CraftItemStack::unwrap, (entity, action) -> {
             var task = NexoAddon.getInstance().getFoliaLib().getScheduler().runAtEntityTimer(entity, action, 1L, 1L);
             return task::cancel;
         }, Bukkit::isOwnedByCurrentRegion, TargetEffectAccess::mayAffect,

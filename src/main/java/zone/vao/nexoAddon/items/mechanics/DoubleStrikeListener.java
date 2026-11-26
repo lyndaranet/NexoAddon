@@ -63,9 +63,7 @@ public final class DoubleStrikeListener implements Listener, ConfirmedMeleeHits.
     public DoubleStrikeListener(ConfirmedMeleeHits hits) {
         this(NexoItems::idFromItem, id -> {
             var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? null : m.getDoubleStrikeMechanic();
-        }, id -> {
-            var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? Set.of() : m.getEquipmentSets();
-        }, CraftItemStack::unwrap, (player, action) -> {
+        }, ItemMechanics::memberships, CraftItemStack::unwrap, (player, action) -> {
             var task = NexoAddon.getInstance().getFoliaLib().getScheduler().runAtEntityTimer(player, action, 1L, 1L);
             return task::cancel;
         }, Bukkit::isOwnedByCurrentRegion, TargetEffectAccess::mayAffect,

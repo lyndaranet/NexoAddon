@@ -265,6 +265,21 @@ public class BlockUtil {
                     decay.nexoBase().contains(NexoBlocks.customBlockMechanic(block.getLocation()).getItemID()));
   }
 
+  /** Die 26 Nachbarn eines Blocks, Diagonalen eingeschlossen. */
+  public static java.util.List<Block> neighbourhood(final Block block) {
+    final java.util.List<Block> neighbours = new java.util.ArrayList<>(26);
+    for (int x = -1; x <= 1; x++) {
+      for (int y = -1; y <= 1; y++) {
+        for (int z = -1; z <= 1; z++) {
+          if (x != 0 || y != 0 || z != 0) {
+            neighbours.add(block.getRelative(x, y, z));
+          }
+        }
+      }
+    }
+    return neighbours;
+  }
+
   public static void startBlockAura(Particle particle, Location location, String xOffsetRange, String yOffsetRange, String zOffsetRange, int amount, double deltaX, double deltaY, double deltaZ, double speed, boolean force) {
     WrappedTask task = new WrappedBukkitTask(new BukkitRunnable() {
       @Override

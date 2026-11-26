@@ -55,7 +55,7 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
     }
 
     public record AbilityConditions(boolean requireSneaking, int requireHealthBelowPercent,
-                                    @Nullable String requirePermission, int minTargetsRequired) {
+                                    @Nullable String requirePermission, int minTargetsRequired) implements AbilityActions.Requirements {
     }
 
     public static class AreaAbilityMechanicListener implements Listener {
@@ -128,8 +128,8 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
                 return;
             }
             try {
-                if (!conditionsMet(player, mechanic.conditions())) {
-                    actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
+                if (!AbilityActions.conditionsMet(player, mechanic.conditions())) {
+                    AbilityActions.actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
                     return;
                 }
 
@@ -137,7 +137,7 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
                 long remainingMs = cooldowns.remainingMillisFor(playerId, itemId, mechanic.cooldownSeconds(), now);
                 if (remainingMs > 0) {
                     long remainingSeconds = (remainingMs + 999) / 1000;
-                    actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
+                    AbilityActions.actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
                     return;
                 }
 
@@ -220,19 +220,19 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
 
         private static void applyToTarget(Player player, LivingEntity target, AreaAbilityMechanic mechanic) {
             if (mechanic.healAmount() > 0) {
-                heal(target, mechanic.healAmount());
+                AbilityActions.heal(target, mechanic.healAmount());
             }
             if (mechanic.damageAmount() > 0) {
                 target.damage(mechanic.damageAmount(), player);
             }
-            applyEffects(target, mechanic.effects());
+            AbilityActions.applyEffects(target, mechanic.effects());
             if (mechanic.launchVelocity() > 0) {
                 Vector dir = target.getLocation().toVector().subtract(player.getLocation().toVector());
                 if (dir.lengthSquared() > 1.0e-6) {
                     target.setVelocity(target.getVelocity().add(dir.normalize().multiply(mechanic.launchVelocity())));
                 }
             }
-            runCommands(player, target, mechanic.commands());
+            AbilityActions.runCommands(player, target, mechanic.commands());
             if (mechanic.soundTarget() != null) {
                 target.getWorld().playSound(target.getLocation(), mechanic.soundTarget(), 1.0f, 1.0f);
             }
@@ -244,69 +244,15 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
 
         private static void applyToSelf(Player player, AreaAbilityMechanic mechanic) {
             if (mechanic.selfHeal() > 0) {
-                heal(player, mechanic.selfHeal());
+                AbilityActions.heal(player, mechanic.selfHeal());
             }
             if (mechanic.selfDamage() > 0) {
                 player.damage(mechanic.selfDamage());
             }
-            applyEffects(player, mechanic.selfEffects());
+            AbilityActions.applyEffects(player, mechanic.selfEffects());
         }
 
         // --- Shared helpers --------------------------------------------------
-
-        private static void heal(LivingEntity entity, double amount) {
-            double max = 20.0;
-            AttributeInstance maxHealth = entity.getAttribute(Attribute.MAX_HEALTH);
-            if (maxHealth != null && maxHealth.getValue() > 0) {
-                max = maxHealth.getValue();
-            }
-            entity.setHealth(Math.min(entity.getHealth() + amount, max));
-        }
-
-        private static void applyEffects(LivingEntity entity, List<AbilityEffect> effects) {
-            for (AbilityEffect effect : effects) {
-                if (effect.chance() < 1.0 && Math.random() >= effect.chance()) {
-                    continue;
-                }
-                entity.addPotionEffect(new PotionEffect(
-                    effect.type(), effect.durationSeconds() * 20, effect.amplifier()));
-            }
-        }
-
-        private static void runCommands(Player player, LivingEntity target, List<String> commands) {
-            if (commands.isEmpty()) {
-                return;
-            }
-            String name = player.getName();
-            String targetName = target.getName();
-            for (String raw : commands) {
-                String command = raw.replace("{player}", name).replace("{target}", targetName);
-                NexoAddon.getInstance().getFoliaLib().getScheduler()
-                    .runNextTick(t -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-            }
-        }
-
-        private static boolean conditionsMet(Player player, AbilityConditions c) {
-            if (c.requireSneaking() && !player.isSneaking()) {
-                return false;
-            }
-            if (c.requirePermission() != null && !c.requirePermission().isEmpty()
-                && !player.hasPermission(c.requirePermission())) {
-                return false;
-            }
-            if (c.requireHealthBelowPercent() < 100) {
-                double max = 20.0;
-                AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
-                if (maxHealth != null && maxHealth.getValue() > 0) {
-                    max = maxHealth.getValue();
-                }
-                double healthPercent = (player.getHealth() / max) * 100.0;
-                if (healthPercent > c.requireHealthBelowPercent()) {
-                    return false;
-                }
-            }
-            return true;
-        }
 
         // --- Wave animation --------------------------------------------------
 
@@ -327,10 +273,6 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
                 }
                 current[0] += 0.5;
             }, 0L, 2L);
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
         }
 
         @Nullable

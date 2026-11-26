@@ -56,10 +56,7 @@ public final class ExtraJumpListener implements Listener, AutoCloseable {
         this(NexoItems::idFromItem, id -> {
             var m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getExtraJumpMechanic();
-        }, id -> {
-            var m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        }, CraftItemStack::unwrap, ExtraJumpGround::supported, ExtraJumpAccess::allowed,
+        }, ItemMechanics::memberships, CraftItemStack::unwrap, ExtraJumpGround::supported, ExtraJumpAccess::allowed,
             Bukkit::getCurrentTick, System::currentTimeMillis);
     }
 

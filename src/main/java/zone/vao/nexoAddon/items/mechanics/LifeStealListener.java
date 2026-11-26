@@ -68,9 +68,7 @@ public class LifeStealListener implements Listener, AutoCloseable {
     public LifeStealListener(DamageGuardListener guard) {
         this(NexoItems::idFromItem, id -> {
             var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? null : m.getLifeSteal();
-        }, id -> {
-            var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? Set.of() : m.getEquipmentSets();
-        }, CraftItemStack::unwrap, TargetEffectAccess::mayAffect, RecoveryHealing::apply, System::currentTimeMillis,
+        }, ItemMechanics::memberships, CraftItemStack::unwrap, TargetEffectAccess::mayAffect, RecoveryHealing::apply, System::currentTimeMillis,
             () -> java.util.concurrent.ThreadLocalRandom.current().nextDouble(), guard == null ? event -> {} : guard::beforeReactions,
             error -> NexoAddon.getInstance().getLogger().warning("lifesteal: " + error));
         if (NexoAddon.getInstance().getFoliaLib().isFolia()) {

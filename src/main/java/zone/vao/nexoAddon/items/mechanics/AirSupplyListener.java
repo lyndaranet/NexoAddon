@@ -76,10 +76,7 @@ public final class AirSupplyListener implements Listener, AutoCloseable {
         this(NexoItems::idFromItem, id -> {
             var m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getAirSupplyMechanic();
-        }, id -> {
-            var m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        }, new PdcMarker(), Bukkit::getCurrentTick);
+        }, ItemMechanics::memberships, new PdcMarker(), Bukkit::getCurrentTick);
     }
 
     AirSupplyListener(Function<ItemStack, String> ids, Function<String, AirSupplyMechanic> mechanics,

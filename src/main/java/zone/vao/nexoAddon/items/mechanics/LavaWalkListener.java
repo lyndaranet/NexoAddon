@@ -53,7 +53,7 @@ public final class LavaWalkListener implements Listener {
         this(new Access() {
             public String id(ItemStack item) { return NexoItems.idFromItem(item); }
             public LavaWalkMechanic mechanic(String id) { var m = plugin.getMechanics().get(id); return m == null ? null : m.getLavaWalkMechanic(); }
-            public Set<String> memberships(String id) { var m = plugin.getMechanics().get(id); return m == null ? Set.of() : m.getEquipmentSets(); }
+            public Set<String> memberships(String id) { return ItemMechanics.memberships(id); }
             public int tick() { return Bukkit.getCurrentTick(); }
             public long now() { return System.currentTimeMillis(); }
             public Block block(World world, int x, int y, int z) {

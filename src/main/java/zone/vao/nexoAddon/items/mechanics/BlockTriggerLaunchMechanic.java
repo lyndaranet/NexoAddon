@@ -108,7 +108,7 @@ public record BlockTriggerLaunchMechanic(int activationCooldownSeconds, int dura
             if (remainingMs > 0) {
                 if (mechanic.showActionBar()) {
                     long remaining = (remainingMs + 999) / 1000;
-                    actionBar(player, "<red>Noch <bold>" + remaining + "s</bold> Cooldown!");
+                    AbilityActions.actionBar(player, "<red>Noch <bold>" + remaining + "s</bold> Cooldown!");
                 }
                 return;
             }
@@ -269,7 +269,7 @@ public record BlockTriggerLaunchMechanic(int activationCooldownSeconds, int dura
 
             if (mechanic.showActionBar()) {
                 long remaining = (state.expiresAt - now + 999) / 1000;
-                actionBar(player, "<aqua>Aktiv: <bold>" + remaining + "s</bold>");
+                AbilityActions.actionBar(player, "<aqua>Aktiv: <bold>" + remaining + "s</bold>");
             }
         }
 
@@ -310,10 +310,6 @@ public record BlockTriggerLaunchMechanic(int activationCooldownSeconds, int dura
                 player.addPotionEffect(new PotionEffect(
                     effect.type(), effect.durationSeconds() * 20, effect.amplifier()));
             }
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
         }
 
         @Nullable

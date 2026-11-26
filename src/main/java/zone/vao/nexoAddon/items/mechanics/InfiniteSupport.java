@@ -294,4 +294,21 @@ final class InfiniteSupport {
         return charged.exhausted() ? air.get() : charged.stack();
     }
 
+    /** Schreibt die Zeile „Verwendungen“ in die Lore; ihr Index steht unter {@code indexKey} im Item-PDC. */
+    static void applyUsesLore(final org.bukkit.inventory.meta.ItemMeta meta, final org.bukkit.NamespacedKey indexKey,
+        final int remaining) {
+        final java.util.List<net.kyori.adventure.text.Component> lore =
+            meta.lore() != null ? new java.util.ArrayList<>(meta.lore()) : new java.util.ArrayList<>();
+        final var pdc = meta.getPersistentDataContainer();
+        final var line = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+            .deserialize("<!italic><gray>Verwendungen: <white>" + remaining + "</white></gray>");
+        final Integer index = pdc.get(indexKey, org.bukkit.persistence.PersistentDataType.INTEGER);
+        if (index != null && index >= 0 && index < lore.size()) {
+            lore.set(index, line);
+        } else {
+            lore.add(line);
+            pdc.set(indexKey, org.bukkit.persistence.PersistentDataType.INTEGER, lore.size() - 1);
+        }
+        meta.lore(lore);
+    }
 }

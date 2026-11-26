@@ -31,32 +31,8 @@ public record InfiniteShears(boolean enabled, int uses) {
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
         meta.getPersistentDataContainer().set(USES_KEY, PersistentDataType.INTEGER, maxUses);
-        applyLore(meta, maxUses);
+        InfiniteSupport.applyUsesLore(meta, LORE_INDEX_KEY, maxUses);
         item.setItemMeta(meta);
-    }
-
-    private static void applyLore(ItemMeta meta, int remaining) {
-        List<Component> lore = meta.lore() != null ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-        PersistentDataContainer pdc = meta.getPersistentDataContainer();
-
-        Component usesLine = MiniMessage.miniMessage()
-            .deserialize("<!italic><gray>Verwendungen: <white>" + remaining + "</white></gray>");
-
-        if (pdc.has(LORE_INDEX_KEY, PersistentDataType.INTEGER)) {
-            Integer idxBoxed = pdc.get(LORE_INDEX_KEY, PersistentDataType.INTEGER);
-            int idx = idxBoxed != null ? idxBoxed : -1;
-            if (idx >= 0 && idx < lore.size()) {
-                lore.set(idx, usesLine);
-            } else {
-                lore.add(usesLine);
-                pdc.set(LORE_INDEX_KEY, PersistentDataType.INTEGER, lore.size() - 1);
-            }
-        } else {
-            lore.add(usesLine);
-            pdc.set(LORE_INDEX_KEY, PersistentDataType.INTEGER, lore.size() - 1);
-        }
-
-        meta.lore(lore);
     }
 
     public static class InfiniteShearsListener implements Listener {
@@ -90,7 +66,7 @@ public record InfiniteShears(boolean enabled, int uses) {
             event.setCancelled(true);
             int newRemaining = remaining - 1;
             pdc.set(USES_KEY, PersistentDataType.INTEGER, newRemaining);
-            applyLore(meta, newRemaining);
+            InfiniteSupport.applyUsesLore(meta, LORE_INDEX_KEY, newRemaining);
             item.setItemMeta(meta);
         }
     }

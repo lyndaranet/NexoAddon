@@ -692,6 +692,7 @@ public class Mechanics {
         plugin.setLavaWalk(lavaWalk);
         registerListener(lavaWalk, plugin);
         registerListener(new SpecialSpongeListener(plugin), plugin);
+        registerListener(new ToolPlaceGuard(), plugin);
         registerListener(new ItemSealListener(), plugin);
         var builderWand = new BuilderWandListener();
         plugin.setBuilderWand(builderWand);

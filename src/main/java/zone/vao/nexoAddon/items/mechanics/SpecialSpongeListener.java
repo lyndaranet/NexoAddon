@@ -64,7 +64,7 @@ public final class SpecialSpongeListener implements Listener {
         this(new Access() {
             public String id(ItemStack item) { return NexoItems.idFromItem(item); }
             public SpecialSpongeMechanic mechanic(String id) { var m = plugin.getMechanics().get(id); return m == null ? null : m.getSpecialSpongeMechanic(); }
-            public Set<String> memberships(String id) { var m = plugin.getMechanics().get(id); return m == null ? Set.of() : m.getEquipmentSets(); }
+            public Set<String> memberships(String id) { return ItemMechanics.memberships(id); }
             public Object identity(ItemStack item) { return org.bukkit.craftbukkit.inventory.CraftItemStack.unwrap(item); }
             public int tick() { return Bukkit.getCurrentTick(); }
             public long now() { return System.currentTimeMillis(); }

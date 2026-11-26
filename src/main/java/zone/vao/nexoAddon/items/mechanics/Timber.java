@@ -148,7 +148,7 @@ public record Timber(int limit, int maxHeight, boolean toggleable, boolean break
                     continue;
                 }
 
-                for (Block relative : getAdjacentBlocks(current)) {
+                for (Block relative : zone.vao.nexoAddon.utils.BlockUtil.neighbourhood(current)) {
                     if (treeBlocks.size() >= mechanic.limit()) {
                         break;
                     }
@@ -253,22 +253,6 @@ public record Timber(int limit, int maxHeight, boolean toggleable, boolean break
             } else {
                 block.setType(Material.AIR);
             }
-        }
-
-        private static List<Block> getAdjacentBlocks(Block block) {
-            List<Block> adjacent = new ArrayList<>();
-            // Check all 6 directions + diagonals for logs (trees can grow diagonally)
-            for (int x = -1; x <= 1; x++) {
-                for (int y = -1; y <= 1; y++) {
-                    for (int z = -1; z <= 1; z++) {
-                        if (x == 0 && y == 0 && z == 0) {
-                            continue;
-                        }
-                        adjacent.add(block.getRelative(x, y, z));
-                    }
-                }
-            }
-            return adjacent;
         }
 
         private static boolean isUnbreakableBlock(Player player, Block block) {

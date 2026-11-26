@@ -82,10 +82,7 @@ public final class DamageGuardListener implements Listener, AutoCloseable {
             return mechanic == null ? null : mechanic.getDamageGuardMechanic();
         }, CraftItemStack::unwrap, (player, action) -> NexoAddon.getInstance().getFoliaLib().getScheduler()
             .runAtEntityLater(player, task -> action.run(), 1L), System::currentTimeMillis,
-            () -> ThreadLocalRandom.current().nextDouble(), id -> {
-                Mechanics mechanic = NexoAddon.getInstance().getMechanics().get(id);
-                return mechanic == null ? Set.of() : mechanic.getEquipmentSets();
-            }, (player, action) -> {
+            () -> ThreadLocalRandom.current().nextDouble(), ItemMechanics::memberships, (player, action) -> {
                 var task = NexoAddon.getInstance().getFoliaLib().getScheduler().runAtEntityTimer(player, action, 1L, 1L);
                 return task::cancel;
             });

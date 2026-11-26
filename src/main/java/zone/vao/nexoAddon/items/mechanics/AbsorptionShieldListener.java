@@ -31,11 +31,11 @@ public final class AbsorptionShieldListener implements Listener {
             Mechanics source = id == null ? null : plugin.getMechanics().get(id);
             AbsorptionShieldMechanic m = source == null ? null : source.getAbsorptionShieldMechanic();
             if (m == null || !EquipmentConditions.matches(player, m.slot(), physical, m.limits(), m.sets(), equipment,
-                itemId -> plugin.getMechanics().containsKey(itemId) ? plugin.getMechanics().get(itemId).getEquipmentSets() : java.util.Set.of())) continue;
+                ItemMechanics::memberships)) continue;
             var cooldown = PersistentCooldowns.key("absorption_shield", m.id());
             if (PersistentCooldowns.active(player, cooldown, System.currentTimeMillis())) return;
             var bound = EquipmentBinding.capture(player, physical, id, m.slot(), m.limits(), m.sets(), NexoItems::idFromItem,
-                CraftItemStack::unwrap, itemId -> plugin.getMechanics().containsKey(itemId) ? plugin.getMechanics().get(itemId).getEquipmentSets() : java.util.Set.of(),
+                CraftItemStack::unwrap, ItemMechanics::memberships,
                 () -> plugin.getMechanics().get(id) == source && source.getAbsorptionShieldMechanic() == m);
             if (shields.activate(player, "item:" + m.id(), m.shield(), bound) && m.cooldownSeconds() > 0) {
                 PersistentCooldowns.start(player, cooldown, System.currentTimeMillis() + m.cooldownSeconds() * 1000L);

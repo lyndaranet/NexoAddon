@@ -14,15 +14,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetEvaluator;
 import zone.vao.nexoAddon.items.mechanics.AreaPlantMechanic.PlantEntry;
 import zone.vao.nexoAddon.utils.BlockStateAccess;
 import zone.vao.nexoAddon.utils.PlacementSupport;
@@ -44,17 +41,8 @@ public final class AreaPlantListener implements Listener {
     }
     private record Cell(Block soil, Block above, Kind kind, boolean till) {}
 
-    static AreaPlantMechanic mechanic(ItemStack item) {
-        String id = item == null || item.getType().isAir() ? null : NexoItems.idFromItem(item);
-        Mechanics m = id == null ? null : NexoAddon.getInstance().getMechanics().get(id);
-        return m == null ? null : m.getAreaPlantMechanic();
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onPlace(BlockPlaceEvent event) {
-        if (mechanic(event.getItemInHand()) == null) return;
-        event.setBuild(false);
-        event.setCancelled(true);
+    static AreaPlantMechanic mechanic(final ItemStack item) {
+        return ItemMechanics.of(item, Mechanics::getAreaPlantMechanic);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -65,7 +53,7 @@ public final class AreaPlantListener implements Listener {
         ItemStack tool = player.getInventory().getItemInMainHand();
         AreaPlantMechanic cfg = mechanic(tool);
         Block clicked = event.getClickedBlock();
-        if (cfg == null || clicked == null || !allowed(player, cfg)) return;
+        if (cfg == null || clicked == null || !ToolSupport.allowed(player, cfg.limits(), cfg.sets())) return;
         String id = NexoItems.idFromItem(tool);
         Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(id);
         AreaHarvestMechanic harvest = mechanics == null ? null : mechanics.getAreaHarvestMechanic();
@@ -108,7 +96,7 @@ public final class AreaPlantListener implements Listener {
         if (result.isEmpty()) { cfg.messages().send(player, "no_soil", "area_plant.no_soil"); return; }
 
         event.setUseInteractedBlock(Event.Result.DENY);
-        charge(player, before, cfg, result.placedCount());
+        ToolSupport.charge(player, before, cfg.limits(), "plant".equals(cfg.usesPer()) ? result.placedCount() : 1);
         wear(player, cfg, tillKept);
         if (cfg.cooldownSeconds() > 0) PersistentCooldowns.start(player, cooldown, System.currentTimeMillis() + cfg.cooldownSeconds() * 1000L);
         effects(player, cfg, result);
@@ -195,19 +183,6 @@ public final class AreaPlantListener implements Listener {
 
     // ------------------------------------------------------------------ costs and effects
 
-    private static void charge(Player player, ItemStack before, AreaPlantMechanic cfg, int planted) {
-        if (!cfg.limits().hasUses()) return;
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        if (!hand.isSimilar(before)) return; // never write over a tool replaced by a callback
-        ItemStack charged = hand.clone();
-        int times = "plant".equals(cfg.usesPer()) ? planted : 1;
-        for (int i = 0; i < times; i++) {
-            var result = cfg.limits().tryUse(charged);
-            if (result == MechanicLimits.UseResult.EMPTY || result == MechanicLimits.UseResult.LAST_USE) break;
-        }
-        player.getInventory().setItemInMainHand(charged.getAmount() <= 0 ? null : charged);
-    }
-
     /** Hoe wear for tilled soil, only if the tool has durability. */
     private static void wear(Player player, AreaPlantMechanic cfg, int tilled) {
         ItemStack hand = player.getInventory().getItemInMainHand();
@@ -223,13 +198,5 @@ public final class AreaPlantListener implements Listener {
             for (int i = 0; i < result.placedCount(); i += step)
                 cfg.particle().spawn(player.getWorld(), result.placed().get(i).placement().block().getLocation().add(.5, .3, .5), 3, .25);
         }
-    }
-
-    private boolean allowed(Player player, AreaPlantMechanic cfg) {
-        return EquipmentConditions.matches(player, "mainhand", EquipmentSlot.HAND, cfg.limits(), cfg.sets(),
-            EquipmentSetEvaluator.snapshot(player, NexoItems::idFromItem), id -> {
-                Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-                return m == null ? Set.of() : m.getEquipmentSets();
-            });
     }
 }

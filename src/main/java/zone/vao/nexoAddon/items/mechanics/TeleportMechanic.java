@@ -53,7 +53,7 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
     }
 
     public record TeleportConditions(boolean requireSneaking, int requireHealthBelowPercent,
-                                     @Nullable String requirePermission, boolean requireLineOfSight) {
+                                     @Nullable String requirePermission, boolean requireLineOfSight) implements AbilityActions.Requirements {
     }
 
     public static class TeleportMechanicListener implements Listener {
@@ -112,9 +112,9 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
         private static void handleTeleport(Player player, TeleportMechanic mechanic, @Nullable String itemId) {
             UUID playerId = player.getUniqueId();
 
-            if (!conditionsMet(player, mechanic.conditions())) {
+            if (!AbilityActions.conditionsMet(player, mechanic.conditions())) {
                 NexoAddon.getInstance().getLogger().info("[teleport-debug] -> conditions NOT met");
-                actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
+                AbilityActions.actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
                 return;
             }
 
@@ -123,14 +123,14 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
                 NexoAddon.getInstance().getLogger().info("[teleport-debug] -> on cooldown " + remainingSeconds + "s");
-                actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
+                AbilityActions.actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
                 return;
             }
 
             Location origin = player.getLocation().clone();
             Location destination = computeDestination(player, mechanic);
             if (destination == null) {
-                actionBar(player, "<red>Kein Ziel gefunden.");
+                AbilityActions.actionBar(player, "<red>Kein Ziel gefunden.");
                 return;
             }
 
@@ -370,32 +370,6 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
                 NexoAddon.getInstance().getFoliaLib().getScheduler()
                     .runNextTick(t -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
             }
-        }
-
-        private static boolean conditionsMet(Player player, TeleportConditions c) {
-            if (c.requireSneaking() && !player.isSneaking()) {
-                return false;
-            }
-            if (c.requirePermission() != null && !c.requirePermission().isEmpty()
-                && !player.hasPermission(c.requirePermission())) {
-                return false;
-            }
-            if (c.requireHealthBelowPercent() < 100) {
-                double max = 20.0;
-                AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
-                if (maxHealth != null && maxHealth.getValue() > 0) {
-                    max = maxHealth.getValue();
-                }
-                double healthPercent = (player.getHealth() / max) * 100.0;
-                if (healthPercent > c.requireHealthBelowPercent()) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
         }
 
         @Nullable

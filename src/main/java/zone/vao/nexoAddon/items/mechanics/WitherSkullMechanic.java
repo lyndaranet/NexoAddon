@@ -54,7 +54,7 @@ public record WitherSkullMechanic(String trigger, boolean charged, int cooldownS
             long now = System.currentTimeMillis();
             long remaining = cooldowns.remainingMillisFor(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
-                actionBar(player, "<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!");
+                AbilityActions.actionBar(player, "<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!");
                 return;
             }
             if (mechanic.cooldownSeconds() > 0) {
@@ -84,10 +84,6 @@ public record WitherSkullMechanic(String trigger, boolean charged, int cooldownS
             skull.setDirection(direction);
             skull.setVelocity(direction.multiply(mechanic.velocity()));
             skull.setCharged(mechanic.charged());
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
         }
 
         @Nullable

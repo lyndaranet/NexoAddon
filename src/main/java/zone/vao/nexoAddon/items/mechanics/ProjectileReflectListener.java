@@ -53,10 +53,7 @@ public final class ProjectileReflectListener implements Listener, AutoCloseable 
         this(NexoItems::idFromItem, id -> {
             var m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getProjectileReflectMechanic();
-        }, id -> {
-            var m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        }, CraftItemStack::unwrap, TargetEffectAccess::mayAffect, Bukkit::getPlayer,
+        }, ItemMechanics::memberships, CraftItemStack::unwrap, TargetEffectAccess::mayAffect, Bukkit::getPlayer,
             ProjectileReflectListener::vanillaArrow, System::currentTimeMillis);
         if (NexoAddon.getInstance().getFoliaLib().isFolia()) {
             closed = true;

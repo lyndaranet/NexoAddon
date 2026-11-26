@@ -133,7 +133,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                 if (now - state.lastChargeRechargeTime >= mechanic.chargeRechargeSeconds() * 1000L) {
                     state.chargesRemaining++;
                     state.lastChargeRechargeTime = now;
-                    actionBar(player, "<gold>Charges: " + state.chargesRemaining + "/" + mechanic.charges());
+                    AbilityActions.actionBar(player, "<gold>Charges: " + state.chargesRemaining + "/" + mechanic.charges());
                 }
             }
         }
@@ -211,7 +211,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
             UUID id = player.getUniqueId();
 
             if (!conditionsMet(player, mechanic.conditions())) {
-                actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
+                AbilityActions.actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
                 return;
             }
 
@@ -229,14 +229,14 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                     long remainingMs = mechanic.chargeRechargeSeconds() * 1000L
                         - (now - state.lastChargeRechargeTime);
                     long remainingSeconds = Math.max(1, (remainingMs + 999) / 1000);
-                    actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
+                    AbilityActions.actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
                     return;
                 }
             } else {
                 long remainingMs = cooldowns.remainingMillisFor(id, itemId, mechanic.cooldownSeconds(), now);
                 if (remainingMs > 0) {
                     long remainingSeconds = (remainingMs + 999) / 1000;
-                    actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
+                    AbilityActions.actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
                     return;
                 }
             }
@@ -245,7 +245,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
             if (mechanic.charges() > 1) {
                 state.chargesRemaining--;
                 state.lastChargeRechargeTime = now;
-                actionBar(player, "<gold>Charges: " + state.chargesRemaining + "/" + mechanic.charges());
+                AbilityActions.actionBar(player, "<gold>Charges: " + state.chargesRemaining + "/" + mechanic.charges());
             } else if (mechanic.cooldownSeconds() > 0) {
                 cooldowns.start(id, itemId, now);
             }
@@ -262,7 +262,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
             }
 
             // 5. Self-effects on activation (before invincibility so recoil still lands).
-            applyAbilityEffects(player, mechanic.activateEffects());
+            AbilityActions.applyEffects(player, mechanic.activateEffects());
             if (mechanic.activateSelfDamage() > 0) {
                 player.damage(mechanic.activateSelfDamage());
             }
@@ -407,7 +407,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                 if (mechanic.impactDamage() > 0) {
                     entity.damage(mechanic.impactDamage(), player);
                 }
-                applyAbilityEffects(entity, mechanic.impactEffects());
+                AbilityActions.applyEffects(entity, mechanic.impactEffects());
             }
             spawnParticleEntries(loc, mechanic.impactParticles());
             if (mechanic.impactSound() != null) {
@@ -470,16 +470,6 @@ public record DashMechanic(String trigger, String mode, String direction, int co
             }
         }
 
-        private static void applyAbilityEffects(LivingEntity entity, List<AbilityEffect> effects) {
-            for (AbilityEffect effect : effects) {
-                if (effect.chance() < 1.0 && Math.random() >= effect.chance()) {
-                    continue;
-                }
-                entity.addPotionEffect(new PotionEffect(
-                    effect.type(), effect.durationSeconds() * 20, effect.amplifier()));
-            }
-        }
-
         // --- Particles -------------------------------------------------------
 
         private static void spawnTrailEntries(Location location, List<TrailEntry> entries) {
@@ -534,10 +524,6 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                 }
             }
             return true;
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
         }
 
         // --- Resolution ------------------------------------------------------

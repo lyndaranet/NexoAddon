@@ -69,9 +69,7 @@ public final class BleedingListener implements Listener, ConfirmedMeleeHits.Inte
     public BleedingListener(ConfirmedMeleeHits hits) {
         this(NexoItems::idFromItem, id -> {
             var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? null : m.getBleedingMechanic();
-        }, id -> {
-            var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? Set.of() : m.getEquipmentSets();
-        }, CraftItemStack::unwrap, (entity, action) -> {
+        }, ItemMechanics::memberships, CraftItemStack::unwrap, (entity, action) -> {
             var task = NexoAddon.getInstance().getFoliaLib().getScheduler().runAtEntityTimer(entity, action, 1L, 1L);
             return task::cancel;
         }, Bukkit::isOwnedByCurrentRegion, TargetEffectAccess::mayAffect, BleedingListener::hurt, System::currentTimeMillis,

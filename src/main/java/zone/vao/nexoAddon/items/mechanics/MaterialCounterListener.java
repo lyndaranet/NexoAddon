@@ -50,10 +50,7 @@ public final class MaterialCounterListener implements Listener, AutoCloseable {
         this(NexoItems::idFromItem, id -> {
             Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getMaterialCounterMechanic();
-        }, id -> {
-            Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        }, action -> Bukkit.getScheduler().runTaskLater(NexoAddon.getInstance(), action, 1L),
+        }, ItemMechanics::memberships, action -> Bukkit.getScheduler().runTaskLater(NexoAddon.getInstance(), action, 1L),
             Bukkit::getOnlinePlayers, MaterialCounterListener::name, Bukkit::getCurrentTick);
         reconciliation = Bukkit.getScheduler().runTaskTimer(NexoAddon.getInstance(), this::reconcile, 20L, 20L);
     }

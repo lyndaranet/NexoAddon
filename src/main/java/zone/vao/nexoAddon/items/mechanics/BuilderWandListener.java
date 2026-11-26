@@ -11,7 +11,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -21,8 +20,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetEvaluator;
 import zone.vao.nexoAddon.utils.Messages;
 import zone.vao.nexoAddon.utils.PlacementSupport;
 import zone.vao.nexoAddon.utils.StatusLore;
@@ -61,18 +58,8 @@ public final class BuilderWandListener implements Listener {
         undo.clear();
     }
 
-    static BuilderWandMechanic mechanic(ItemStack item) {
-        String id = item == null || item.getType().isAir() ? null : NexoItems.idFromItem(item);
-        Mechanics m = id == null ? null : NexoAddon.getInstance().getMechanics().get(id);
-        return m == null ? null : m.getBuilderWandMechanic();
-    }
-
-    /** The wand is a tool, never a block. Cancelled first so no other plugin ever sees a placement. */
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onPlace(BlockPlaceEvent event) {
-        if (mechanic(event.getItemInHand()) == null) return;
-        event.setBuild(false);
-        event.setCancelled(true);
+    static BuilderWandMechanic mechanic(final ItemStack item) {
+        return ItemMechanics.of(item, Mechanics::getBuilderWandMechanic);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -81,7 +68,7 @@ public final class BuilderWandListener implements Listener {
         Player player = event.getPlayer();
         ItemStack wand = player.getInventory().getItemInMainHand();
         BuilderWandMechanic cfg = mechanic(wand);
-        if (cfg == null || !allowed(player, cfg)) return;
+        if (cfg == null || !ToolSupport.allowed(player, cfg.limits(), cfg.sets())) return;
         String id = NexoItems.idFromItem(wand);
         Action action = event.getAction();
         boolean sneaking = player.isSneaking();
@@ -102,14 +89,6 @@ public final class BuilderWandListener implements Listener {
             case "shift_left_click" -> sneaking;
             default -> false;
         };
-    }
-
-    private boolean allowed(Player player, BuilderWandMechanic cfg) {
-        return EquipmentConditions.matches(player, "mainhand", EquipmentSlot.HAND, cfg.limits(), cfg.sets(),
-            EquipmentSetEvaluator.snapshot(player, NexoItems::idFromItem), id -> {
-                Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-                return m == null ? Set.of() : m.getEquipmentSets();
-            });
     }
 
     // ------------------------------------------------------------------ modes
@@ -176,7 +155,7 @@ public final class BuilderWandListener implements Listener {
             return;
         }
         event.setUseInteractedBlock(Event.Result.DENY);
-        charge(player, before, cfg, result.placedCount());
+        ToolSupport.charge(player, before, cfg.limits(), "block".equals(cfg.usesPer()) ? result.placedCount() : 1);
         if (cfg.cooldownSeconds() > 0) PersistentCooldowns.start(player, cooldown, System.currentTimeMillis() + cfg.cooldownSeconds() * 1000L);
         if (cfg.undoSeconds() > 0) undo.put(player.getUniqueId(), new Undo(System.currentTimeMillis() + cfg.undoSeconds() * 1000L, result.placed()));
         effects(player, cfg, result);
@@ -185,19 +164,6 @@ public final class BuilderWandListener implements Listener {
         else cfg.messages().send(player, "placed", "builder_wand.placed", result.placedCount());
         ItemStack hand = player.getInventory().getItemInMainHand();
         if (cfg.modeLore() != null && !hand.getType().isAir() && mechanic(hand) == cfg) { writeMode(player, hand, cfg, currentMode(hand, cfg)); player.getInventory().setItemInMainHand(hand); }
-    }
-
-    private void charge(Player player, ItemStack before, BuilderWandMechanic cfg, int placed) {
-        if (!cfg.limits().hasUses()) return;
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        if (!hand.isSimilar(before)) return; // a callback replaced the tool: never write over it
-        ItemStack charged = hand.clone();
-        int times = "block".equals(cfg.usesPer()) ? placed : 1;
-        for (int i = 0; i < times; i++) {
-            var result = cfg.limits().tryUse(charged);
-            if (result == MechanicLimits.UseResult.EMPTY || result == MechanicLimits.UseResult.LAST_USE) break;
-        }
-        player.getInventory().setItemInMainHand(charged.getAmount() <= 0 ? null : charged);
     }
 
     private static void effects(Player player, BuilderWandMechanic cfg, PlacementResult result) {

@@ -11,15 +11,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetEvaluator;
 import zone.vao.nexoAddon.items.mechanics.PaletteSource.Candidate;
 import zone.vao.nexoAddon.utils.PlacementSupport;
 import zone.vao.nexoAddon.utils.placement.*;
@@ -35,17 +32,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class RandomPlaceListener implements Listener {
     private final Map<UUID, BlockRef> last = new ConcurrentHashMap<>();
 
-    static RandomPlaceMechanic mechanic(ItemStack item) {
-        String id = item == null || item.getType().isAir() ? null : NexoItems.idFromItem(item);
-        Mechanics m = id == null ? null : NexoAddon.getInstance().getMechanics().get(id);
-        return m == null ? null : m.getRandomPlaceMechanic();
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onPlace(BlockPlaceEvent event) {
-        if (mechanic(event.getItemInHand()) == null) return;
-        event.setBuild(false);
-        event.setCancelled(true);
+    static RandomPlaceMechanic mechanic(final ItemStack item) {
+        return ItemMechanics.of(item, Mechanics::getRandomPlaceMechanic);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -56,7 +44,7 @@ public final class RandomPlaceListener implements Listener {
         ItemStack tool = player.getInventory().getItemInMainHand();
         RandomPlaceMechanic cfg = mechanic(tool);
         Block clicked = event.getClickedBlock();
-        if (cfg == null || clicked == null || !allowed(player, cfg)) return;
+        if (cfg == null || clicked == null || !ToolSupport.allowed(player, cfg.limits(), cfg.sets())) return;
         event.setUseItemInHand(Event.Result.DENY); // the dice is a tool, never a block
         if (clicked.getType().isInteractable() && !player.isSneaking()) return; // like a normal block: open it instead
         String id = NexoItems.idFromItem(tool);
@@ -85,7 +73,7 @@ public final class RandomPlaceListener implements Listener {
 
         event.setUseInteractedBlock(Event.Result.DENY);
         last.put(player.getUniqueId(), ref);
-        charge(player, before, cfg);
+        ToolSupport.charge(player, before, cfg.limits(), 1);
         if (cfg.cooldownSeconds() > 0) PersistentCooldowns.start(player, cooldown, System.currentTimeMillis() + cfg.cooldownSeconds() * 1000L);
         player.swingMainHand();
         sound(cfg, target, ref);
@@ -102,15 +90,6 @@ public final class RandomPlaceListener implements Listener {
         return candidates.get(candidates.size() - 1).ref();
     }
 
-    private static void charge(Player player, ItemStack before, RandomPlaceMechanic cfg) {
-        if (!cfg.limits().hasUses()) return;
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        if (!hand.isSimilar(before)) return; // never write over a tool replaced by a callback
-        ItemStack charged = hand.clone();
-        cfg.limits().tryUse(charged);
-        player.getInventory().setItemInMainHand(charged.getAmount() <= 0 ? null : charged);
-    }
-
     private static void sound(RandomPlaceMechanic cfg, Block target, BlockRef ref) {
         Location at = target.getLocation().add(.5, .5, .5);
         if (cfg.sound() != null) target.getWorld().playSound(at, cfg.sound(), 1f, 1f);
@@ -120,14 +99,6 @@ public final class RandomPlaceListener implements Listener {
     /** MiniMessage text for the chosen block: a client-side translatable name for Vanilla, the ID for Nexo. */
     static String display(BlockRef ref) {
         return ref.isNexo() ? ref.nexoId() : "<lang:" + ref.material().translationKey() + ">";
-    }
-
-    private boolean allowed(Player player, RandomPlaceMechanic cfg) {
-        return EquipmentConditions.matches(player, "mainhand", EquipmentSlot.HAND, cfg.limits(), cfg.sets(),
-            EquipmentSetEvaluator.snapshot(player, NexoItems::idFromItem), id -> {
-                Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-                return m == null ? Set.of() : m.getEquipmentSets();
-            });
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) { last.remove(event.getPlayer().getUniqueId()); }

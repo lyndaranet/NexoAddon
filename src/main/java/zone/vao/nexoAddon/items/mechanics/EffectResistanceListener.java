@@ -33,10 +33,7 @@ public final class EffectResistanceListener implements Listener {
         this(NexoItems::idFromItem, id -> {
             Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getEffectResistanceMechanic();
-        }, id -> {
-            Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        }, PotionApplications::nativeApply);
+        }, ItemMechanics::memberships, PotionApplications::nativeApply);
     }
 
     EffectResistanceListener(Function<ItemStack, String> itemId, Function<String, EffectResistanceMechanic> mechanics,

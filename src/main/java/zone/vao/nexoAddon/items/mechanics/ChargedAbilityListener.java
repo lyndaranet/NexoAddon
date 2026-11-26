@@ -60,10 +60,7 @@ public final class ChargedAbilityListener implements Listener, AutoCloseable {
         this(NexoItems::idFromItem, id -> {
             Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
             return m == null ? null : m.getChargedAbilityMechanic();
-        }, id -> {
-            Mechanics m = NexoAddon.getInstance().getMechanics().get(id);
-            return m == null ? Set.of() : m.getEquipmentSets();
-        }, block -> {
+        }, ItemMechanics::memberships, block -> {
             var custom = NexoBlocks.customBlockMechanic(block);
             return custom == null ? null : custom.getItemID();
         }, (player, action) -> {

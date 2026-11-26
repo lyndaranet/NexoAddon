@@ -43,7 +43,7 @@ public final class AreaHarvestListener implements Listener {
             public String itemId(ItemStack item) { return NexoItems.idFromItem(item); }
             private Mechanics source(String id) { return NexoAddon.getInstance().getMechanics().get(id); }
             public AreaHarvestMechanic mechanic(String id) { var m = source(id); return m == null ? null : m.getAreaHarvestMechanic(); }
-            public Set<String> memberships(String id) { var m = source(id); return m == null ? Set.of() : m.getEquipmentSets(); }
+            public Set<String> memberships(String id) { return ItemMechanics.memberships(id); }
             public Object identity(ItemStack item) { return CraftItemStack.unwrap(item); }
             public boolean owns(World world, int x, int z) {
                 return world.isChunkLoaded(x >> 4, z >> 4) && Bukkit.isOwnedByCurrentRegion(world, x >> 4, z >> 4);

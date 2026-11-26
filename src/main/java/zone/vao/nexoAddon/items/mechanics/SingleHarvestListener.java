@@ -48,7 +48,7 @@ public final class SingleHarvestListener implements Listener, AutoCloseable {
         this(new Access() {
             public String itemId(ItemStack stack) { return NexoItems.idFromItem(stack); }
             public AutoReplantMechanic mechanic(String id) { var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? null : m.getAutoReplantMechanic(); }
-            public Set<String> memberships(String id) { var m = NexoAddon.getInstance().getMechanics().get(id); return m == null ? Set.of() : m.getEquipmentSets(); }
+            public Set<String> memberships(String id) { return ItemMechanics.memberships(id); }
             public boolean owns(Block block) { return PlacementSupport.ownedAndLoaded(block); }
             public boolean vanilla(Block block) { return !TemporaryBlocks.isTemporary(block) && PlacementSupport.vanilla(block); }
             public void later(Player player, Runnable task) { NexoAddon.getInstance().getFoliaLib().getScheduler().runAtEntityLater(player, task, 1L); }

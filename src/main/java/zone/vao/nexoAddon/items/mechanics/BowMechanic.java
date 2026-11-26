@@ -171,11 +171,11 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
             Location loc = event.getEntity().getLocation();
             World world = loc.getWorld();
             if (event.getEntity() instanceof LivingEntity target) {
-                applyEffects(target, p.hitEffects());
+                AbilityActions.applyEffects(target, p.hitEffects());
                 if (p.hitFireDuration() > 0) {
                     target.setFireTicks(p.hitFireDuration() * 20);
                 }
-                runHitCommands(player, target, p.hitCommands());
+                AbilityActions.runCommands(player, target, p.hitCommands());
             }
             spawnParticles(loc, p.hitParticles());
             if (p.hitSound() != null && world != null) {
@@ -299,7 +299,7 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
                             if (entity.getUniqueId().equals(player.getUniqueId())) {
                                 continue;
                             }
-                            damageEntity(player, entity, damage);
+                            AbilityActions.damageEntity(player, entity, damage);
                         }
                     }
                 }
@@ -380,31 +380,7 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
                 if (shooter != null && entity.getUniqueId().equals(shooter.getUniqueId())) {
                     continue;
                 }
-                damageEntity(shooter, entity, damage);
-            }
-        }
-
-        private static void damageEntity(@Nullable Player shooter, LivingEntity entity, double amount) {
-            if (amount <= 0) {
-                return;
-            }
-            if (shooter != null) {
-                if (!ProtectionLib.canInteract(shooter, entity.getLocation())) {
-                    return;
-                }
-                entity.damage(amount, shooter);
-            } else {
-                entity.damage(amount);
-            }
-        }
-
-        private static void applyEffects(LivingEntity entity, List<AbilityEffect> effects) {
-            for (AbilityEffect effect : effects) {
-                if (effect.chance() < 1.0 && Math.random() >= effect.chance()) {
-                    continue;
-                }
-                entity.addPotionEffect(new PotionEffect(
-                    effect.type(), effect.durationSeconds() * 20, effect.amplifier()));
+                AbilityActions.damageEntity(shooter, entity, damage);
             }
         }
 
@@ -416,19 +392,6 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
             for (TrailEntry entry : particles) {
                 double off = entry.offset();
                 world.spawnParticle(entry.particle(), loc, entry.count(), off, off, off, 0.0);
-            }
-        }
-
-        private static void runHitCommands(Player player, LivingEntity target, List<String> commands) {
-            if (commands.isEmpty()) {
-                return;
-            }
-            String name = player.getName();
-            String targetName = target.getName();
-            for (String raw : commands) {
-                String command = raw.replace("{player}", name).replace("{target}", targetName);
-                NexoAddon.getInstance().getFoliaLib().getScheduler()
-                    .runNextTick(t -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
             }
         }
 

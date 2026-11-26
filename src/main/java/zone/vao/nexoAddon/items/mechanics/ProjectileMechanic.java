@@ -65,7 +65,7 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
     }
 
     public record ProjectileConditions(boolean requireSneaking, int requireHealthBelowPercent,
-                                       @Nullable String requirePermission) {
+                                       @Nullable String requirePermission) implements AbilityActions.Requirements {
     }
 
     /** Mutable in-flight state for a single launched projectile. */
@@ -206,8 +206,8 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
             Location start, Vector direction) {
             UUID playerId = player.getUniqueId();
 
-            if (!conditionsMet(player, mechanic.conditions())) {
-                actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
+            if (!AbilityActions.conditionsMet(player, mechanic.conditions())) {
+                AbilityActions.actionBar(player, "<red>Du kannst das gerade nicht benutzen.");
                 return;
             }
 
@@ -215,7 +215,7 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
             long remainingMs = cooldowns.remainingMillisFor(playerId, itemId, mechanic.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
-                actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
+                AbilityActions.actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
                 return;
             }
 
@@ -405,8 +405,8 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
             }
 
             if (target != null) {
-                damageEntity(shooter, target, mechanic.damage());
-                applyEffects(target, mechanic.effects());
+                AbilityActions.damageEntity(shooter, target, mechanic.damage());
+                AbilityActions.applyEffects(target, mechanic.effects());
                 if (mechanic.knockback() > 0) {
                     Vector kb = target.getLocation().toVector().subtract(impact.toVector());
                     if (kb.lengthSquared() > 1.0e-6) {
@@ -423,26 +423,12 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
                     if (entity.getUniqueId().equals(proj.shooterUUID)) {
                         continue;
                     }
-                    damageEntity(shooter, entity, mechanic.explosionDamage());
-                    applyEffects(entity, mechanic.explosionEffects());
+                    AbilityActions.damageEntity(shooter, entity, mechanic.explosionDamage());
+                    AbilityActions.applyEffects(entity, mechanic.explosionEffects());
                 }
                 if (mechanic.explosionParticle() != null) {
                     world.spawnParticle(mechanic.explosionParticle(), impact, 1, 0.0, 0.0, 0.0, 0.0);
                 }
-            }
-        }
-
-        private static void damageEntity(@Nullable Player shooter, LivingEntity entity, double amount) {
-            if (amount <= 0) {
-                return;
-            }
-            if (shooter != null) {
-                if (!ProtectionLib.canInteract(shooter, entity.getLocation())) {
-                    return;
-                }
-                entity.damage(amount, shooter);
-            } else {
-                entity.damage(amount);
             }
         }
 
@@ -460,16 +446,6 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
         }
 
         // --- Shared helpers --------------------------------------------------
-
-        private static void applyEffects(LivingEntity entity, List<AbilityEffect> effects) {
-            for (AbilityEffect effect : effects) {
-                if (effect.chance() < 1.0 && Math.random() >= effect.chance()) {
-                    continue;
-                }
-                entity.addPotionEffect(new PotionEffect(
-                    effect.type(), effect.durationSeconds() * 20, effect.amplifier()));
-            }
-        }
 
         private static void runCommands(@Nullable Player player, LivingEntity target, List<String> commands) {
             if (commands.isEmpty()) {
@@ -498,32 +474,6 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
                 NexoAddon.getInstance().getFoliaLib().getScheduler()
                     .runNextTick(t -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
             }
-        }
-
-        private static boolean conditionsMet(Player player, ProjectileConditions c) {
-            if (c.requireSneaking() && !player.isSneaking()) {
-                return false;
-            }
-            if (c.requirePermission() != null && !c.requirePermission().isEmpty()
-                && !player.hasPermission(c.requirePermission())) {
-                return false;
-            }
-            if (c.requireHealthBelowPercent() < 100) {
-                double max = 20.0;
-                AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
-                if (maxHealth != null && maxHealth.getValue() > 0) {
-                    max = maxHealth.getValue();
-                }
-                double healthPercent = (player.getHealth() / max) * 100.0;
-                if (healthPercent > c.requireHealthBelowPercent()) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        private static void actionBar(Player player, String miniMessage) {
-            player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
         }
 
         @Nullable
