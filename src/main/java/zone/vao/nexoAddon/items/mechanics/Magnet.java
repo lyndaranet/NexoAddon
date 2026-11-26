@@ -136,6 +136,10 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
             new BukkitRunnable() {
                 @Override
                 public void run() {
+                    // Ohne geladenes Magnet-Item gibt es nichts zu suchen.
+                    if (NexoAddon.getInstance().getMechanics().values().stream().noneMatch(m -> m.getMagnet() != null)) {
+                        return;
+                    }
                     for (Player player : NexoAddon.getInstance().getServer().getOnlinePlayers()) {
                         if (player.isDead()) {
                             continue;
@@ -143,7 +147,8 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
 
                         // Ganzes Inventar nach aktivem Magnet-Item durchsuchen
                         for (ItemStack invItem : player.getInventory().getContents()) {
-                            if (invItem == null) {
+                            // Ein Nexo-Item trägt seine ID in der ItemMeta; Stacks ohne Meta scheiden sofort aus.
+                            if (invItem == null || !invItem.hasItemMeta()) {
                                 continue;
                             }
 

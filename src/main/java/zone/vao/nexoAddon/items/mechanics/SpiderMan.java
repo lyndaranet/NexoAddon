@@ -58,13 +58,19 @@ public record SpiderMan(boolean enabled,
                         if (player.getGameMode() == GameMode.CREATIVE
                             || player.getGameMode() == GameMode.SPECTATOR) continue;
 
+                        // Geklettert wird nur beim Schleichen; sonst entfällt die Suche über Hände und Rüstung.
+                        if (!player.isSneaking()) {
+                            clearClimbing(player);
+                            continue;
+                        }
+
                         SpiderMan mechanic = findMechanic(player);
                         if (mechanic == null || !mechanic.enabled() || !mechanic.wallClimbEnabled()) {
                             clearClimbing(player);
                             continue;
                         }
 
-                        if (player.isSneaking() && isAgainstWall(player)) {
+                        if (isAgainstWall(player)) {
                             if (!climbingPlayers.contains(player.getUniqueId())) {
                                 climbingPlayers.add(player.getUniqueId());
                                 player.setAllowFlight(true);
