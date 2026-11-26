@@ -52,7 +52,7 @@ public record WitherSkullMechanic(String trigger, boolean charged, int cooldownS
             UUID id = player.getUniqueId();
             String itemId = NexoItems.idFromItem(event.getItem());
             long now = System.currentTimeMillis();
-            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingMillisFor(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 actionBar(player, "<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!");
                 return;

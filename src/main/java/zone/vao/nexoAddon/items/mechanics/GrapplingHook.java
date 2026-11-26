@@ -66,7 +66,7 @@ public record GrapplingHook(boolean enabled, int maxDistance, double pullSpeed, 
 
             // Check cooldown
             long now = System.currentTimeMillis();
-            long remainingMs = cooldowns.remainingSeconds(uid, nexoItemId, hook.cooldown(), now);
+            long remainingMs = cooldowns.remainingMillisFor(uid, nexoItemId, hook.cooldown(), now);
             if (remainingMs > 0) {
                 if (hook.cooldownMessage() != null && !hook.cooldownMessage().isEmpty()) {
                     player.sendMessage(miniMessage.deserialize(
@@ -95,8 +95,8 @@ public record GrapplingHook(boolean enabled, int maxDistance, double pullSpeed, 
                 player.setAllowFlight(true);
             }
 
-            if (hook.durabilityCost() > 0 && item.getType().getMaxDurability() > 0) {
-                applyDurability(item, hook.durabilityCost(), player);
+            if (hook.durabilityCost() > 0 && ItemDurability.max(item) > 0) {
+                ItemDurability.wearMainHand(player, item, hook.durabilityCost());
             }
 
             startPull(player, anchor, hook);
@@ -232,21 +232,6 @@ public record GrapplingHook(boolean enabled, int maxDistance, double pullSpeed, 
             } catch (IllegalArgumentException e) {
                 NexoAddon.getInstance().getLogger()
                     .warning("Invalid sound for GrapplingHook: " + hook.soundType());
-            }
-        }
-
-        private void applyDurability(ItemStack item, int amount, Player player) {
-            if (item.getItemMeta() == null) return;
-            var meta = item.getItemMeta();
-            if (meta.isUnbreakable()) return;
-            if (!(meta instanceof org.bukkit.inventory.meta.Damageable damageable)) return;
-            int newDamage = damageable.getDamage() + amount;
-            if (newDamage >= item.getType().getMaxDurability()) {
-                player.getInventory().setItemInMainHand(null);
-                player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-            } else {
-                damageable.setDamage(newDamage);
-                item.setItemMeta(meta);
             }
         }
     }

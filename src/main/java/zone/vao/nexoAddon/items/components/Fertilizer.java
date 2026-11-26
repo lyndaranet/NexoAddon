@@ -57,7 +57,7 @@ public record Fertilizer(int growthSpeedup, List<String> usableOn, int cooldown)
       int cooldown = component.getFertilizer().cooldown;
       if (cooldown > 0) {
         long now = System.currentTimeMillis();
-        if (cooldowns.remainingSeconds(player.getUniqueId(), itemId, cooldown, now) > 0) {
+        if (cooldowns.remainingMillisFor(player.getUniqueId(), itemId, cooldown, now) > 0) {
           return;
         }
       }
@@ -113,7 +113,7 @@ public record Fertilizer(int growthSpeedup, List<String> usableOn, int cooldown)
       int cooldown = component.getFertilizer().cooldown;
       if (cooldown > 0) {
         long now = System.currentTimeMillis();
-        if (cooldowns.remainingSeconds(player.getUniqueId(), itemId, cooldown, now) > 0) {
+        if (cooldowns.remainingMillisFor(player.getUniqueId(), itemId, cooldown, now) > 0) {
           return;
         }
       }

@@ -58,7 +58,7 @@ public record ThorMechanic(String trigger, int lightningBoltsAmount, double rand
             UUID id = player.getUniqueId();
             long now = System.currentTimeMillis();
             String itemId = NexoItems.idFromItem(event.getItem());
-            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingMillisFor(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 actionBar(player, "<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!");
                 return;

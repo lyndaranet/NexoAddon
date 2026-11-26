@@ -63,7 +63,7 @@ public record Dash(double power, double verticalBoost, int cooldown, boolean req
             UUID playerId = player.getUniqueId();
             long currentTime = System.currentTimeMillis();
 
-            long remainingMs = cooldowns.remainingSeconds(playerId, nexoItemId, dash.cooldown(), currentTime);
+            long remainingMs = cooldowns.remainingMillisFor(playerId, nexoItemId, dash.cooldown(), currentTime);
             if (remainingMs > 0) {
                 if (dash.cooldownMessage() != null && !dash.cooldownMessage().isEmpty()) {
                     String message = dash.cooldownMessage()
@@ -80,8 +80,8 @@ public record Dash(double power, double verticalBoost, int cooldown, boolean req
             executeDash(player, dash);
 
             // Apply durability cost if applicable
-            if (dash.durabilityCost() > 0 && item.getType().getMaxDurability() > 0) {
-                applyDurability(item, dash.durabilityCost(), player);
+            if (dash.durabilityCost() > 0 && ItemDurability.max(item) > 0) {
+                ItemDurability.wearMainHand(player, item, dash.durabilityCost());
             }
 
             // Set cooldown
@@ -151,36 +151,6 @@ public record Dash(double power, double verticalBoost, int cooldown, boolean req
             } catch (IllegalArgumentException e) {
                 NexoAddon.getInstance().getLogger().warning(
                     "Invalid particle type for Dash mechanic: " + dash.particleType());
-            }
-        }
-
-        private void applyDurability(ItemStack item, int amount, Player player) {
-            if (item.getItemMeta() == null) {
-                return;
-            }
-
-            var meta = item.getItemMeta();
-
-            // Check if item is unbreakable
-            if (meta.isUnbreakable()) {
-                return;
-            }
-
-            // Get current damage
-            if (!(meta instanceof org.bukkit.inventory.meta.Damageable damageable)) {
-                return;
-            }
-
-            int newDamage = damageable.getDamage() + amount;
-            int maxDurability = item.getType().getMaxDurability();
-
-            // Check if item should break
-            if (newDamage >= maxDurability) {
-                player.getInventory().setItemInMainHand(null);
-                player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-            } else {
-                damageable.setDamage(newDamage);
-                item.setItemMeta(meta);
             }
         }
 

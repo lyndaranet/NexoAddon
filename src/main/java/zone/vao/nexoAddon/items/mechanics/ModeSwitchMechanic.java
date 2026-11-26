@@ -141,7 +141,7 @@ public record ModeSwitchMechanic(String trigger, int cooldownSeconds, List<Mode>
             UUID id = player.getUniqueId();
             String itemId = NexoItems.idFromItem(item);
             long now = System.currentTimeMillis();
-            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingMillisFor(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 player.sendActionBar(MiniMessage.miniMessage()
                     .deserialize("<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!"));

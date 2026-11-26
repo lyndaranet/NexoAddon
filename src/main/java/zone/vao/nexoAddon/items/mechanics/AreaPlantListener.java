@@ -211,7 +211,7 @@ public final class AreaPlantListener implements Listener {
     /** Hoe wear for tilled soil, only if the tool has durability. */
     private static void wear(Player player, AreaPlantMechanic cfg, int tilled) {
         ItemStack hand = player.getInventory().getItemInMainHand();
-        if (tilled <= 0 || cfg.tillDurability() <= 0 || hand.getType().isAir() || TargetFilter.maxDurability(hand) <= 0) return;
+        if (tilled <= 0 || cfg.tillDurability() <= 0 || hand.getType().isAir() || ItemDurability.max(hand) <= 0) return;
         hand.damage(tilled * cfg.tillDurability(), player);
     }
 

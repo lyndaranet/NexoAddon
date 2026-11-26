@@ -1,6 +1,7 @@
 package zone.vao.nexoAddon.utils.placement;
 
 import org.bukkit.block.BlockState;
+import org.bukkit.block.data.BlockData;
 
 import java.util.List;
 
@@ -8,7 +9,8 @@ import java.util.List;
 public record PlacementResult(List<PlacedBlock> placed, List<Skipped> skipped) {
     public enum Reason { OUT_OF_WORLD, NOT_LOADED, OCCUPIED, ENTITY_IN_WAY, PROTECTED, BLOCK_DENIED, NO_MATERIAL, UNSUPPORTED, CANCELLED, FAILED }
 
-    public record PlacedBlock(Placement placement, BlockState before) {}
+    /** {@code after} is the block data right after the whole placement, the reference for undo. */
+    public record PlacedBlock(Placement placement, BlockState before, BlockData after) {}
     public record Skipped(Placement placement, Reason reason) {}
 
     public int placedCount() { return placed.size(); }

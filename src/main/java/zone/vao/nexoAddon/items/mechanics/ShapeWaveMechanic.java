@@ -151,7 +151,7 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
                 }
 
                 long now = System.currentTimeMillis();
-                long remainingMs = cooldowns.remainingSeconds(playerId, itemId, mechanic.cooldownSeconds(), now);
+                long remainingMs = cooldowns.remainingMillisFor(playerId, itemId, mechanic.cooldownSeconds(), now);
                 if (remainingMs > 0) {
                     long remainingSeconds = (remainingMs + 999) / 1000;
                     actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");

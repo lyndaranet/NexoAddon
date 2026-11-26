@@ -119,7 +119,7 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
             }
 
             long now = System.currentTimeMillis();
-            long remainingMs = cooldowns.remainingSeconds(playerId, itemId, mechanic.cooldownSeconds(), now);
+            long remainingMs = cooldowns.remainingMillisFor(playerId, itemId, mechanic.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
                 NexoAddon.getInstance().getLogger().info("[teleport-debug] -> on cooldown " + remainingSeconds + "s");

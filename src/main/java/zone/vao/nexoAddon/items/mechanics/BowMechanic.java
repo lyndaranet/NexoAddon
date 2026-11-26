@@ -245,7 +245,7 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
             }
 
             long now = System.currentTimeMillis();
-            long remainingMs = cooldowns.remainingSeconds(player.getUniqueId(), id, shot.cooldownSeconds(), now);
+            long remainingMs = cooldowns.remainingMillisFor(player.getUniqueId(), id, shot.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
                 String message = shot.cooldownMessage().replace("{remaining}", String.valueOf(remainingSeconds));

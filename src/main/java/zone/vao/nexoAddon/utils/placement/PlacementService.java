@@ -10,6 +10,7 @@ import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.block.data.Waterlogged;
+import org.bukkit.block.data.type.Leaves;
 import org.bukkit.block.data.type.Stairs;
 import org.bukkit.block.data.type.Wall;
 import org.bukkit.entity.*;
@@ -98,10 +99,12 @@ public final class PlacementService {
                 skipped.add(new Skipped(placement, Reason.FAILED));
                 break;
             }
-            placed.add(new PlacedBlock(placement, before));
+            placed.add(new PlacedBlock(placement, before, null));
             CoreProtectLog.placed(player, placement);
             JobMark.mark(placement.block());
         }
+        // Snapshot after the batch: later placements may still have changed connections of earlier ones.
+        placed.replaceAll(p -> new PlacedBlock(p.placement(), p.before(), p.placement().block().getBlockData()));
         return new PlacementResult(placed, skipped);
     }
 
@@ -114,7 +117,7 @@ public final class PlacementService {
         for (int i = blocks.size() - 1; i >= 0; i--) {
             PlacedBlock placed = blocks.get(i);
             Block block = placed.placement().block();
-            if (!PlacementSupport.ownedAndLoaded(block) || !unchanged(placed.placement()) || !BlockStateAccess.mayModify(player, List.of(block))) continue;
+            if (!PlacementSupport.ownedAndLoaded(block) || !unchanged(placed) || !BlockStateAccess.mayModify(player, List.of(block))) continue;
             BlockData removedData = block.getBlockData();
             boolean nexo = placed.placement().data() == null;
             if (nexo) { if (!NexoBlocks.remove(block.getLocation())) continue; }
@@ -247,13 +250,20 @@ public final class PlacementService {
         before.update(true, false);
     }
 
-    private static boolean unchanged(Placement placement) {
+    /**
+     * Whether the block still is what was placed. The block data must match, so a slab completed to a double slab is
+     * kept; only blocks whose data changes on its own (connections, stair shape, leaf distance) compare the type.
+     */
+    private static boolean unchanged(PlacedBlock placed) {
+        Placement placement = placed.placement();
         Block block = placement.block();
         if (placement.data() == null) {
             var mechanic = NexoBlocks.customBlockMechanic(block);
             return mechanic != null && placement.cost().nexoId().equals(mechanic.getItemID());
         }
-        return block.getType() == placement.data().getMaterial();
+        BlockData now = block.getBlockData();
+        if (shaped(placed.after()) || placed.after() instanceof Leaves) return now.getMaterial() == placed.after().getMaterial();
+        return now.equals(placed.after());
     }
 
     // ------------------------------------------------------------------ optional integrations

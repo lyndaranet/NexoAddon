@@ -233,7 +233,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                     return;
                 }
             } else {
-                long remainingMs = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
+                long remainingMs = cooldowns.remainingMillisFor(id, itemId, mechanic.cooldownSeconds(), now);
                 if (remainingMs > 0) {
                     long remainingSeconds = (remainingMs + 999) / 1000;
                     actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");

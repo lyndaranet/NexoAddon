@@ -110,7 +110,7 @@ public record ConsumableMechanic(String trigger, int cooldownSeconds, boolean co
 
             String itemId = NexoItems.idFromItem(item);
             long now = System.currentTimeMillis();
-            long remainingMs = cooldowns.remainingSeconds(
+            long remainingMs = cooldowns.remainingMillisFor(
                 player.getUniqueId(), itemId, mechanic.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;

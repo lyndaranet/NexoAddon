@@ -125,7 +125,7 @@ public record GlassBreaker(List<Material> glassTypes, List<String> nexoGlassType
             event.setInstaBreak(true);
 
             // Apply durability cost
-            if (glassBreaker.durabilityCost() > 0 && tool.getItemMeta() instanceof Damageable damageable) {
+            if (glassBreaker.durabilityCost() > 0 && tool.getItemMeta() instanceof Damageable) {
                 // Check if tool has Unbreaking enchantment
                 int unbreakingLevel = tool.getEnchantmentLevel(Enchantment.UNBREAKING);
                 boolean shouldDamage = true;
@@ -138,15 +138,7 @@ public record GlassBreaker(List<Material> glassTypes, List<String> nexoGlassType
                 }
 
                 if (shouldDamage) {
-                    int newDamage = damageable.getDamage() + glassBreaker.durabilityCost();
-                    if (newDamage >= tool.getType().getMaxDurability()) {
-                        // Tool breaks
-                        player.getInventory().setItemInMainHand(null);
-                        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-                    } else {
-                        damageable.setDamage(newDamage);
-                        tool.setItemMeta(damageable);
-                    }
+                    ItemDurability.wearMainHand(player, tool, glassBreaker.durabilityCost());
                 }
             }
         }

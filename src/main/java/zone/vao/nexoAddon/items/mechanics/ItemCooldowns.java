@@ -46,8 +46,8 @@ public final class ItemCooldowns {
         return remaining;
     }
 
-    /** Wie {@link #remainingMillis}, aber mit Sekunden-Cooldown aus der Config. */
-    public long remainingSeconds(
+    /** Wie {@link #remainingMillis}, aber mit dem Sekunden-Cooldown aus der Config; das Ergebnis sind Millisekunden. */
+    public long remainingMillisFor(
         final UUID player, @Nullable final String itemId, final int cooldownSeconds, final long now) {
         return remainingMillis(player, itemId, cooldownSeconds * 1000L, now);
     }

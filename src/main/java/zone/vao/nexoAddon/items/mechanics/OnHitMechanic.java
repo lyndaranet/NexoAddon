@@ -63,7 +63,7 @@ public record OnHitMechanic(List<OnHitEffect> effects, int cooldownSeconds, @Nul
             // Cooldown is per-player: while active, the hit deals normal damage but applies no effects
             UUID playerId = player.getUniqueId();
             long now = System.currentTimeMillis();
-            if (cooldowns.remainingSeconds(playerId, nexoItemId, onHit.cooldownSeconds(), now) > 0) {
+            if (cooldowns.remainingMillisFor(playerId, nexoItemId, onHit.cooldownSeconds(), now) > 0) {
                 return;
             }
 

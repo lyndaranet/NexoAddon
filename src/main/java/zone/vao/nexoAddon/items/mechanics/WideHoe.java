@@ -144,18 +144,11 @@ public record WideHoe(int radius, boolean switchable, boolean tillGrass, int dur
          * Applies durability. Returns false if the tool broke.
          */
         private boolean applyDurability(Player player, ItemStack tool, int amount) {
-            if (!(tool.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable damageable)) {
-                return true;
-            }
-
-            int newDamage = damageable.getDamage() + amount;
-            if (newDamage >= tool.getType().getMaxDurability()) {
+            if (ItemDurability.damage(tool, amount) == ItemDurability.Outcome.BROKEN) {
                 player.getInventory().setItemInMainHand(null);
                 player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
                 return false;
             }
-            damageable.setDamage(newDamage);
-            tool.setItemMeta(damageable);
             return true;
         }
 

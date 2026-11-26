@@ -104,7 +104,7 @@ public record BlockTriggerLaunchMechanic(int activationCooldownSeconds, int dura
                 return; // already active — let it expire naturally
             }
             String itemId = NexoItems.idFromItem(event.getItem());
-            long remainingMs = cooldowns.remainingSeconds(id, itemId, mechanic.activationCooldownSeconds(), now);
+            long remainingMs = cooldowns.remainingMillisFor(id, itemId, mechanic.activationCooldownSeconds(), now);
             if (remainingMs > 0) {
                 if (mechanic.showActionBar()) {
                     long remaining = (remainingMs + 999) / 1000;

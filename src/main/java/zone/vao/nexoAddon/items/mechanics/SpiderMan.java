@@ -125,7 +125,7 @@ public record SpiderMan(boolean enabled,
 
             // Check cooldown
             long now = System.currentTimeMillis();
-            long remainingMs = webCooldowns.remainingSeconds(uid, nexoItemId, spiderMan.webCooldown(), now);
+            long remainingMs = webCooldowns.remainingMillisFor(uid, nexoItemId, spiderMan.webCooldown(), now);
             if (remainingMs > 0) {
                 if (spiderMan.cooldownMessage() != null && !spiderMan.cooldownMessage().isEmpty()) {
                     player.sendMessage(miniMessage.deserialize(
@@ -153,8 +153,8 @@ public record SpiderMan(boolean enabled,
                 player.setAllowFlight(true);
             }
 
-            if (spiderMan.durabilityCost() > 0 && item.getType().getMaxDurability() > 0) {
-                applyDurability(item, spiderMan.durabilityCost(), player);
+            if (spiderMan.durabilityCost() > 0 && ItemDurability.max(item) > 0) {
+                ItemDurability.wearMainHand(player, item, spiderMan.durabilityCost());
             }
 
             startSwing(player, target, spiderMan);
@@ -298,21 +298,6 @@ public record SpiderMan(boolean enabled,
                 player.getWorld().playSound(player.getLocation(), sound, spiderMan.soundVolume(), spiderMan.soundPitch());
             } catch (IllegalArgumentException e) {
                 NexoAddon.getInstance().getLogger().warning("Invalid sound for SpiderMan: " + spiderMan.soundType());
-            }
-        }
-
-        private void applyDurability(ItemStack item, int amount, Player player) {
-            if (item.getItemMeta() == null) return;
-            var meta = item.getItemMeta();
-            if (meta.isUnbreakable()) return;
-            if (!(meta instanceof org.bukkit.inventory.meta.Damageable damageable)) return;
-            int newDamage = damageable.getDamage() + amount;
-            if (newDamage >= item.getType().getMaxDurability()) {
-                player.getInventory().setItemInMainHand(null);
-                player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0f, 1.0f);
-            } else {
-                damageable.setDamage(newDamage);
-                item.setItemMeta(meta);
             }
         }
     }

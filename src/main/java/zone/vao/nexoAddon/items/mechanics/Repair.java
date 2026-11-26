@@ -139,7 +139,7 @@ public record Repair(double ratio, int fixedAmount, List<Material> materials, Li
         if (repair.limits().tryUse(used) == MechanicLimits.UseResult.EMPTY) return Attempt.failed(Result.EMPTY);
       } else {
         // Explicit uses replace the legacy one durability point / one item charge.
-        int maxDurability = maxDurability(used);
+        int maxDurability = ItemDurability.max(used);
         if (maxDurability > 0) updateCursorItemWithDurability(used, maxDurability);
         else reduceCursorItemAmount(used);
       }
@@ -148,12 +148,7 @@ public record Repair(double ratio, int fixedAmount, List<Material> materials, Li
 
     private static boolean isDamagedEquipment(ItemStack item) {
       return item != null && item.getType() != Material.AIR && item.getAmount() > 0
-          && item.getItemMeta() instanceof Damageable meta && meta.getDamage() > 0 && maxDurability(item) > 0;
-    }
-
-    private static int maxDurability(ItemStack item) {
-      if (item.getItemMeta() instanceof Damageable meta && meta.hasMaxDamage()) return meta.getMaxDamage();
-      return item.getType().getMaxDurability();
+          && item.getItemMeta() instanceof Damageable meta && meta.getDamage() > 0 && ItemDurability.max(item) > 0;
     }
 
     private static void updateCursorItemWithDurability(ItemStack cursorItem, int maxDurability) {

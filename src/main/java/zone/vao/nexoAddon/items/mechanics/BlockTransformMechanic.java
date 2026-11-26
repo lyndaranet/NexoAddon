@@ -142,7 +142,7 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
 
             String itemId = NexoItems.idFromItem(item);
             long now = System.currentTimeMillis();
-            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingMillisFor(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 event.setCancelled(true);
                 event.setUseItemInHand(Event.Result.DENY);

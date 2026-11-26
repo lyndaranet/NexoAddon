@@ -3,7 +3,6 @@ package zone.vao.nexoAddon.items.mechanics;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.Damageable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +22,7 @@ final class TargetFilter {
             String name = item.getType().name();
             return switch (this) {
                 case ANY -> true;
-                case DAMAGEABLE -> maxDurability(item) > 0;
+                case DAMAGEABLE -> ItemDurability.max(item) > 0;
                 case TOOLS -> name.endsWith("_PICKAXE") || name.endsWith("_AXE") || name.endsWith("_SHOVEL") || name.endsWith("_HOE")
                     || Set3.TOOLS.contains(item.getType());
                 case WEAPONS -> name.endsWith("_SWORD") || name.endsWith("_AXE") || Set3.WEAPONS.contains(item.getType());
@@ -95,10 +94,5 @@ final class TargetFilter {
     private static Category category(String text) {
         try { return Category.valueOf(text.toUpperCase(Locale.ROOT)); }
         catch (IllegalArgumentException error) { return null; }
-    }
-
-    static int maxDurability(ItemStack item) {
-        if (item.getItemMeta() instanceof Damageable meta && meta.hasMaxDamage()) return meta.getMaxDamage();
-        return item.getType().getMaxDurability();
     }
 }

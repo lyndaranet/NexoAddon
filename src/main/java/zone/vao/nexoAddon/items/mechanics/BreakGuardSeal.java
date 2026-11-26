@@ -21,7 +21,7 @@ public final class BreakGuardSeal implements SealType, Listener {
 
     @Override public String id() { return ID; }
     @Override public Set<String> ownKeys() { return Set.of("leave_durability"); }
-    @Override public boolean canTarget(ItemStack target) { return TargetFilter.maxDurability(target) > 0 && target.getItemMeta() instanceof Damageable; }
+    @Override public boolean canTarget(ItemStack target) { return ItemDurability.max(target) > 0 && target.getItemMeta() instanceof Damageable; }
     @Override public String loreKey() { return "item_seal.lore_break_guard"; }
     @Override public String triggeredKey() { return "item_seal.triggered_break_guard"; }
     @Override public Listener listener() { return this; }
@@ -37,7 +37,7 @@ public final class BreakGuardSeal implements SealType, Listener {
     public void onDamage(PlayerItemDamageEvent event) {
         ItemStack item = event.getItem();
         if (SealData.charges(item, ID) <= 0 || !(item.getItemMeta() instanceof Damageable meta)) return;
-        int max = TargetFilter.maxDurability(item);
+        int max = ItemDurability.max(item);
         if (max <= 0) return;
         Player player = event.getPlayer();
         ItemSealMechanic rules = SealData.rules(SealData.source(item, ID), ID);
