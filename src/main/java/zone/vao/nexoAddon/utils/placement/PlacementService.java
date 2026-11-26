@@ -31,6 +31,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.BoundingBox;
+import org.jspecify.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.mechanics.TemporaryBlocks;
 import zone.vao.nexoAddon.utils.BlockStateAccess;
@@ -109,7 +110,7 @@ public final class PlacementService {
                 skipped.add(new Skipped(placement, Reason.FAILED));
                 break;
             }
-            placed.add(new PlacedBlock(placement, before, null));
+            placed.add(new PlacedBlock(placement, before, placement.block().getBlockData()));
             CoreProtectLog.placed(player, placement);
             JobMark.mark(placement.block());
         }
@@ -141,7 +142,7 @@ public final class PlacementService {
 
     // ------------------------------------------------------------------ checks
 
-    private static Reason check(Player player, Placement placement, PlacementOptions options) {
+    private static @Nullable Reason check(Player player, Placement placement, PlacementOptions options) {
         Block block = placement.block();
         var world = block.getWorld();
         if (world != player.getWorld() || block.getY() < world.getMinHeight() || block.getY() >= world.getMaxHeight()

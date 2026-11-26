@@ -6,7 +6,7 @@ import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What a placement costs in the inventory: a plain Vanilla item (no item metadata) or an exact Nexo item ID.

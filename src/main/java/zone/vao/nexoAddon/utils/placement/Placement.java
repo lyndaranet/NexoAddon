@@ -2,7 +2,7 @@ package zone.vao.nexoAddon.utils.placement;
 
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One planned block: the position, what it costs ({@code cost}: item taken from the inventory) and what is placed

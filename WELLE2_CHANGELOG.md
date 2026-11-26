@@ -9,3 +9,9 @@ Added
 Changed
 * Special Sponge and Area Harvest: The right-click conflict checks now also reject Builder Wand, Random Place and (for Special Sponge) Area Plant on the same item.
 * Area Harvest and Auto Replant documentation: Added a cross reference to Area Plant.
+* Durability: Dash, Glass Breaker, Grappling Hook, Spider Man and Wide Hoe now respect an item's own maximum durability and leave unbreakable or non-damageable items untouched.
+* Builder Wand undo: Blocks that were modified after placing, such as completed double slabs, are no longer removed.
+* Performance: Magnet and wall climbing skip needless inventory lookups, and block auras run on a single synchronous timer.
+* Internal cleanup: Duplicate helper code merged, unused classes removed, imports and indentation unified.
+Removed
+* Unused code: Two classes and two methods without any caller.

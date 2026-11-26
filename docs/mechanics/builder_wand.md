@@ -75,6 +75,7 @@ Vollständig mit Testitems: [BUILDER_WAND_CONFIG_EXAMPLE.yml](../../src/main/res
 - **Kosten:** Nutzungen und Cooldown werden nur nach erfolgreichem Setzen abgebucht. Ist nichts setzbar, gibt es eine Meldung und keine Kosten. Bei `uses_per: block` wird die Zahl der Plätze auf die verbleibenden Nutzungen begrenzt.
 - **Interaktive Blöcke:** Truhen, Türen usw. öffnen sich nicht, wenn der Stab etwas setzt. Wird nichts gesetzt, gilt das normale Verhalten. Quellblöcke aus der Denylist (z. B. eine Truhe) lösen nichts aus.
 - **Rechtsklick-Konflikte:** `builder_wand` kann nicht mit `random_place`, `area_plant`, `special_sponge`, `area_harvest`, `growth`, `block_transform`, `block_state`, `temporary_blocks`, `infinite*`, `consumable`, `inventory_transform`, `container_sort` oder `mob_capture` am selben Item stehen. Der Loader warnt und lädt `builder_wand` nicht.
+- **Undo prüft den BlockState:** Ein veränderter Block (z. B. zur Doppelstufe ergänzt) bleibt stehen. Bei Blöcken, deren Zustand sich von selbst ändert (Zäune, Mauern, Scheiben, Treppenform, Laub), zählt nur der Typ.
 - **Undo:** Der letzte Vorgang pro Spieler liegt nur im Arbeitsspeicher und verfällt bei Logout, Reload und Neustart.
 - **Preview:** Zeigt geplante Positionen ohne Schutz- oder Materialprüfung; gesetzt wird nur, was der PlacementService freigibt.
 - **Nexo-Blöcke:** Mit `allow_nexo_blocks: true` kann auch `nexo:<id>` als angeklickter Block dienen; abgebucht wird exakt das Nexo-Item mit dieser ID.
