@@ -29,10 +29,8 @@ import zone.vao.nexoAddon.items.mechanics.ProjectileMechanic.TrailEntry;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -70,7 +68,7 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
 
     public static class ShapeWaveMechanicListener implements Listener {
 
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
         // Guards against the on_hit trigger re-entering itself when it damages its own targets.
         private static final Set<UUID> processing = new HashSet<>();
 
@@ -110,7 +108,8 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
             }
 
             Location origin = player.getEyeLocation().clone();
-            handleActivation(player, mechanic, origin, player.getEyeLocation().getDirection());
+            handleActivation(player, mechanic, NexoItems.idFromItem(event.getItem()),
+                origin, player.getEyeLocation().getDirection());
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -128,13 +127,14 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
             // The shape originates at the struck entity, cast in the player's look direction.
             Location origin = hit.getLocation().clone();
             origin.setY(hit.getEyeLocation().getY());
-            handleActivation(player, mechanic, origin, player.getEyeLocation().getDirection());
+            handleActivation(player, mechanic, NexoItems.idFromItem(player.getEquipment().getItemInMainHand()),
+                origin, player.getEyeLocation().getDirection());
         }
 
         // --- Core ------------------------------------------------------------
 
-        private static void handleActivation(Player player, ShapeWaveMechanic mechanic, Location origin,
-            Vector direction) {
+        private static void handleActivation(Player player, ShapeWaveMechanic mechanic, @Nullable String itemId,
+            Location origin, Vector direction) {
             UUID playerId = player.getUniqueId();
             if (!processing.add(playerId)) {
                 return;
@@ -151,7 +151,7 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
                 }
 
                 long now = System.currentTimeMillis();
-                long remainingMs = remainingCooldown(playerId, mechanic.cooldownSeconds(), now);
+                long remainingMs = cooldowns.remainingSeconds(playerId, itemId, mechanic.cooldownSeconds(), now);
                 if (remainingMs > 0) {
                     long remainingSeconds = (remainingMs + 999) / 1000;
                     actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
@@ -183,7 +183,7 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
                 spawnFill(world, origin, lookDir, mechanic);
 
                 if (mechanic.cooldownSeconds() > 0) {
-                    cooldowns.put(playerId, now);
+                    cooldowns.start(playerId, itemId, now);
                 }
             } finally {
                 processing.remove(playerId);
@@ -540,19 +540,6 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
                 }
             }
             return true;
-        }
-
-        private static long remainingCooldown(UUID playerId, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) {
-                return 0;
-            }
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse == null) {
-                return 0;
-            }
-            long elapsed = now - lastUse;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         private static void actionBar(Player player, String miniMessage) {

@@ -84,7 +84,7 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
         /** arrow entity UUIDs that should explode on impact (special explosive_arrow shot). */
         private static final Set<UUID> explosiveArrows = new HashSet<>();
         /** per-player special shot cooldown timestamps. */
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         private static final double CLUSTER_ARROW_SPEED = 2.5;
         private static final double LIGHTNING_BASE_DAMAGE = 5.0;
@@ -245,7 +245,7 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
             }
 
             long now = System.currentTimeMillis();
-            long remainingMs = remainingCooldown(player.getUniqueId(), shot.cooldownSeconds(), now);
+            long remainingMs = cooldowns.remainingSeconds(player.getUniqueId(), id, shot.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
                 String message = shot.cooldownMessage().replace("{remaining}", String.valueOf(remainingSeconds));
@@ -264,7 +264,7 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
                 // Stop the bow from also starting to draw a normal arrow.
                 event.setCancelled(true);
                 if (shot.cooldownSeconds() > 0) {
-                    cooldowns.put(player.getUniqueId(), now);
+                    cooldowns.start(player.getUniqueId(), id, now);
                 }
             }
         }
@@ -458,19 +458,6 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
             return player.getInventory().contains(Material.ARROW)
                 || player.getInventory().contains(Material.SPECTRAL_ARROW)
                 || player.getInventory().contains(Material.TIPPED_ARROW);
-        }
-
-        private static long remainingCooldown(UUID playerId, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) {
-                return 0;
-            }
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse == null) {
-                return 0;
-            }
-            long elapsed = now - lastUse;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         @Nullable

@@ -17,9 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 public record OnHitMechanic(List<OnHitEffect> effects, int cooldownSeconds, @Nullable Particle particles) {
@@ -29,7 +27,7 @@ public record OnHitMechanic(List<OnHitEffect> effects, int cooldownSeconds, @Nul
 
     public static class OnHitMechanicListener implements Listener {
 
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onEntityDamage(EntityDamageByEntityEvent event) {
@@ -65,8 +63,7 @@ public record OnHitMechanic(List<OnHitEffect> effects, int cooldownSeconds, @Nul
             // Cooldown is per-player: while active, the hit deals normal damage but applies no effects
             UUID playerId = player.getUniqueId();
             long now = System.currentTimeMillis();
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse != null && (now - lastUse) < onHit.cooldownSeconds() * 1000L) {
+            if (cooldowns.remainingSeconds(playerId, nexoItemId, onHit.cooldownSeconds(), now) > 0) {
                 return;
             }
 
@@ -80,7 +77,7 @@ public record OnHitMechanic(List<OnHitEffect> effects, int cooldownSeconds, @Nul
                 target.getWorld().spawnParticle(onHit.particles(), loc, 15, 0.3, 0.5, 0.3, 0.0);
             }
 
-            cooldowns.put(playerId, now);
+            cooldowns.start(playerId, nexoItemId, now);
         }
     }
 }

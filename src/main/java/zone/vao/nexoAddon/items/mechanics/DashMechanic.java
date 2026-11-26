@@ -98,7 +98,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
         private static final Map<UUID, DashState> playerStates = new ConcurrentHashMap<>();
         private static final Map<UUID, List<WrappedTask>> activeTasks = new ConcurrentHashMap<>();
         // Classic single-cooldown timestamps (used when charges <= 1).
-        private static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
         private static boolean rechargeTaskStarted = false;
 
         // --- Tasks -----------------------------------------------------------
@@ -169,7 +169,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                 }
             }
 
-            handleActivation(player, mechanic);
+            handleActivation(player, mechanic, NexoItems.idFromItem(event.getItem()));
         }
 
         @EventHandler
@@ -188,7 +188,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
             // Swallow the vanilla flight toggle and dash instead.
             event.setCancelled(true);
             player.setFlying(false);
-            handleActivation(player, mechanic);
+            handleActivation(player, mechanic, resolveHeldId(player));
         }
 
         @EventHandler
@@ -207,7 +207,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
 
         // --- Activation ------------------------------------------------------
 
-        private static void handleActivation(Player player, DashMechanic mechanic) {
+        private static void handleActivation(Player player, DashMechanic mechanic, @Nullable String itemId) {
             UUID id = player.getUniqueId();
 
             if (!conditionsMet(player, mechanic.conditions())) {
@@ -233,7 +233,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                     return;
                 }
             } else {
-                long remainingMs = remainingCooldown(id, mechanic.cooldownSeconds(), now);
+                long remainingMs = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
                 if (remainingMs > 0) {
                     long remainingSeconds = (remainingMs + 999) / 1000;
                     actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
@@ -247,7 +247,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                 state.lastChargeRechargeTime = now;
                 actionBar(player, "<gold>Charges: " + state.chargesRemaining + "/" + mechanic.charges());
             } else if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(id, now);
+                cooldowns.start(id, itemId, now);
             }
 
             // 3. Snapshot the player's flight state so we can restore it exactly afterwards.
@@ -536,19 +536,6 @@ public record DashMechanic(String trigger, String mode, String direction, int co
             return true;
         }
 
-        private static long remainingCooldown(UUID playerId, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) {
-                return 0;
-            }
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse == null) {
-                return 0;
-            }
-            long elapsed = now - lastUse;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
-        }
-
         private static void actionBar(Player player, String miniMessage) {
             player.sendActionBar(MiniMessage.miniMessage().deserialize(miniMessage));
         }
@@ -576,6 +563,15 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                 return mainHand;
             }
             return resolve(player.getInventory().getItemInOffHand());
+        }
+
+        /** Nexo-ID des Items, das {@link #resolveHeld} liefert (Haupthand vor Nebenhand). */
+        @Nullable
+        private static String resolveHeldId(Player player) {
+            ItemStack mainHand = player.getInventory().getItemInMainHand();
+            return resolve(mainHand) != null
+                ? NexoItems.idFromItem(mainHand)
+                : NexoItems.idFromItem(player.getInventory().getItemInOffHand());
         }
     }
 }

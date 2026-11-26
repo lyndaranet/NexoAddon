@@ -91,7 +91,7 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
 
     public static class ProjectileMechanicListener implements Listener {
 
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
         private static final Map<UUID, List<ActiveProjectile>> activeProjectiles = new HashMap<>();
         private static boolean taskStarted = false;
 
@@ -145,7 +145,8 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
             }
 
             Location start = player.getEyeLocation().clone();
-            handleFire(player, mechanic, start, player.getEyeLocation().getDirection());
+            handleFire(player, mechanic, NexoItems.idFromItem(event.getItem()),
+                start, player.getEyeLocation().getDirection());
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -163,7 +164,8 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
             // Fire from the struck entity's location, travelling in the player's look direction.
             Location start = hit.getLocation().clone();
             start.setY(hit.getEyeLocation().getY());
-            handleFire(player, mechanic, start, player.getEyeLocation().getDirection());
+            handleFire(player, mechanic, NexoItems.idFromItem(player.getEquipment().getItemInMainHand()),
+                start, player.getEyeLocation().getDirection());
         }
 
         @EventHandler
@@ -200,7 +202,8 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
             }
         }
 
-        private static void handleFire(Player player, ProjectileMechanic mechanic, Location start, Vector direction) {
+        private static void handleFire(Player player, ProjectileMechanic mechanic, @Nullable String itemId,
+            Location start, Vector direction) {
             UUID playerId = player.getUniqueId();
 
             if (!conditionsMet(player, mechanic.conditions())) {
@@ -209,7 +212,7 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
             }
 
             long now = System.currentTimeMillis();
-            long remainingMs = remainingCooldown(playerId, mechanic.cooldownSeconds(), now);
+            long remainingMs = cooldowns.remainingSeconds(playerId, itemId, mechanic.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
                 actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
@@ -235,7 +238,7 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
             }
 
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(playerId, now);
+                cooldowns.start(playerId, itemId, now);
             }
         }
 
@@ -517,19 +520,6 @@ public record ProjectileMechanic(String trigger, int cooldownSeconds, double ran
                 }
             }
             return true;
-        }
-
-        private static long remainingCooldown(UUID playerId, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) {
-                return 0;
-            }
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse == null) {
-                return 0;
-            }
-            long elapsed = now - lastUse;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         private static void actionBar(Player player, String miniMessage) {

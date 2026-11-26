@@ -18,8 +18,6 @@ import org.bukkit.util.Vector;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 public record Dash(double power, double verticalBoost, int cooldown, boolean requireSneaking,
@@ -28,7 +26,7 @@ public record Dash(double power, double verticalBoost, int cooldown, boolean req
 
     public static class DashListener implements Listener {
         private static final NamespacedKey COOLDOWN_KEY = new NamespacedKey(NexoAddon.getInstance(), "dash_cooldown");
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
         private static final MiniMessage miniMessage = MiniMessage.miniMessage();
 
         @EventHandler
@@ -65,19 +63,14 @@ public record Dash(double power, double verticalBoost, int cooldown, boolean req
             UUID playerId = player.getUniqueId();
             long currentTime = System.currentTimeMillis();
 
-            if (cooldowns.containsKey(playerId)) {
-                long lastUse = cooldowns.get(playerId);
-                long timePassed = (currentTime - lastUse) / 1000;
-                long timeLeft = dash.cooldown() - timePassed;
-
-                if (timeLeft > 0) {
-                    if (dash.cooldownMessage() != null && !dash.cooldownMessage().isEmpty()) {
-                        String message = dash.cooldownMessage()
-                            .replace("{time}", String.valueOf(timeLeft));
-                        player.sendMessage(miniMessage.deserialize(message));
-                    }
-                    return;
+            long remainingMs = cooldowns.remainingSeconds(playerId, nexoItemId, dash.cooldown(), currentTime);
+            if (remainingMs > 0) {
+                if (dash.cooldownMessage() != null && !dash.cooldownMessage().isEmpty()) {
+                    String message = dash.cooldownMessage()
+                        .replace("{time}", String.valueOf((remainingMs + 999) / 1000));
+                    player.sendMessage(miniMessage.deserialize(message));
                 }
+                return;
             }
 
             // Cancel event to prevent other interactions
@@ -92,7 +85,7 @@ public record Dash(double power, double verticalBoost, int cooldown, boolean req
             }
 
             // Set cooldown
-            cooldowns.put(playerId, currentTime);
+            cooldowns.start(playerId, nexoItemId, currentTime);
         }
 
         private void executeDash(Player player, Dash dash) {
@@ -196,9 +189,7 @@ public record Dash(double power, double verticalBoost, int cooldown, boolean req
             new BukkitRunnable() {
                 @Override
                 public void run() {
-                    long currentTime = System.currentTimeMillis();
-                    cooldowns.entrySet().removeIf(entry ->
-                        (currentTime - entry.getValue()) / 1000 > 3600); // Remove after 1 hour
+                    cooldowns.purgeOlderThan(System.currentTimeMillis(), 3_600_000L); // Remove after 1 hour
                 }
             }.runTaskTimer(NexoAddon.getInstance(), 0L, 12000L); // Every 10 minutes
         }

@@ -20,9 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Ruft beim Rechtsklick Blitzschläge an der Stelle hervor, auf die der Spieler blickt.
@@ -36,7 +34,7 @@ public record ThorMechanic(String trigger, int lightningBoltsAmount, double rand
     public static final String TRIGGER_RIGHT_CLICK = "right_click";
 
     public static class ThorMechanicListener implements Listener {
-        private static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         @EventHandler
         public void onInteract(PlayerInteractEvent event) {
@@ -59,13 +57,14 @@ public record ThorMechanic(String trigger, int lightningBoltsAmount, double rand
 
             UUID id = player.getUniqueId();
             long now = System.currentTimeMillis();
-            long remaining = remainingCooldown(id, mechanic.cooldownSeconds(), now);
+            String itemId = NexoItems.idFromItem(event.getItem());
+            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 actionBar(player, "<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!");
                 return;
             }
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(id, now);
+                cooldowns.start(id, itemId, now);
             }
 
             Location target = result.getHitBlock().getLocation().add(0.5, 1.0, 0.5);
@@ -74,7 +73,7 @@ public record ThorMechanic(String trigger, int lightningBoltsAmount, double rand
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
-            cooldowns.remove(event.getPlayer().getUniqueId());
+            cooldowns.clear(event.getPlayer().getUniqueId());
         }
 
         private void strike(Location target, ThorMechanic mechanic) {
@@ -98,15 +97,6 @@ public record ThorMechanic(String trigger, int lightningBoltsAmount, double rand
             if (mechanic.sound() != null) {
                 world.playSound(target, mechanic.sound(), 1.0f, 1.0f);
             }
-        }
-
-        private static long remainingCooldown(UUID id, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) return 0;
-            Long last = cooldowns.get(id);
-            if (last == null) return 0;
-            long elapsed = now - last;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         private static void actionBar(Player player, String miniMessage) {

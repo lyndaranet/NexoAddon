@@ -103,7 +103,7 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
     }
 
     public static class BlockTransformMechanicListener implements Listener {
-        private static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
         private static final Map<UUID, Integer> lastHandledTick = new ConcurrentHashMap<>();
         // HIGH wie WideHoe: Pre-Cancelled-Block-Interaktionen (z. B. durch WideHoe) werden übersprungen.
         @EventHandler(priority = EventPriority.HIGH)
@@ -140,8 +140,9 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
             // requires erst bei passendem Ziel prüfen, sonst käme die Meldung bei jedem Rechtsklick
             if (!mechanic.limits().isAllowedFor(player)) return;
 
+            String itemId = NexoItems.idFromItem(item);
             long now = System.currentTimeMillis();
-            long remaining = remainingCooldown(id, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 event.setCancelled(true);
                 event.setUseItemInHand(Event.Result.DENY);
@@ -170,7 +171,6 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
             // Alles läuft synchron in diesem Handler (Nexo entfernt/platziert in 1.22.0-dev.7 ohne Tick-Abstand,
             // siehe Doku): zwischen Klick und Buchung können Slotwechsel, Drop oder Logout nicht dazwischenkommen.
             int slot = player.getInventory().getHeldItemSlot();
-            String itemId = NexoItems.idFromItem(item);
             int changed = 0;
             for (Block block : targets) {
                 Transform transform = mechanic.find(block);
@@ -192,7 +192,7 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
                     + player.getName() + " changed during the transform - no use deducted");
             }
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(id, now);
+                cooldowns.start(id, itemId, now);
             }
             if (mechanic.sound() != null) {
                 origin.getWorld().playSound(origin.getLocation().add(0.5, 0.5, 0.5), mechanic.sound(), 1.0f, 1.0f);
@@ -201,7 +201,7 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
-            cooldowns.remove(event.getPlayer().getUniqueId());
+            cooldowns.clear(event.getPlayer().getUniqueId());
             lastHandledTick.remove(event.getPlayer().getUniqueId());
         }
 
@@ -336,15 +336,6 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
         private static double reach(Player player) {
             AttributeInstance range = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
             return range != null ? range.getValue() : 4.5;
-        }
-
-        private static long remainingCooldown(UUID id, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) return 0;
-            Long last = cooldowns.get(id);
-            if (last == null) return 0;
-            long total = cooldownSeconds * 1000L;
-            long elapsed = now - last;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         @Nullable

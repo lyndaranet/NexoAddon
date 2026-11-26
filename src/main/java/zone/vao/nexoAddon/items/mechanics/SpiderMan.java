@@ -42,7 +42,7 @@ public record SpiderMan(boolean enabled,
     };
 
     public static class SpiderManListener implements Listener {
-        private static final Map<UUID, Long> webCooldowns = new HashMap<>();
+        private static final ItemCooldowns webCooldowns = new ItemCooldowns();
         private static final Map<UUID, BukkitRunnable> activeSwings = new HashMap<>();
         // Tracks players currently wall-climbing (flight was granted by us)
         private static final Set<UUID> climbingPlayers = new HashSet<>();
@@ -125,15 +125,13 @@ public record SpiderMan(boolean enabled,
 
             // Check cooldown
             long now = System.currentTimeMillis();
-            if (webCooldowns.containsKey(uid)) {
-                long left = spiderMan.webCooldown() - (now - webCooldowns.get(uid)) / 1000;
-                if (left > 0) {
-                    if (spiderMan.cooldownMessage() != null && !spiderMan.cooldownMessage().isEmpty()) {
-                        player.sendMessage(miniMessage.deserialize(
-                            spiderMan.cooldownMessage().replace("{time}", String.valueOf(left))));
-                    }
-                    return;
+            long remainingMs = webCooldowns.remainingSeconds(uid, nexoItemId, spiderMan.webCooldown(), now);
+            if (remainingMs > 0) {
+                if (spiderMan.cooldownMessage() != null && !spiderMan.cooldownMessage().isEmpty()) {
+                    player.sendMessage(miniMessage.deserialize(
+                        spiderMan.cooldownMessage().replace("{time}", String.valueOf((remainingMs + 999) / 1000))));
                 }
+                return;
             }
 
             // Raycast for target
@@ -146,7 +144,7 @@ public record SpiderMan(boolean enabled,
             Location target = result.getHitBlock().getLocation().add(0.5, 0.5, 0.5);
 
             event.setCancelled(true);
-            webCooldowns.put(uid, now);
+            webCooldowns.start(uid, nexoItemId, now);
 
             playSound(player, spiderMan);
             drawWebLine(player, spiderMan, target);

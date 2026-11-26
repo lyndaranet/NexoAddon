@@ -19,9 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Feuert beim Rechtsklick einen einzelnen Wither-Schädel in Blickrichtung ab.
@@ -34,7 +32,7 @@ public record WitherSkullMechanic(String trigger, boolean charged, int cooldownS
     public static final String TRIGGER_RIGHT_CLICK = "right_click";
 
     public static class WitherSkullMechanicListener implements Listener {
-        private static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         @EventHandler
         public void onInteract(PlayerInteractEvent event) {
@@ -52,14 +50,15 @@ public record WitherSkullMechanic(String trigger, boolean charged, int cooldownS
             event.setUseItemInHand(Event.Result.DENY);
 
             UUID id = player.getUniqueId();
+            String itemId = NexoItems.idFromItem(event.getItem());
             long now = System.currentTimeMillis();
-            long remaining = remainingCooldown(id, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 actionBar(player, "<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!");
                 return;
             }
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(id, now);
+                cooldowns.start(id, itemId, now);
             }
 
             fireSkull(player, mechanic);
@@ -70,7 +69,7 @@ public record WitherSkullMechanic(String trigger, boolean charged, int cooldownS
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
-            cooldowns.remove(event.getPlayer().getUniqueId());
+            cooldowns.clear(event.getPlayer().getUniqueId());
         }
 
         private void fireSkull(Player player, WitherSkullMechanic mechanic) {
@@ -85,15 +84,6 @@ public record WitherSkullMechanic(String trigger, boolean charged, int cooldownS
             skull.setDirection(direction);
             skull.setVelocity(direction.multiply(mechanic.velocity()));
             skull.setCharged(mechanic.charged());
-        }
-
-        private static long remainingCooldown(UUID id, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) return 0;
-            Long last = cooldowns.get(id);
-            if (last == null) return 0;
-            long elapsed = now - last;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         private static void actionBar(Player player, String miniMessage) {

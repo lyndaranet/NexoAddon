@@ -31,11 +31,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Beschleunigt beim Rechtsklick auf einen Block Pflanzen im Quadrat um den Klickpunkt (Gießkanne, Setzling-Axt).
@@ -73,7 +71,7 @@ public record GrowthMechanic(int cooldownSeconds, int radius, int maxBlocks, dou
     }
 
     public static class GrowthMechanicListener implements Listener {
-        private static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         // Nur RIGHT_CLICK_BLOCK: Luft-Klicks bleiben für Toggles frei. LOW (vor den NORMAL-Toggles von Timber, VeinMiner,
         // BigMining), damit deren Block-Klick-Toggle den Abbruch sieht und nicht zusätzlich umschaltet.
@@ -102,8 +100,9 @@ public record GrowthMechanic(int cooldownSeconds, int radius, int maxBlocks, dou
             event.setUseItemInHand(Event.Result.DENY);
 
             UUID id = player.getUniqueId();
+            String itemId = NexoItems.idFromItem(item);
             long now = System.currentTimeMillis();
-            long remaining = remainingCooldown(id, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 player.sendActionBar(MiniMessage.miniMessage()
                     .deserialize("<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!"));
@@ -113,7 +112,7 @@ public record GrowthMechanic(int cooldownSeconds, int radius, int maxBlocks, dou
             if (mechanic.limits().tryUse(item) == MechanicLimits.UseResult.EMPTY) return;
             player.getInventory().setItemInMainHand(item);
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(id, now);
+                cooldowns.start(id, itemId, now);
             }
 
             ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -131,7 +130,7 @@ public record GrowthMechanic(int cooldownSeconds, int radius, int maxBlocks, dou
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
-            cooldowns.remove(event.getPlayer().getUniqueId());
+            cooldowns.clear(event.getPlayer().getUniqueId());
         }
 
         /**
@@ -183,15 +182,6 @@ public record GrowthMechanic(int cooldownSeconds, int radius, int maxBlocks, dou
                 applied = true;
             }
             return applied;
-        }
-
-        private static long remainingCooldown(UUID id, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) return 0;
-            Long last = cooldowns.get(id);
-            if (last == null) return 0;
-            long total = cooldownSeconds * 1000L;
-            long elapsed = now - last;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         @Nullable

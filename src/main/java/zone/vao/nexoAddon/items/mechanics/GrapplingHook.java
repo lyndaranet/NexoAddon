@@ -30,7 +30,7 @@ public record GrapplingHook(boolean enabled, int maxDistance, double pullSpeed, 
                              String ropeColor, float ropeSize, double ropeSpacing) {
 
     public static class GrapplingHookListener implements Listener {
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
         private static final Map<UUID, BukkitRunnable> activePulls = new HashMap<>();
         // Stores the fixed hook anchor point per player
         private static final Map<UUID, Location> hookAnchors = new HashMap<>();
@@ -66,15 +66,13 @@ public record GrapplingHook(boolean enabled, int maxDistance, double pullSpeed, 
 
             // Check cooldown
             long now = System.currentTimeMillis();
-            if (cooldowns.containsKey(uid)) {
-                long left = hook.cooldown() - (now - cooldowns.get(uid)) / 1000;
-                if (left > 0) {
-                    if (hook.cooldownMessage() != null && !hook.cooldownMessage().isEmpty()) {
-                        player.sendMessage(miniMessage.deserialize(
-                            hook.cooldownMessage().replace("{time}", String.valueOf(left))));
-                    }
-                    return;
+            long remainingMs = cooldowns.remainingSeconds(uid, nexoItemId, hook.cooldown(), now);
+            if (remainingMs > 0) {
+                if (hook.cooldownMessage() != null && !hook.cooldownMessage().isEmpty()) {
+                    player.sendMessage(miniMessage.deserialize(
+                        hook.cooldownMessage().replace("{time}", String.valueOf((remainingMs + 999) / 1000))));
                 }
+                return;
             }
 
             // Raycast to find target block
@@ -87,7 +85,7 @@ public record GrapplingHook(boolean enabled, int maxDistance, double pullSpeed, 
             Block hitBlock = result.getHitBlock();
             Location anchor = hitBlock.getLocation().add(0.5, 0.5, 0.5);
 
-            cooldowns.put(uid, now);
+            cooldowns.start(uid, nexoItemId, now);
             hookAnchors.put(uid, anchor);
 
             playSound(player, hook);

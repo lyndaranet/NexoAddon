@@ -28,9 +28,7 @@ import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.AreaAbilityMechanic.AbilityEffect;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -60,7 +58,7 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
 
     public static class TeleportMechanicListener implements Listener {
 
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         @EventHandler
         public void onInteract(PlayerInteractEvent event) {
@@ -91,7 +89,7 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
                 }
             }
 
-            handleTeleport(player, mechanic);
+            handleTeleport(player, mechanic, NexoItems.idFromItem(event.getItem()));
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -106,12 +104,12 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
             if (mechanic == null || !TRIGGER_ON_HIT.equals(mechanic.trigger())) {
                 return;
             }
-            handleTeleport(player, mechanic);
+            handleTeleport(player, mechanic, NexoItems.idFromItem(player.getEquipment().getItemInMainHand()));
         }
 
         // --- Core ------------------------------------------------------------
 
-        private static void handleTeleport(Player player, TeleportMechanic mechanic) {
+        private static void handleTeleport(Player player, TeleportMechanic mechanic, @Nullable String itemId) {
             UUID playerId = player.getUniqueId();
 
             if (!conditionsMet(player, mechanic.conditions())) {
@@ -121,7 +119,7 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
             }
 
             long now = System.currentTimeMillis();
-            long remainingMs = remainingCooldown(playerId, mechanic.cooldownSeconds(), now);
+            long remainingMs = cooldowns.remainingSeconds(playerId, itemId, mechanic.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
                 NexoAddon.getInstance().getLogger().info("[teleport-debug] -> on cooldown " + remainingSeconds + "s");
@@ -176,7 +174,7 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
             runCommands(player, mechanic.commands());
 
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(playerId, now);
+                cooldowns.start(playerId, itemId, now);
             }
         }
 
@@ -394,19 +392,6 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
                 }
             }
             return true;
-        }
-
-        private static long remainingCooldown(UUID playerId, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) {
-                return 0;
-            }
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse == null) {
-                return 0;
-            }
-            long elapsed = now - lastUse;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         private static void actionBar(Player player, String miniMessage) {

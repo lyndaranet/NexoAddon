@@ -23,10 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Generic mechanic for any usable/consumable item — food, potions, skulls, runes, scrolls, etc.
@@ -51,7 +48,7 @@ public record ConsumableMechanic(String trigger, int cooldownSeconds, boolean co
 
     public static class ConsumableMechanicListener implements Listener {
 
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         @EventHandler(ignoreCancelled = true)
         public void onConsume(PlayerItemConsumeEvent event) {
@@ -111,8 +108,10 @@ public record ConsumableMechanic(String trigger, int cooldownSeconds, boolean co
                 return;
             }
 
+            String itemId = NexoItems.idFromItem(item);
             long now = System.currentTimeMillis();
-            long remainingMs = remainingCooldown(player.getUniqueId(), mechanic.cooldownSeconds(), now);
+            long remainingMs = cooldowns.remainingSeconds(
+                player.getUniqueId(), itemId, mechanic.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
                 player.sendActionBar(MiniMessage.miniMessage()
@@ -132,7 +131,7 @@ public record ConsumableMechanic(String trigger, int cooldownSeconds, boolean co
             playFeedback(player, mechanic);
 
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(player.getUniqueId(), now);
+                cooldowns.start(player.getUniqueId(), itemId, now);
             }
         }
 
@@ -161,19 +160,6 @@ public record ConsumableMechanic(String trigger, int cooldownSeconds, boolean co
                 }
             }
             return true;
-        }
-
-        private static long remainingCooldown(UUID playerId, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) {
-                return 0;
-            }
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse == null) {
-                return 0;
-            }
-            long elapsed = now - lastUse;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         // --- Effect application ---------------------------------------------

@@ -47,6 +47,7 @@ import zone.vao.nexoAddon.utils.config.InventoryLoaders;
 import zone.vao.nexoAddon.utils.config.BlockLoaders;
 import zone.vao.nexoAddon.utils.config.CombatLoaders;
 import zone.vao.nexoAddon.utils.config.JobLoaders;
+import zone.vao.nexoAddon.utils.config.LimitLoaders;
 import static zone.vao.nexoAddon.utils.config.ConfigParsers.*;
 
 public class ItemConfigUtil {
@@ -208,12 +209,12 @@ public class ItemConfigUtil {
                 BlockLoaders.loadTemporaryBlocksMechanic(itemSection, mechanic);
                 BlockLoaders.loadLavaWalkMechanic(itemSection, mechanic);
                 BlockLoaders.loadSpecialSpongeMechanic(itemSection, mechanic);
-                InventoryLoaders.loadInventoryTransformMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadItemSealMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadBuilderWandMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadRandomPlaceMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadAreaPlantMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadMeasureMechanic(itemSection, mechanic);
+                InventoryLoaders.loadInventoryTransformMechanic(itemSection, mechanic);
                 InventoryLoaders.loadContainerSortMechanic(itemSection, mechanic);
                 InventoryLoaders.loadMaterialCounterMechanic(itemSection, mechanic);
                 InventoryLoaders.loadDurabilityRegenMechanic(itemSection, mechanic);
@@ -240,6 +241,7 @@ public class ItemConfigUtil {
                 InventoryLoaders.loadPortableInventoryMechanic(itemSection, mechanic);
                 JobLoaders.loadJobBoostMechanic(itemSection, mechanic);
                 JobLoaders.loadJobTriggerMechanic(itemSection, mechanic);
+                LimitLoaders.applyUsesLore(itemId, itemSection, mechanic);
             });
         }
         zone.vao.nexoAddon.items.mechanics.HitComboMechanic.validateDefinitions(

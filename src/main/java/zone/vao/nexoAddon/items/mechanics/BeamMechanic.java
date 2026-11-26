@@ -26,10 +26,8 @@ import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.AreaAbilityMechanic.AbilityEffect;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -60,7 +58,7 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
 
     public static class BeamMechanicListener implements Listener {
 
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         @EventHandler
         public void onInteract(PlayerInteractEvent event) {
@@ -95,7 +93,7 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
                 }
             }
 
-            handleBeam(player, mechanic, player.getEyeLocation());
+            handleBeam(player, mechanic, NexoItems.idFromItem(event.getItem()), player.getEyeLocation());
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -113,12 +111,12 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
             // Beam originates from the struck entity, travelling in the player's look direction.
             Location start = hit.getLocation().clone();
             start.setY(hit.getEyeLocation().getY());
-            handleBeam(player, mechanic, start);
+            handleBeam(player, mechanic, NexoItems.idFromItem(player.getEquipment().getItemInMainHand()), start);
         }
 
         // --- Core ------------------------------------------------------------
 
-        private static void handleBeam(Player player, BeamMechanic mechanic, Location start) {
+        private static void handleBeam(Player player, BeamMechanic mechanic, @Nullable String itemId, Location start) {
             UUID playerId = player.getUniqueId();
 
             if (!conditionsMet(player, mechanic.conditions())) {
@@ -127,7 +125,7 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
             }
 
             long now = System.currentTimeMillis();
-            long remainingMs = remainingCooldown(playerId, mechanic.cooldownSeconds(), now);
+            long remainingMs = cooldowns.remainingSeconds(playerId, itemId, mechanic.cooldownSeconds(), now);
             if (remainingMs > 0) {
                 long remainingSeconds = (remainingMs + 999) / 1000;
                 actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
@@ -147,7 +145,7 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
             fireBeam(player, mechanic, start);
 
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(playerId, now);
+                cooldowns.start(playerId, itemId, now);
             }
         }
 
@@ -270,19 +268,6 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
                 }
             }
             return true;
-        }
-
-        private static long remainingCooldown(UUID playerId, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) {
-                return 0;
-            }
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse == null) {
-                return 0;
-            }
-            long elapsed = now - lastUse;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         private static void actionBar(Player player, String miniMessage) {

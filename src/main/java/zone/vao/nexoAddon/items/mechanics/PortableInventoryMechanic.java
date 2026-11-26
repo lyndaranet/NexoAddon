@@ -16,9 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Öffnet beim Rechtsklick mit dem Item ein virtuelles Inventar (Werkbank, Amboss, Endertruhe, ...). Die
@@ -30,7 +28,7 @@ public record PortableInventoryMechanic(InventoryType inventory, int cooldownSec
     private static final MiniMessage MINI = MiniMessage.miniMessage();
 
     public static class PortableInventoryMechanicListener implements Listener {
-        private static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         // HIGH: Nach Mechanics, die den Block-Klick schon verbraucht haben.
         @EventHandler(priority = EventPriority.HIGH)
@@ -63,8 +61,9 @@ public record PortableInventoryMechanic(InventoryType inventory, int cooldownSec
             }
 
             UUID id = player.getUniqueId();
+            String itemId = NexoItems.idFromItem(item);
             long now = System.currentTimeMillis();
-            long remaining = remainingCooldown(id, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 player.sendActionBar(MINI.deserialize("<red>Noch <bold>" + ((remaining + 999) / 1000)
                     + "s</bold> Cooldown!"));
@@ -75,7 +74,7 @@ public record PortableInventoryMechanic(InventoryType inventory, int cooldownSec
             player.getInventory().setItemInMainHand(item);
 
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(id, now);
+                cooldowns.start(id, itemId, now);
             }
             mechanic.inventory().open(player);
         }
@@ -90,16 +89,7 @@ public record PortableInventoryMechanic(InventoryType inventory, int cooldownSec
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
-            cooldowns.remove(event.getPlayer().getUniqueId());
-        }
-
-        private static long remainingCooldown(UUID id, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) return 0;
-            Long last = cooldowns.get(id);
-            if (last == null) return 0;
-            long total = cooldownSeconds * 1000L;
-            long elapsed = now - last;
-            return elapsed >= total ? 0 : total - elapsed;
+            cooldowns.clear(event.getPlayer().getUniqueId());
         }
 
         @Nullable

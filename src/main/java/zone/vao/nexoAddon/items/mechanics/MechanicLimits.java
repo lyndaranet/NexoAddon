@@ -1,5 +1,6 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import com.nexomc.nexo.items.ItemBuilder;
 import zone.vao.nexoAddon.utils.LoreBlock;
 import zone.vao.nexoAddon.utils.Messages;
 import net.kyori.adventure.text.Component;
@@ -306,6 +307,32 @@ public final class MechanicLimits {
         }
         write(meta, uses.max(), uses.max());
         item.setItemMeta(meta);
+    }
+
+    /**
+     * Schreibt volle Nutzungen samt Lore-Zeile in die Nexo-Vorlage, damit jedes erzeugte Item (Crate, Give, Shop)
+     * die Anzeige sofort trägt und nicht erst nach der ersten Nutzung. Idempotent.
+     */
+    public void applyDefaults(ItemBuilder builder) {
+        if (uses == null) {
+            return;
+        }
+        ItemStack template = builder.build().clone();
+        init(template);
+        ItemMeta meta = template.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        String line = meta.getPersistentDataContainer().get(LoreBlock.USES, PersistentDataType.STRING);
+        if (line == null) {
+            return; // lore: "" -> bewusst keine Zeile, Zustand bleibt lazy
+        }
+        List<Component> lore = meta.lore();
+        builder.lore(lore == null ? List.of() : lore);
+        builder.customTag(USES_KEY, PersistentDataType.INTEGER, uses.max());
+        builder.customTag(MAX_KEY, PersistentDataType.INTEGER, uses.max());
+        builder.customTag(LoreBlock.USES, PersistentDataType.STRING, line);
+        builder.regenerateItem();
     }
 
     /**

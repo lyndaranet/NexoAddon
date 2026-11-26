@@ -21,17 +21,15 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Components;
+import zone.vao.nexoAddon.items.mechanics.ItemCooldowns;
 import zone.vao.nexoAddon.utils.EventUtil;
 import zone.vao.nexoAddon.utils.InventoryUtil;
 import zone.vao.nexoAddon.utils.ParticleUtil;
 
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public record Fertilizer(int growthSpeedup, List<String> usableOn, int cooldown) {
-  public static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+  private static final ItemCooldowns cooldowns = new ItemCooldowns();
   public static final NamespacedKey EVOLUTION_KEY = new NamespacedKey(NexoPlugin.instance(), "evolution");
 
   public static class FertilizerListener implements Listener {
@@ -59,13 +57,13 @@ public record Fertilizer(int growthSpeedup, List<String> usableOn, int cooldown)
       int cooldown = component.getFertilizer().cooldown;
       if (cooldown > 0) {
         long now = System.currentTimeMillis();
-        if (Fertilizer.cooldowns.containsKey(player.getUniqueId()) && Fertilizer.cooldowns.get(player.getUniqueId()) > now) {
+        if (cooldowns.remainingSeconds(player.getUniqueId(), itemId, cooldown, now) > 0) {
           return;
         }
       }
 
       if (cooldown > 0) {
-        Fertilizer.cooldowns.put(player.getUniqueId(), System.currentTimeMillis() + cooldown * 1000L);
+        cooldowns.start(player.getUniqueId(), itemId, System.currentTimeMillis());
       }
 
       fertilizeFurniture(event.getBaseEntity(), player, component);
@@ -115,7 +113,7 @@ public record Fertilizer(int growthSpeedup, List<String> usableOn, int cooldown)
       int cooldown = component.getFertilizer().cooldown;
       if (cooldown > 0) {
         long now = System.currentTimeMillis();
-        if (Fertilizer.cooldowns.containsKey(player.getUniqueId()) && Fertilizer.cooldowns.get(player.getUniqueId()) > now) {
+        if (cooldowns.remainingSeconds(player.getUniqueId(), itemId, cooldown, now) > 0) {
           return;
         }
       }
@@ -126,7 +124,7 @@ public record Fertilizer(int growthSpeedup, List<String> usableOn, int cooldown)
       if (!appliedSuccessfully) return;
 
       if (cooldown > 0) {
-        Fertilizer.cooldowns.put(player.getUniqueId(), System.currentTimeMillis() + cooldown * 1000L);
+        cooldowns.start(player.getUniqueId(), itemId, System.currentTimeMillis());
       }
 
       event.setCancelled(true);

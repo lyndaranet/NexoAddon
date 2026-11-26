@@ -30,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Schaltet ein Item per Klick zwischen Modi um; jeder Modus setzt feste Verzauberungen. Angefasst werden nur
@@ -115,7 +114,7 @@ public record ModeSwitchMechanic(String trigger, int cooldownSeconds, List<Mode>
     }
 
     public static class ModeSwitchMechanicListener implements Listener {
-        private static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         // HIGH: nach Mechanics, die den Block-Klick schon verbraucht haben (useInteractedBlock = DENY).
         @EventHandler(priority = EventPriority.HIGH)
@@ -140,15 +139,16 @@ public record ModeSwitchMechanic(String trigger, int cooldownSeconds, List<Mode>
             event.setUseItemInHand(Event.Result.DENY);
 
             UUID id = player.getUniqueId();
+            String itemId = NexoItems.idFromItem(item);
             long now = System.currentTimeMillis();
-            long remaining = remainingCooldown(id, mechanic.cooldownSeconds(), now);
+            long remaining = cooldowns.remainingSeconds(id, itemId, mechanic.cooldownSeconds(), now);
             if (remaining > 0) {
                 player.sendActionBar(MiniMessage.miniMessage()
                     .deserialize("<red>Noch <bold>" + ((remaining + 999) / 1000) + "s</bold> Cooldown!"));
                 return;
             }
             if (mechanic.cooldownSeconds() > 0) {
-                cooldowns.put(id, now);
+                cooldowns.start(id, itemId, now);
             }
 
             Mode mode = mechanic.switchToNext(meta);
@@ -163,16 +163,7 @@ public record ModeSwitchMechanic(String trigger, int cooldownSeconds, List<Mode>
 
         @EventHandler
         public void onQuit(PlayerQuitEvent event) {
-            cooldowns.remove(event.getPlayer().getUniqueId());
-        }
-
-        private static long remainingCooldown(UUID id, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) return 0;
-            Long last = cooldowns.get(id);
-            if (last == null) return 0;
-            long total = cooldownSeconds * 1000L;
-            long elapsed = now - last;
-            return elapsed >= total ? 0 : total - elapsed;
+            cooldowns.clear(event.getPlayer().getUniqueId());
         }
 
         @Nullable

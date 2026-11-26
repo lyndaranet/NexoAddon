@@ -73,7 +73,7 @@ public record BlockTriggerLaunchMechanic(int activationCooldownSeconds, int dura
         private static final Map<UUID, ActiveBuffState> activeBuffs = new ConcurrentHashMap<>();
         private static final Map<UUID, Long> noFallDamageUntil = new ConcurrentHashMap<>();
         // Absolute timestamp (ms) at which the per-player activation cooldown expires.
-        private static final Map<UUID, Long> cooldownUntil = new ConcurrentHashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
 
         // --- Activation ------------------------------------------------------
 
@@ -103,23 +103,24 @@ public record BlockTriggerLaunchMechanic(int activationCooldownSeconds, int dura
             if (current != null) {
                 return; // already active — let it expire naturally
             }
-            Long cdDeadline = cooldownUntil.get(id);
-            if (cdDeadline != null && cdDeadline > now) {
+            String itemId = NexoItems.idFromItem(event.getItem());
+            long remainingMs = cooldowns.remainingSeconds(id, itemId, mechanic.activationCooldownSeconds(), now);
+            if (remainingMs > 0) {
                 if (mechanic.showActionBar()) {
-                    long remaining = (cdDeadline - now + 999) / 1000;
+                    long remaining = (remainingMs + 999) / 1000;
                     actionBar(player, "<red>Noch <bold>" + remaining + "s</bold> Cooldown!");
                 }
                 return;
             }
 
-            activate(player, mechanic, now);
+            activate(player, mechanic, itemId, now);
         }
 
-        private void activate(Player player, BlockTriggerLaunchMechanic mechanic, long now) {
+        private void activate(Player player, BlockTriggerLaunchMechanic mechanic, @Nullable String itemId, long now) {
             UUID id = player.getUniqueId();
 
             if (mechanic.activationCooldownSeconds() > 0) {
-                cooldownUntil.put(id, now + mechanic.activationCooldownSeconds() * 1000L);
+                cooldowns.start(id, itemId, now);
             }
 
             applyEffects(player, mechanic.activeEffects());

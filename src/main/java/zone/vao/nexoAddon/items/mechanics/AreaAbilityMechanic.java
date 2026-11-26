@@ -29,10 +29,8 @@ import zone.vao.nexoAddon.items.Mechanics;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -62,7 +60,7 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
 
     public static class AreaAbilityMechanicListener implements Listener {
 
-        private static final Map<UUID, Long> cooldowns = new HashMap<>();
+        private static final ItemCooldowns cooldowns = new ItemCooldowns();
         // Guards against the on_hit trigger re-entering itself when it deals damage to targets.
         private static final Set<UUID> processing = new HashSet<>();
 
@@ -99,7 +97,7 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
                 }
             }
 
-            handleAbility(player, mechanic, player.getLocation());
+            handleAbility(player, mechanic, NexoItems.idFromItem(event.getItem()), player.getLocation());
         }
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -117,12 +115,14 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
             }
 
             // Center the area on the struck entity, not the caster.
-            handleAbility(player, mechanic, hit.getLocation());
+            handleAbility(player, mechanic, NexoItems.idFromItem(player.getEquipment().getItemInMainHand()),
+                hit.getLocation());
         }
 
         // --- Core ------------------------------------------------------------
 
-        private static void handleAbility(Player player, AreaAbilityMechanic mechanic, Location center) {
+        private static void handleAbility(Player player, AreaAbilityMechanic mechanic,
+            @Nullable String itemId, Location center) {
             UUID playerId = player.getUniqueId();
             if (!processing.add(playerId)) {
                 return;
@@ -134,7 +134,7 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
                 }
 
                 long now = System.currentTimeMillis();
-                long remainingMs = remainingCooldown(playerId, mechanic.cooldownSeconds(), now);
+                long remainingMs = cooldowns.remainingSeconds(playerId, itemId, mechanic.cooldownSeconds(), now);
                 if (remainingMs > 0) {
                     long remainingSeconds = (remainingMs + 999) / 1000;
                     actionBar(player, "<red>Noch <bold>" + remainingSeconds + "s</bold> Cooldown!");
@@ -162,7 +162,7 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
                 }
 
                 if (mechanic.cooldownSeconds() > 0) {
-                    cooldowns.put(playerId, now);
+                    cooldowns.start(playerId, itemId, now);
                 }
             } finally {
                 processing.remove(playerId);
@@ -306,19 +306,6 @@ public record AreaAbilityMechanic(String trigger, int cooldownSeconds, double ra
                 }
             }
             return true;
-        }
-
-        private static long remainingCooldown(UUID playerId, int cooldownSeconds, long now) {
-            if (cooldownSeconds <= 0) {
-                return 0;
-            }
-            Long lastUse = cooldowns.get(playerId);
-            if (lastUse == null) {
-                return 0;
-            }
-            long elapsed = now - lastUse;
-            long total = cooldownSeconds * 1000L;
-            return elapsed >= total ? 0 : total - elapsed;
         }
 
         // --- Wave animation --------------------------------------------------
