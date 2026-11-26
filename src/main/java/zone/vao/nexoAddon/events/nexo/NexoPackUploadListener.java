@@ -8,10 +8,10 @@ import zone.vao.nexoAddon.utils.handlers.RecipeManager;
 
 public class NexoPackUploadListener implements Listener {
 
-  @EventHandler
-  public void onPostUpload(NexoPackUploadEvent event) {
+    @EventHandler
+    public void onPostUpload(NexoPackUploadEvent event) {
 
-    RecipeManager.clearRegisteredRecipes();
-    RecipesUtil.loadRecipes();
-  }
+        RecipeManager.clearRegisteredRecipes();
+        RecipesUtil.loadRecipes();
+    }
 }

@@ -10,26 +10,26 @@ import zone.vao.nexoAddon.utils.handlers.RecipeManager;
 
 public class PlayerCommandPreprocessListener implements Listener {
 
-  private static final Set<String> RELOAD_COMMANDS = Set.of(
-      "rl recipes", "reload recipes",
-      "rl all", "reload all",
-      "rl", "reload"
-  );
+    private static final Set<String> RELOAD_COMMANDS = Set.of(
+            "rl recipes", "reload recipes",
+            "rl all", "reload all",
+            "rl", "reload"
+    );
 
-  @EventHandler
-  public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
-    Player player = event.getPlayer();
-    String command = event.getMessage().toLowerCase();
+    @EventHandler
+    public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
+        Player player = event.getPlayer();
+        String command = event.getMessage().toLowerCase();
 
-    if (!player.hasPermission("nexo.command.reload") && !player.isOp()) return;
+        if (!player.hasPermission("nexo.command.reload") && !player.isOp()) return;
 
-    if (command.startsWith("/nexo ") || command.startsWith("/n ") || command.startsWith("/nx ")) {
-      String subCommand = command.replaceFirst("^/(nexo|n|nx)\\s+", "");
+        if (command.startsWith("/nexo ") || command.startsWith("/n ") || command.startsWith("/nx ")) {
+            String subCommand = command.replaceFirst("^/(nexo|n|nx)\\s+", "");
 
-      if (RELOAD_COMMANDS.contains(subCommand)) {
-        RecipeManager.clearRegisteredRecipes();
-        RecipesUtil.loadRecipes();
-      }
+            if (RELOAD_COMMANDS.contains(subCommand)) {
+                RecipeManager.clearRegisteredRecipes();
+                RecipesUtil.loadRecipes();
+            }
+        }
     }
-  }
 }

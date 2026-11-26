@@ -39,183 +39,183 @@ import static zone.vao.nexoAddon.utils.BlockUtil.startShiftBlock;
 
 public record ShiftBlock(String replaceTo, int time, List<Material> materials, List<String> nexoIds, Boolean onInteract, Boolean onBreak, Boolean onPlace) {
 
-  public static class ShiftBlockListener implements Listener {
-    public static List<UUID> toCancelation = Collections.synchronizedList(new ArrayList<>());
-    private static final Map<UUID, Long> cooldowns = new HashMap<>();
+    public static class ShiftBlockListener implements Listener {
+        public static List<UUID> toCancelation = Collections.synchronizedList(new ArrayList<>());
+        private static final Map<UUID, Long> cooldowns = new HashMap<>();
 
-    @EventHandler
-    public static void onShiftBlockPlaceFurniture(NexoFurniturePlaceEvent event) {
-      if (toCancelation.contains(event.getPlayer().getUniqueId())) {
-        event.setCancelled(true);
-        toCancelation.remove(event.getPlayer().getUniqueId());
-        return;
-      }
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
-      if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onPlace())
-        return;
-      FurnitureMechanic furnitureMechanic = NexoFurniture.furnitureMechanic(mechanics.getShiftBlock().replaceTo());
-      if (furnitureMechanic == null)
-        return;
-      ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
-      if (!mechanics.getShiftBlock().materials().isEmpty() &&
-          mechanics.getShiftBlock().materials().contains(itemStack.getType()) &&
-          !mechanics.getShiftBlock().nexoIds().isEmpty() &&
-          !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack)))
-        return;
-      NexoAddon.getInstance().getFoliaLib().getScheduler().runLater(() -> startShiftBlock(event.getBaseEntity(), furnitureMechanic, event.getMechanic(), mechanics.getShiftBlock().time()), 2L);
+        @EventHandler
+        public static void onShiftBlockPlaceFurniture(NexoFurniturePlaceEvent event) {
+            if (toCancelation.contains(event.getPlayer().getUniqueId())) {
+                event.setCancelled(true);
+                toCancelation.remove(event.getPlayer().getUniqueId());
+                return;
+            }
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
+            if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onPlace())
+                return;
+            FurnitureMechanic furnitureMechanic = NexoFurniture.furnitureMechanic(mechanics.getShiftBlock().replaceTo());
+            if (furnitureMechanic == null)
+                return;
+            ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
+            if (!mechanics.getShiftBlock().materials().isEmpty() &&
+                    mechanics.getShiftBlock().materials().contains(itemStack.getType()) &&
+                    !mechanics.getShiftBlock().nexoIds().isEmpty() &&
+                    !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack)))
+                return;
+            NexoAddon.getInstance().getFoliaLib().getScheduler().runLater(() -> startShiftBlock(event.getBaseEntity(), furnitureMechanic, event.getMechanic(), mechanics.getShiftBlock().time()), 2L);
+        }
+
+        @EventHandler(priority = EventPriority.HIGH)
+        public static void onShiftBlockInteractFurniture(NexoFurnitureInteractEvent event) {
+            if (event.getHand() != EquipmentSlot.HAND)
+                return;
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
+            if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onInteract())
+                return;
+            FurnitureMechanic furnitureMechanic = NexoFurniture.furnitureMechanic(mechanics.getShiftBlock().replaceTo());
+            if (furnitureMechanic == null)
+                return;
+            ItemStack itemStack = event.getItemInHand();
+            if (!mechanics.getShiftBlock().materials().isEmpty() &&
+                    (itemStack == null || !mechanics.getShiftBlock().materials().contains(itemStack.getType())) &&
+                    !mechanics.getShiftBlock().nexoIds().isEmpty() &&
+                    (itemStack == null || !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack))))
+                return;
+            event.setCancelled(true);
+            if (!toCancelation.contains(event.getPlayer().getUniqueId()))
+                toCancelation.add(event.getPlayer().getUniqueId());
+
+            UUID uuid = event.getBaseEntity().getUniqueId();
+            if (hasCooldown(uuid)) return;
+            setCooldown(uuid, 3);
+            event.getPlayer().swingMainHand();
+            startShiftBlock(event.getBaseEntity(), furnitureMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
+        }
+
+        @EventHandler
+        public static void onShiftBlockBreakFurniture(NexoFurnitureBreakEvent event) {
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
+            if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onBreak())
+                return;
+            FurnitureMechanic furnitureMechanic = NexoFurniture.furnitureMechanic(mechanics.getShiftBlock().replaceTo());
+            if (furnitureMechanic == null)
+                return;
+            ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
+            if (!mechanics.getShiftBlock().materials().isEmpty() &&
+                    mechanics.getShiftBlock().materials().contains(itemStack.getType()) &&
+                    !mechanics.getShiftBlock().nexoIds().isEmpty() &&
+                    !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack)))
+                return;
+            event.setCancelled(true);
+            startShiftBlock(event.getBaseEntity(), furnitureMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
+        }
+
+        @EventHandler
+        public static void onShiftBlockPlace(NexoNoteBlockPlaceEvent event) {
+            handlePlaceCustomBlock(event);
+        }
+
+        @EventHandler
+        public static void onShiftBlockPlace(NexoStringBlockPlaceEvent event) {
+            handlePlaceCustomBlock(event);
+        }
+
+        @EventHandler
+        public static void onShiftBlockPlace(NexoChorusBlockPlaceEvent event) {
+            handlePlaceCustomBlock(event);
+        }
+
+        @EventHandler
+        public static void onShiftBlockBreak(NexoNoteBlockBreakEvent event) {
+            handleBreakCustomBlock(event);
+        }
+
+        @EventHandler
+        public static void onShiftBlockBreak(NexoStringBlockBreakEvent event) {
+            handleBreakCustomBlock(event);
+        }
+
+        @EventHandler
+        public static void onShiftBlockBreak(NexoChorusBlockBreakEvent event) {
+            handleBreakCustomBlock(event);
+        }
+
+        @EventHandler
+        public static void onShiftBlockInteract(NexoNoteBlockInteractEvent event) {
+            handleInteractCustomBlock(event);
+        }
+
+        @EventHandler
+        public static void onShiftBlockInteract(NexoStringBlockInteractEvent event) {
+            handleInteractCustomBlock(event);
+        }
+
+        @EventHandler
+        public static void onShiftBlockInteract(NexoChorusBlockInteractEvent event) {
+            handleInteractCustomBlock(event);
+        }
+
+        private static void handleInteractCustomBlock(NexoBlockInteractEvent event) {
+            if (event.getHand() != EquipmentSlot.HAND)
+                return;
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
+            if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onInteract())
+                return;
+            CustomBlockMechanic customBlockMechanic = NexoBlocks.customBlockMechanic(mechanics.getShiftBlock().replaceTo());
+            if (customBlockMechanic == null)
+                return;
+            ItemStack itemStack = event.getItemInHand();
+            if (!mechanics.getShiftBlock().materials().isEmpty() &&
+                    (itemStack == null || !mechanics.getShiftBlock().materials().contains(itemStack.getType())) &&
+                    !mechanics.getShiftBlock().nexoIds().isEmpty() &&
+                    (itemStack == null || !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack))))
+                return;
+
+            event.getPlayer().swingMainHand();
+            startShiftBlock(event.getBlock().getLocation(), customBlockMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
+        }
+
+        private static void handleBreakCustomBlock(NexoBlockBreakEvent event) {
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
+            if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onBreak())
+                return;
+            CustomBlockMechanic customBlockMechanic = NexoBlocks.customBlockMechanic(mechanics.getShiftBlock().replaceTo());
+            if (customBlockMechanic == null)
+                return;
+            ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
+            if (!mechanics.getShiftBlock().materials().isEmpty() &&
+                    mechanics.getShiftBlock().materials().contains(itemStack.getType()) &&
+                    !mechanics.getShiftBlock().nexoIds().isEmpty() &&
+                    !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack)))
+                return;
+            startShiftBlock(event.getBlock().getLocation(), customBlockMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
+        }
+
+        private static void handlePlaceCustomBlock(NexoBlockPlaceEvent event){
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
+            if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onPlace())
+                return;
+            CustomBlockMechanic customBlockMechanic = NexoBlocks.customBlockMechanic(mechanics.getShiftBlock().replaceTo());
+            if (customBlockMechanic == null)
+                return;
+            ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
+            if (!mechanics.getShiftBlock().materials().isEmpty() &&
+                    mechanics.getShiftBlock().materials().contains(itemStack.getType()) &&
+                    !mechanics.getShiftBlock().nexoIds().isEmpty() &&
+                    !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack)))
+                return;
+            startShiftBlock(event.getBlock().getLocation(), customBlockMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
+        }
+
+        private static boolean hasCooldown(UUID uuid) {
+            long currentTick = NexoAddon.getInstance().getServer().getCurrentTick();
+            return cooldowns.getOrDefault(uuid, 0L) > currentTick;
+        }
+
+        private static void setCooldown(UUID uuid, int ticks) {
+            long currentTick = NexoAddon.getInstance().getServer().getCurrentTick();
+            cooldowns.put(uuid, currentTick + ticks);
+        }
+
     }
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public static void onShiftBlockInteractFurniture(NexoFurnitureInteractEvent event) {
-      if (event.getHand() != EquipmentSlot.HAND)
-        return;
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
-      if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onInteract())
-        return;
-      FurnitureMechanic furnitureMechanic = NexoFurniture.furnitureMechanic(mechanics.getShiftBlock().replaceTo());
-      if (furnitureMechanic == null)
-        return;
-      ItemStack itemStack = event.getItemInHand();
-      if (!mechanics.getShiftBlock().materials().isEmpty() &&
-          (itemStack == null || !mechanics.getShiftBlock().materials().contains(itemStack.getType())) &&
-          !mechanics.getShiftBlock().nexoIds().isEmpty() &&
-          (itemStack == null || !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack))))
-        return;
-      event.setCancelled(true);
-      if (!toCancelation.contains(event.getPlayer().getUniqueId()))
-        toCancelation.add(event.getPlayer().getUniqueId());
-
-      UUID uuid = event.getBaseEntity().getUniqueId();
-      if (hasCooldown(uuid)) return;
-      setCooldown(uuid, 3);
-      event.getPlayer().swingMainHand();
-      startShiftBlock(event.getBaseEntity(), furnitureMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
-    }
-
-    @EventHandler
-    public static void onShiftBlockBreakFurniture(NexoFurnitureBreakEvent event) {
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
-      if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onBreak())
-        return;
-      FurnitureMechanic furnitureMechanic = NexoFurniture.furnitureMechanic(mechanics.getShiftBlock().replaceTo());
-      if (furnitureMechanic == null)
-        return;
-      ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
-      if (!mechanics.getShiftBlock().materials().isEmpty() &&
-          mechanics.getShiftBlock().materials().contains(itemStack.getType()) &&
-          !mechanics.getShiftBlock().nexoIds().isEmpty() &&
-          !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack)))
-        return;
-      event.setCancelled(true);
-      startShiftBlock(event.getBaseEntity(), furnitureMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
-    }
-
-    @EventHandler
-    public static void onShiftBlockPlace(NexoNoteBlockPlaceEvent event) {
-      handlePlaceCustomBlock(event);
-    }
-
-    @EventHandler
-    public static void onShiftBlockPlace(NexoStringBlockPlaceEvent event) {
-      handlePlaceCustomBlock(event);
-    }
-
-    @EventHandler
-    public static void onShiftBlockPlace(NexoChorusBlockPlaceEvent event) {
-      handlePlaceCustomBlock(event);
-    }
-
-    @EventHandler
-    public static void onShiftBlockBreak(NexoNoteBlockBreakEvent event) {
-      handleBreakCustomBlock(event);
-    }
-
-    @EventHandler
-    public static void onShiftBlockBreak(NexoStringBlockBreakEvent event) {
-      handleBreakCustomBlock(event);
-    }
-
-    @EventHandler
-    public static void onShiftBlockBreak(NexoChorusBlockBreakEvent event) {
-      handleBreakCustomBlock(event);
-    }
-
-    @EventHandler
-    public static void onShiftBlockInteract(NexoNoteBlockInteractEvent event) {
-      handleInteractCustomBlock(event);
-    }
-
-    @EventHandler
-    public static void onShiftBlockInteract(NexoStringBlockInteractEvent event) {
-      handleInteractCustomBlock(event);
-    }
-
-    @EventHandler
-    public static void onShiftBlockInteract(NexoChorusBlockInteractEvent event) {
-      handleInteractCustomBlock(event);
-    }
-
-    private static void handleInteractCustomBlock(NexoBlockInteractEvent event) {
-      if (event.getHand() != EquipmentSlot.HAND)
-        return;
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
-      if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onInteract())
-        return;
-      CustomBlockMechanic customBlockMechanic = NexoBlocks.customBlockMechanic(mechanics.getShiftBlock().replaceTo());
-      if (customBlockMechanic == null)
-        return;
-      ItemStack itemStack = event.getItemInHand();
-      if (!mechanics.getShiftBlock().materials().isEmpty() &&
-          (itemStack == null || !mechanics.getShiftBlock().materials().contains(itemStack.getType())) &&
-          !mechanics.getShiftBlock().nexoIds().isEmpty() &&
-          (itemStack == null || !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack))))
-        return;
-
-      event.getPlayer().swingMainHand();
-      startShiftBlock(event.getBlock().getLocation(), customBlockMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
-    }
-
-    private static void handleBreakCustomBlock(NexoBlockBreakEvent event) {
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
-      if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onBreak())
-        return;
-      CustomBlockMechanic customBlockMechanic = NexoBlocks.customBlockMechanic(mechanics.getShiftBlock().replaceTo());
-      if (customBlockMechanic == null)
-        return;
-      ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
-      if (!mechanics.getShiftBlock().materials().isEmpty() &&
-          mechanics.getShiftBlock().materials().contains(itemStack.getType()) &&
-          !mechanics.getShiftBlock().nexoIds().isEmpty() &&
-          !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack)))
-        return;
-      startShiftBlock(event.getBlock().getLocation(), customBlockMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
-    }
-
-    private static void handlePlaceCustomBlock(NexoBlockPlaceEvent event){
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(event.getMechanic().getItemID());
-      if (mechanics == null || mechanics.getShiftBlock() == null || !mechanics.getShiftBlock().onPlace())
-        return;
-      CustomBlockMechanic customBlockMechanic = NexoBlocks.customBlockMechanic(mechanics.getShiftBlock().replaceTo());
-      if (customBlockMechanic == null)
-        return;
-      ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
-      if (!mechanics.getShiftBlock().materials().isEmpty() &&
-          mechanics.getShiftBlock().materials().contains(itemStack.getType()) &&
-          !mechanics.getShiftBlock().nexoIds().isEmpty() &&
-          !mechanics.getShiftBlock().nexoIds().contains(NexoItems.idFromItem(itemStack)))
-        return;
-      startShiftBlock(event.getBlock().getLocation(), customBlockMechanic, event.getMechanic(), mechanics.getShiftBlock().time());
-    }
-
-    private static boolean hasCooldown(UUID uuid) {
-      long currentTick = NexoAddon.getInstance().getServer().getCurrentTick();
-      return cooldowns.getOrDefault(uuid, 0L) > currentTick;
-    }
-
-    private static void setCooldown(UUID uuid, int ticks) {
-      long currentTick = NexoAddon.getInstance().getServer().getCurrentTick();
-      cooldowns.put(uuid, currentTick + ticks);
-    }
-
-  }
 }

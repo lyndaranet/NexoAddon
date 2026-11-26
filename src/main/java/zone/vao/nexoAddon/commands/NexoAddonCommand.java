@@ -23,114 +23,114 @@ import zone.vao.nexoAddon.utils.TotemUtil;
 @CommandPermission("nexoaddon.admin")
 public class NexoAddonCommand extends BaseCommand {
 
-  @Subcommand("capture")
-  @Syntax("<status|recover|return> <capture-id> [catcher]")
-  public void capture(CommandSender sender, String action, String id, @Optional Player catcher) {
-    if (!(sender instanceof org.bukkit.command.ConsoleCommandSender)) {
-      sender.sendMessage("Capture recovery is console-only.");
-      return;
-    }
-    try {
-      var capture = NexoAddon.getInstance().getMobCapture();
-      if (capture == null) throw new IllegalStateException("mob_capture unavailable");
-      switch (action) {
-        case "status" -> { }
-        case "recover" -> capture.recover(id);
-        case "return" -> capture.returnBall(id, java.util.Objects.requireNonNull(catcher, "Catcher required"));
-        default -> throw new IllegalArgumentException("Expected status|recover|return");
-      }
-      sender.sendMessage(capture.status(id));
-    } catch (Exception | LinkageError failure) { sender.sendMessage("Capture recovery failed: " + failure); }
-  }
-
-  @Subcommand("reload")
-  public void onReload(CommandSender sender) {
-    NexoAddon.getInstance().reload();
-    sender.sendMessage("Reloaded " + NexoAddon.getInstance().getName());
-  }
-
-  @Subcommand("repopulate")
-  @Syntax("[worldName|#all] <knowTheExperimentalFeature>")
-  @CommandCompletion("@worlds")
-  public void onRepopulate(CommandSender sender, @Optional String worldName, @Optional Boolean knowTheExperimentalFeature) {
-
-    if(knowTheExperimentalFeature == null || !knowTheExperimentalFeature){
-      sender.sendMessage(MiniMessage.miniMessage()
-          .deserialize("<red>Repopulating is a experimental feature! We suggest you to make a backup at 1st. Be aware and if you will find any issues, report it on discord server. If you have read this message, type 'true' at the end of the command.</red>"));
-      return;
+    @Subcommand("capture")
+    @Syntax("<status|recover|return> <capture-id> [catcher]")
+    public void capture(CommandSender sender, String action, String id, @Optional Player catcher) {
+        if (!(sender instanceof org.bukkit.command.ConsoleCommandSender)) {
+            sender.sendMessage("Capture recovery is console-only.");
+            return;
+        }
+        try {
+            var capture = NexoAddon.getInstance().getMobCapture();
+            if (capture == null) throw new IllegalStateException("mob_capture unavailable");
+            switch (action) {
+                case "status" -> { }
+                case "recover" -> capture.recover(id);
+                case "return" -> capture.returnBall(id, java.util.Objects.requireNonNull(catcher, "Catcher required"));
+                default -> throw new IllegalArgumentException("Expected status|recover|return");
+            }
+            sender.sendMessage(capture.status(id));
+        } catch (Exception | LinkageError failure) { sender.sendMessage("Capture recovery failed: " + failure); }
     }
 
-    List<World> targetWorlds;
-    if (worldName == null || worldName.equalsIgnoreCase("#all")) {
-      targetWorlds = Bukkit.getWorlds();
-    } else {
-      World world = Bukkit.getWorld(worldName);
-      if (world == null) {
+    @Subcommand("reload")
+    public void onReload(CommandSender sender) {
+        NexoAddon.getInstance().reload();
+        sender.sendMessage("Reloaded " + NexoAddon.getInstance().getName());
+    }
+
+    @Subcommand("repopulate")
+    @Syntax("[worldName|#all] <knowTheExperimentalFeature>")
+    @CommandCompletion("@worlds")
+    public void onRepopulate(CommandSender sender, @Optional String worldName, @Optional Boolean knowTheExperimentalFeature) {
+
+        if(knowTheExperimentalFeature == null || !knowTheExperimentalFeature){
+            sender.sendMessage(MiniMessage.miniMessage()
+                    .deserialize("<red>Repopulating is a experimental feature! We suggest you to make a backup at 1st. Be aware and if you will find any issues, report it on discord server. If you have read this message, type 'true' at the end of the command.</red>"));
+            return;
+        }
+
+        List<World> targetWorlds;
+        if (worldName == null || worldName.equalsIgnoreCase("#all")) {
+            targetWorlds = Bukkit.getWorlds();
+        } else {
+            World world = Bukkit.getWorld(worldName);
+            if (world == null) {
+                sender.sendMessage(MiniMessage.miniMessage()
+                        .deserialize("<red>World not found: " + worldName + "</red>"));
+                return;
+            }
+            targetWorlds = List.of(world);
+        }
+
         sender.sendMessage(MiniMessage.miniMessage()
-            .deserialize("<red>World not found: " + worldName + "</red>"));
-        return;
-      }
-      targetWorlds = List.of(world);
+                .deserialize("<yellow>Scheduling repopulation for loaded chunks...</yellow>"));
+
+        NexoAddon.getInstance().getFoliaLib().getScheduler().runAsync(populate -> {
+            int processedChunks = 0;
+
+            for (World world : targetWorlds) {
+                if(NexoAddon.isDebug){
+                    NexoAddon.getInstance().getLogger().info("[debug] Repopulating world: " + world.getName());
+                }
+                if (!NexoAddon.getInstance().worldPopulators.containsKey(world.getName())) {
+                    if(NexoAddon.isDebug){
+                        NexoAddon.getInstance().getLogger().info("[debug]   Skipping world: " + world.getName() + " because it has no populators.");
+                    }
+                    continue;
+                }
+                for (Chunk chunk : world.getLoadedChunks()) {
+                    if (!chunk.isGenerated()) continue;
+
+                    BlockRepopulator.repopulate(world, chunk);
+                    FurnitureRepopulator.repopulate(world, chunk);
+
+                    processedChunks++;
+                }
+            }
+
+            final int finalProcessedChunks = processedChunks;
+            NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(mess -> sender.sendMessage(
+                    MiniMessage.miniMessage().deserialize(
+                            "<green>Repopulation scheduled for <white>" + finalProcessedChunks + "</white> chunks.</green>"
+                    )
+            ));
+        });
     }
 
-    sender.sendMessage(MiniMessage.miniMessage()
-        .deserialize("<yellow>Scheduling repopulation for loaded chunks...</yellow>"));
+    @Subcommand("totem")
+    @Syntax("<player> <customModelData|nexoID> [sound]")
+    @CommandCompletion("@players @nexoItems @sounds")
+    public void onTotem(CommandSender sender, String playerName, String input, @Optional String sound) {
+        Player target = Bukkit.getPlayer(playerName);
 
-    NexoAddon.getInstance().getFoliaLib().getScheduler().runAsync(populate -> {
-      int processedChunks = 0;
-
-      for (World world : targetWorlds) {
-        if(NexoAddon.isDebug){
-          NexoAddon.getInstance().getLogger().info("[debug] Repopulating world: " + world.getName());
+        if (target == null) {
+            sender.sendMessage(MiniMessage.miniMessage().deserialize("<red>Player not found."));
+            return;
         }
-        if (!NexoAddon.getInstance().worldPopulators.containsKey(world.getName())) {
-          if(NexoAddon.isDebug){
-            NexoAddon.getInstance().getLogger().info("[debug]   Skipping world: " + world.getName() + " because it has no populators.");
-          }
-          continue;
+
+        if (!NexoAddon.getInstance().isPacketEventsPresent()) {
+            sender.sendMessage(MiniMessage.miniMessage().deserialize("<red>PacketEvents is required for this command!"));
+            return;
         }
-        for (Chunk chunk : world.getLoadedChunks()) {
-          if (!chunk.isGenerated()) continue;
 
-          BlockRepopulator.repopulate(world, chunk);
-          FurnitureRepopulator.repopulate(world, chunk);
-
-          processedChunks++;
+        try {
+            int customModelData = Integer.parseInt(input);
+            TotemUtil.playTotemAnimation(target, customModelData, sound);
+            sender.sendMessage(MiniMessage.miniMessage().deserialize("<green>Played totem animation with custom model data: " + customModelData));
+        } catch (NumberFormatException e) {
+            TotemUtil.playTotemAnimation(target, input, sound);
+            sender.sendMessage(MiniMessage.miniMessage().deserialize("<green>Played totem animation with Nexo item: " + input));
         }
-      }
-
-      final int finalProcessedChunks = processedChunks;
-      NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(mess -> sender.sendMessage(
-          MiniMessage.miniMessage().deserialize(
-              "<green>Repopulation scheduled for <white>" + finalProcessedChunks + "</white> chunks.</green>"
-          )
-      ));
-    });
-  }
-
-  @Subcommand("totem")
-  @Syntax("<player> <customModelData|nexoID> [sound]")
-  @CommandCompletion("@players @nexoItems @sounds")
-  public void onTotem(CommandSender sender, String playerName, String input, @Optional String sound) {
-    Player target = Bukkit.getPlayer(playerName);
-
-    if (target == null) {
-      sender.sendMessage(MiniMessage.miniMessage().deserialize("<red>Player not found."));
-      return;
     }
-
-    if (!NexoAddon.getInstance().isPacketEventsPresent()) {
-      sender.sendMessage(MiniMessage.miniMessage().deserialize("<red>PacketEvents is required for this command!"));
-      return;
-    }
-
-    try {
-      int customModelData = Integer.parseInt(input);
-      TotemUtil.playTotemAnimation(target, customModelData, sound);
-      sender.sendMessage(MiniMessage.miniMessage().deserialize("<green>Played totem animation with custom model data: " + customModelData));
-    } catch (NumberFormatException e) {
-      TotemUtil.playTotemAnimation(target, input, sound);
-      sender.sendMessage(MiniMessage.miniMessage().deserialize("<green>Played totem animation with Nexo item: " + input));
-    }
-  }
 }

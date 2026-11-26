@@ -6,18 +6,18 @@ import org.bukkit.inventory.ItemStack;
 
 public class InventoryUtil {
 
-  public static void removePartialStack(Player player, ItemStack mainHandItem, int amountToRemove) {
+    public static void removePartialStack(Player player, ItemStack mainHandItem, int amountToRemove) {
 
-    if (mainHandItem.getType() == Material.AIR || mainHandItem.getAmount() < amountToRemove) {
-      return;
+        if (mainHandItem.getType() == Material.AIR || mainHandItem.getAmount() < amountToRemove) {
+            return;
+        }
+
+        mainHandItem.setAmount(mainHandItem.getAmount() - amountToRemove);
+
+        if (mainHandItem.getAmount() <= 0) {
+            player.getInventory().removeItem(mainHandItem);
+        } else {
+            player.getInventory().setItemInMainHand(mainHandItem);
+        }
     }
-
-    mainHandItem.setAmount(mainHandItem.getAmount() - amountToRemove);
-
-    if (mainHandItem.getAmount() <= 0) {
-      player.getInventory().removeItem(mainHandItem);
-    } else {
-      player.getInventory().setItemInMainHand(mainHandItem);
-    }
-  }
 }

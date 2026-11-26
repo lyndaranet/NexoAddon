@@ -10,14 +10,14 @@ import zone.vao.nexoAddon.populators.orePopulator.OrePopulator;
 
 public class CustomChunkGenerator extends ChunkGenerator {
 
-  private final OrePopulator orePopulator;
+    private final OrePopulator orePopulator;
 
-  public CustomChunkGenerator(OrePopulator orePopulator) {
-    this.orePopulator = orePopulator;
-  }
+    public CustomChunkGenerator(OrePopulator orePopulator) {
+        this.orePopulator = orePopulator;
+    }
 
-  @Override
-  public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
-    return List.of(new CustomOrePopulator(orePopulator));
-  }
+    @Override
+    public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
+        return List.of(new CustomOrePopulator(orePopulator));
+    }
 }

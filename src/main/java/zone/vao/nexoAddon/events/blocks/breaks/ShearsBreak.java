@@ -11,42 +11,42 @@ import zone.vao.nexoAddon.utils.handlers.TallStringBlocksHandler;
 
 public class ShearsBreak {
 
-  public static void onBlockBreak(BlockBreakEvent event) {
-    if (TemporaryBlocks.isTemporary(event.getBlock())) return;
+    public static void onBlockBreak(BlockBreakEvent event) {
+        if (TemporaryBlocks.isTemporary(event.getBlock())) return;
 
-    handleStringBlocks(event);
-    handleChorusBlocks(event);
-  }
-
-  private static void handleStringBlocks(BlockBreakEvent event){
-    if(!TallStringBlocksHandler.isStringBlock(event.getBlock())
-        || !event.getPlayer().getInventory().getItemInMainHand().getType().equals(Material.SHEARS)
-        || !NexoAddon.getInstance().getGlobalConfig().getStringList("count_shears_as_silktouch").contains(TallStringBlocksHandler.getStringBlockId(event.getBlock()))
-        || !ProtectionLib.canBreak(event.getPlayer(), event.getBlock().getLocation())
-    ) {
-      return;
+        handleStringBlocks(event);
+        handleChorusBlocks(event);
     }
 
-    event.setCancelled(true);
-    event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
-        NexoItems.itemFromId(TallStringBlocksHandler.getStringBlockId(event.getBlock())).build());
+    private static void handleStringBlocks(BlockBreakEvent event){
+        if(!TallStringBlocksHandler.isStringBlock(event.getBlock())
+                || !event.getPlayer().getInventory().getItemInMainHand().getType().equals(Material.SHEARS)
+                || !NexoAddon.getInstance().getGlobalConfig().getStringList("count_shears_as_silktouch").contains(TallStringBlocksHandler.getStringBlockId(event.getBlock()))
+                || !ProtectionLib.canBreak(event.getPlayer(), event.getBlock().getLocation())
+        ) {
+            return;
+        }
 
-    TallStringBlocksHandler.removeStringBlock(event.getBlock(), false);
-  }
+        event.setCancelled(true);
+        event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
+                NexoItems.itemFromId(TallStringBlocksHandler.getStringBlockId(event.getBlock())).build());
 
-  private static void handleChorusBlocks(BlockBreakEvent event){
-    if(!NexoBlocks.isNexoChorusBlock(event.getBlock())
-        || !event.getPlayer().getInventory().getItemInMainHand().getType().equals(Material.SHEARS)
-        || !NexoAddon.getInstance().getGlobalConfig().getStringList("count_shears_as_silktouch").contains(NexoBlocks.chorusBlockMechanic(event.getBlock()).getItemID())
-        || !ProtectionLib.canBreak(event.getPlayer(), event.getBlock().getLocation())
-    ) {
-      return;
+        TallStringBlocksHandler.removeStringBlock(event.getBlock(), false);
     }
 
-    event.setCancelled(true);
-    event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
-        NexoItems.itemFromId(NexoBlocks.chorusBlockMechanic(event.getBlock()).getItemID()).build());
+    private static void handleChorusBlocks(BlockBreakEvent event){
+        if(!NexoBlocks.isNexoChorusBlock(event.getBlock())
+                || !event.getPlayer().getInventory().getItemInMainHand().getType().equals(Material.SHEARS)
+                || !NexoAddon.getInstance().getGlobalConfig().getStringList("count_shears_as_silktouch").contains(NexoBlocks.chorusBlockMechanic(event.getBlock()).getItemID())
+                || !ProtectionLib.canBreak(event.getPlayer(), event.getBlock().getLocation())
+        ) {
+            return;
+        }
 
-    event.getBlock().setType(Material.AIR);
-  }
+        event.setCancelled(true);
+        event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(),
+                NexoItems.itemFromId(NexoBlocks.chorusBlockMechanic(event.getBlock()).getItemID()).build());
+
+        event.getBlock().setType(Material.AIR);
+    }
 }

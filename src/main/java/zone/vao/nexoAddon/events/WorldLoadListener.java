@@ -14,48 +14,48 @@ import zone.vao.nexoAddon.populators.orePopulator.CustomOrePopulator;
 
 public class WorldLoadListener implements Listener {
 
-  @EventHandler
-  public void onWorldInit(WorldInitEvent event) {
+    @EventHandler
+    public void onWorldInit(WorldInitEvent event) {
 
-    applyPopulator(event);
-  }
+        applyPopulator(event);
+    }
 
-  @EventHandler
-  public void onWorldLoad(WorldLoadEvent event) {
+    @EventHandler
+    public void onWorldLoad(WorldLoadEvent event) {
 
-    applyPopulator(event);
-  }
+        applyPopulator(event);
+    }
 
-  private void applyPopulator(WorldEvent event) {
-    NexoAddon.getInstance().foliaLib.getScheduler().runLater(() -> {
-      NexoAddon.getInstance().getOrePopulator().getOres().forEach(ore -> {
-        if (ore.getNexoFurniture() != null || (
-            ore.nexoBlocks != null &&
-                NexoBlocks.isNexoStringBlock(ore.nexoBlocks.getItemID()) &&
-                NexoBlocks.stringMechanic(ore.nexoBlocks.getItemID()).isSapling())
-        ) return;
+    private void applyPopulator(WorldEvent event) {
+        NexoAddon.getInstance().foliaLib.getScheduler().runLater(() -> {
+            NexoAddon.getInstance().getOrePopulator().getOres().forEach(ore -> {
+                if (ore.getNexoFurniture() != null || (
+                        ore.nexoBlocks != null &&
+                                NexoBlocks.isNexoStringBlock(ore.nexoBlocks.getItemID()) &&
+                                NexoBlocks.stringMechanic(ore.nexoBlocks.getItemID()).isSapling())
+                ) return;
 
-        List<String> worldNames = ore.getWorldNames();
-        if (!worldNames.contains("all") && !worldNames.contains(event.getWorld().getName())) return;
+                List<String> worldNames = ore.getWorldNames();
+                if (!worldNames.contains("all") && !worldNames.contains(event.getWorld().getName())) return;
 
-        CustomOrePopulator customOrePopulator = new CustomOrePopulator(NexoAddon.getInstance().getOrePopulator());
+                CustomOrePopulator customOrePopulator = new CustomOrePopulator(NexoAddon.getInstance().getOrePopulator());
 
-        String eventWorldName = event.getWorld().getName();
-        NexoAddon addon = NexoAddon.getInstance();
+                String eventWorldName = event.getWorld().getName();
+                NexoAddon addon = NexoAddon.getInstance();
 
-        addon.getWorldPopulators().computeIfAbsent(eventWorldName, k -> new ArrayList<>());
-        addon.addPopulatorToWorld(event.getWorld(), customOrePopulator);
-        addon.getWorldPopulators().get(eventWorldName).add(customOrePopulator);
-        addon.logPopulatorAdded("BlockPopulator", ore.getId(), event.getWorld());
-      });
-    }, 20L * 5);
-  }
+                addon.getWorldPopulators().computeIfAbsent(eventWorldName, k -> new ArrayList<>());
+                addon.addPopulatorToWorld(event.getWorld(), customOrePopulator);
+                addon.getWorldPopulators().get(eventWorldName).add(customOrePopulator);
+                addon.logPopulatorAdded("BlockPopulator", ore.getId(), event.getWorld());
+            });
+        }, 20L * 5);
+    }
 
 
-  @EventHandler
-  public void onWorldLoad(WorldUnloadEvent event) {
+    @EventHandler
+    public void onWorldLoad(WorldUnloadEvent event) {
 
-    NexoAddon.getInstance().removePopulators(event.getWorld());
+        NexoAddon.getInstance().removePopulators(event.getWorld());
 
-  }
+    }
 }

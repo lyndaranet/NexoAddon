@@ -6,10 +6,10 @@ import org.bukkit.event.world.ChunkLoadEvent;
 
 public class ChunkLoadListener implements Listener {
 
-  @EventHandler
-  public void onChunkLoad(ChunkLoadEvent event) {
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent event) {
 
-    FurniturePopulator.onLoad(event);
-    SaplingPopulator.onLoad(event);
-  }
+        FurniturePopulator.onLoad(event);
+        SaplingPopulator.onLoad(event);
+    }
 }

@@ -7,9 +7,9 @@ import zone.vao.nexoAddon.events.blocks.breaks.ShearsBreak;
 
 public class BlockBreakListener implements Listener {
 
-  @EventHandler
-  public void onBlockBreak(BlockBreakEvent event) {
+    @EventHandler
+    public void onBlockBreak(BlockBreakEvent event) {
 
-    ShearsBreak.onBlockBreak(event);
-  }
+        ShearsBreak.onBlockBreak(event);
+    }
 }

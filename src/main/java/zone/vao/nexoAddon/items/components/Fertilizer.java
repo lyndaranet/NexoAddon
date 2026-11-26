@@ -28,153 +28,153 @@ import zone.vao.nexoAddon.utils.InventoryUtil;
 import zone.vao.nexoAddon.utils.ParticleUtil;
 
 public record Fertilizer(int growthSpeedup, List<String> usableOn, int cooldown) {
-  private static final ItemCooldowns cooldowns = new ItemCooldowns();
-  public static final NamespacedKey EVOLUTION_KEY = new NamespacedKey(NexoPlugin.instance(), "evolution");
+    private static final ItemCooldowns cooldowns = new ItemCooldowns();
+    public static final NamespacedKey EVOLUTION_KEY = new NamespacedKey(NexoPlugin.instance(), "evolution");
 
-  public static class FertilizerListener implements Listener {
+    public static class FertilizerListener implements Listener {
 
-    @EventHandler
-    public static void onFertilize(NexoFurnitureInteractEvent event){
+        @EventHandler
+        public static void onFertilize(NexoFurnitureInteractEvent event){
 
-      Player player = event.getPlayer();
-      String furnitureId = NexoFurniture.furnitureMechanic(event.getBaseEntity()).getItemID();
+            Player player = event.getPlayer();
+            String furnitureId = NexoFurniture.furnitureMechanic(event.getBaseEntity()).getItemID();
 
-      String itemId = NexoItems.idFromItem(player.getInventory().getItemInMainHand());
-      if(NexoAddon.getInstance().getComponents() == null
-          || NexoAddon.getInstance().getComponents().get(itemId) == null) return;
-      Fertilizer fertilizer = NexoAddon.getInstance().getComponents().get(itemId).getFertilizer();
-      if(itemId == null
-          || !NexoAddon.getInstance().getComponents().containsKey(itemId)
-          || fertilizer == null
-          || !fertilizer.usableOn.contains(furnitureId)
-          || !event.getBaseEntity().getPersistentDataContainer().has(EVOLUTION_KEY, PersistentDataType.INTEGER)
-          || (event.getBaseEntity().getPersistentDataContainer().get(EVOLUTION_KEY, PersistentDataType.INTEGER) >= NexoFurniture.furnitureMechanic(event.getBaseEntity()).getEvolution().delayInMillis())
-          || !(ProtectionLib.canInteract(player, event.getBaseEntity().getLocation()) && ProtectionLib.canUse(player, event.getBaseEntity().getLocation()))
-      ) return;
+            String itemId = NexoItems.idFromItem(player.getInventory().getItemInMainHand());
+            if(NexoAddon.getInstance().getComponents() == null
+                    || NexoAddon.getInstance().getComponents().get(itemId) == null) return;
+            Fertilizer fertilizer = NexoAddon.getInstance().getComponents().get(itemId).getFertilizer();
+            if(itemId == null
+                    || !NexoAddon.getInstance().getComponents().containsKey(itemId)
+                    || fertilizer == null
+                    || !fertilizer.usableOn.contains(furnitureId)
+                    || !event.getBaseEntity().getPersistentDataContainer().has(EVOLUTION_KEY, PersistentDataType.INTEGER)
+                    || (event.getBaseEntity().getPersistentDataContainer().get(EVOLUTION_KEY, PersistentDataType.INTEGER) >= NexoFurniture.furnitureMechanic(event.getBaseEntity()).getEvolution().delayInMillis())
+                    || !(ProtectionLib.canInteract(player, event.getBaseEntity().getLocation()) && ProtectionLib.canUse(player, event.getBaseEntity().getLocation()))
+            ) return;
 
-      Components component = NexoAddon.getInstance().getComponents().get(itemId);
-      int cooldown = component.getFertilizer().cooldown;
-      if (cooldown > 0) {
-        long now = System.currentTimeMillis();
-        if (cooldowns.remainingMillisFor(player.getUniqueId(), itemId, cooldown, now) > 0) {
-          return;
+            Components component = NexoAddon.getInstance().getComponents().get(itemId);
+            int cooldown = component.getFertilizer().cooldown;
+            if (cooldown > 0) {
+                long now = System.currentTimeMillis();
+                if (cooldowns.remainingMillisFor(player.getUniqueId(), itemId, cooldown, now) > 0) {
+                    return;
+                }
+            }
+
+            if (cooldown > 0) {
+                cooldowns.start(player.getUniqueId(), itemId, System.currentTimeMillis());
+            }
+
+            fertilizeFurniture(event.getBaseEntity(), player, component);
         }
-      }
 
-      if (cooldown > 0) {
-        cooldowns.start(player.getUniqueId(), itemId, System.currentTimeMillis());
-      }
+        private static void fertilizeFurniture(ItemDisplay itemDisplay, Player player, Components component) {
 
-      fertilizeFurniture(event.getBaseEntity(), player, component);
-    }
+            PersistentDataContainer container = itemDisplay.getPersistentDataContainer();
 
-    private static void fertilizeFurniture(ItemDisplay itemDisplay, Player player, Components component) {
+            int evolutionTime = container.get(EVOLUTION_KEY, PersistentDataType.INTEGER);
 
-      PersistentDataContainer container = itemDisplay.getPersistentDataContainer();
+            evolutionTime += component.getFertilizer().growthSpeedup;
 
-      int evolutionTime = container.get(EVOLUTION_KEY, PersistentDataType.INTEGER);
+            container.set(EVOLUTION_KEY, PersistentDataType.INTEGER, evolutionTime);
 
-      evolutionTime += component.getFertilizer().growthSpeedup;
+            if(NexoItems.itemFromId(component.getId()).getMaxDamage() == null
+                    || NexoItems.itemFromId(component.getId()).getMaxDamage() <= 1
+                    || ((Damageable) player.getInventory().getItemInMainHand().getItemMeta()).hasDamage()
+                    && ((Damageable) player.getInventory().getItemInMainHand().getItemMeta()).getDamage() >= NexoItems.itemFromId(component.getId()).getMaxDamage()
+            ) {
+                InventoryUtil.removePartialStack(player, player.getInventory().getItemInMainHand(), 1);
+            }else{
+                int maxDurability = NexoItems.itemFromId(component.getId()).getMaxDamage() != null ? NexoItems.itemFromId(component.getId()).getMaxDamage() : NexoItems.itemFromId(component.getId()).build().getType().getMaxDurability();
+                Damageable itemMeta = (Damageable) player.getInventory().getItemInMainHand().getItemMeta();
+                itemMeta.setDamage(itemMeta.getDamage()+1);
+                player.getInventory().getItemInMainHand().setItemMeta(itemMeta);
+                if(maxDurability <= itemMeta.getDamage()){
+                    player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
+                }
+            }
 
-      container.set(EVOLUTION_KEY, PersistentDataType.INTEGER, evolutionTime);
-
-      if(NexoItems.itemFromId(component.getId()).getMaxDamage() == null
-          || NexoItems.itemFromId(component.getId()).getMaxDamage() <= 1
-          || ((Damageable) player.getInventory().getItemInMainHand().getItemMeta()).hasDamage()
-          && ((Damageable) player.getInventory().getItemInMainHand().getItemMeta()).getDamage() >= NexoItems.itemFromId(component.getId()).getMaxDamage()
-      ) {
-        InventoryUtil.removePartialStack(player, player.getInventory().getItemInMainHand(), 1);
-      }else{
-        int maxDurability = NexoItems.itemFromId(component.getId()).getMaxDamage() != null ? NexoItems.itemFromId(component.getId()).getMaxDamage() : NexoItems.itemFromId(component.getId()).build().getType().getMaxDurability();
-        Damageable itemMeta = (Damageable) player.getInventory().getItemInMainHand().getItemMeta();
-        itemMeta.setDamage(itemMeta.getDamage()+1);
-        player.getInventory().getItemInMainHand().setItemMeta(itemMeta);
-        if(maxDurability <= itemMeta.getDamage()){
-          player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
+            player.spawnParticle(ParticleUtil.getHappyVillagerParticle(), itemDisplay.getLocation(), 10, 0.5, 0.5, 0.5);
+            NexoFurniture.updateFurniture(itemDisplay);
         }
-      }
 
-      player.spawnParticle(ParticleUtil.getHappyVillagerParticle(), itemDisplay.getLocation(), 10, 0.5, 0.5, 0.5);
-      NexoFurniture.updateFurniture(itemDisplay);
-    }
+        @EventHandler
+        public static void fertilizeVanillaCrops(PlayerInteractEvent event) {
+            if (!isValidEvent(event)) return;
 
-    @EventHandler
-    public static void fertilizeVanillaCrops(PlayerInteractEvent event) {
-      if (!isValidEvent(event)) return;
+            Player player = event.getPlayer();
+            Block clickedBlock = event.getClickedBlock();
+            String itemId = NexoItems.idFromItem(event.getItem());
+            Components component = NexoAddon.getInstance().getComponents().get(itemId);
 
-      Player player = event.getPlayer();
-      Block clickedBlock = event.getClickedBlock();
-      String itemId = NexoItems.idFromItem(event.getItem());
-      Components component = NexoAddon.getInstance().getComponents().get(itemId);
+            if (!canApplyFertilizer(player, clickedBlock, component)) return;
 
-      if (!canApplyFertilizer(player, clickedBlock, component)) return;
+            int cooldown = component.getFertilizer().cooldown;
+            if (cooldown > 0) {
+                long now = System.currentTimeMillis();
+                if (cooldowns.remainingMillisFor(player.getUniqueId(), itemId, cooldown, now) > 0) {
+                    return;
+                }
+            }
 
-      int cooldown = component.getFertilizer().cooldown;
-      if (cooldown > 0) {
-        long now = System.currentTimeMillis();
-        if (cooldowns.remainingMillisFor(player.getUniqueId(), itemId, cooldown, now) > 0) {
-          return;
+            int growthSpeedup = Math.max(0, component.getFertilizer().growthSpeedup);
+            boolean appliedSuccessfully = applyFertilizer(clickedBlock, growthSpeedup, event.getBlockFace());
+
+            if (!appliedSuccessfully) return;
+
+            if (cooldown > 0) {
+                cooldowns.start(player.getUniqueId(), itemId, System.currentTimeMillis());
+            }
+
+            event.setCancelled(true);
+            if(EventUtil.callEvent(event))
+                handleItemDurability(player, component);
         }
-      }
 
-      int growthSpeedup = Math.max(0, component.getFertilizer().growthSpeedup);
-      boolean appliedSuccessfully = applyFertilizer(clickedBlock, growthSpeedup, event.getBlockFace());
-
-      if (!appliedSuccessfully) return;
-
-      if (cooldown > 0) {
-        cooldowns.start(player.getUniqueId(), itemId, System.currentTimeMillis());
-      }
-
-      event.setCancelled(true);
-      if(EventUtil.callEvent(event))
-        handleItemDurability(player, component);
-    }
-
-    private static boolean isValidEvent(PlayerInteractEvent event) {
-      return event.getHand() == EquipmentSlot.HAND
-          && (event.getAction().equals(Action.RIGHT_CLICK_BLOCK))
-          && event.getClickedBlock() != null
-          && event.getItem() != null
-          && NexoItems.idFromItem(event.getItem()) != null;
-    }
-
-    private static boolean canApplyFertilizer(Player player, Block block, Components component) {
-      if (component == null || component.getFertilizer() == null) return false;
-
-      boolean canInteract = ProtectionLib.canInteract(player, block.getLocation()) &&
-          ProtectionLib.canUse(player, block.getLocation());
-      boolean isUsableOnBlock = component.getFertilizer()
-          .usableOn
-          .stream()
-          .anyMatch(blockType -> blockType.equals("_MINECRAFT") ||
-              blockType.equals(block.getType().toString().toUpperCase()));
-
-      return canInteract && isUsableOnBlock;
-    }
-
-    private static boolean applyFertilizer(Block block, int growthSpeedup, org.bukkit.block.BlockFace blockFace) {
-      boolean applied = false;
-      for (int i = 0; i < growthSpeedup; i++) {
-        if (block.applyBoneMeal(blockFace)) {
-          applied = true;
+        private static boolean isValidEvent(PlayerInteractEvent event) {
+            return event.getHand() == EquipmentSlot.HAND
+                    && (event.getAction().equals(Action.RIGHT_CLICK_BLOCK))
+                    && event.getClickedBlock() != null
+                    && event.getItem() != null
+                    && NexoItems.idFromItem(event.getItem()) != null;
         }
-      }
-      return applied;
-    }
 
-    private static void handleItemDurability(Player player, Components component) {
-      int maxDurability = NexoItems.itemFromId(component.getId()).getMaxDamage() != null
-          ? NexoItems.itemFromId(component.getId()).getMaxDamage()
-          : 0;
+        private static boolean canApplyFertilizer(Player player, Block block, Components component) {
+            if (component == null || component.getFertilizer() == null) return false;
 
-      Damageable itemMeta = (Damageable) player.getInventory().getItemInMainHand().getItemMeta();
-      if (maxDurability <= 1 || (itemMeta.hasDamage() && itemMeta.getDamage() >= maxDurability)) {
-        InventoryUtil.removePartialStack(player, player.getInventory().getItemInMainHand(), 1);
-      } else {
-        itemMeta.setDamage(itemMeta.getDamage() + 1);
-        player.getInventory().getItemInMainHand().setItemMeta(itemMeta);
-      }
+            boolean canInteract = ProtectionLib.canInteract(player, block.getLocation()) &&
+                    ProtectionLib.canUse(player, block.getLocation());
+            boolean isUsableOnBlock = component.getFertilizer()
+                    .usableOn
+                    .stream()
+                    .anyMatch(blockType -> blockType.equals("_MINECRAFT") ||
+                            blockType.equals(block.getType().toString().toUpperCase()));
+
+            return canInteract && isUsableOnBlock;
+        }
+
+        private static boolean applyFertilizer(Block block, int growthSpeedup, org.bukkit.block.BlockFace blockFace) {
+            boolean applied = false;
+            for (int i = 0; i < growthSpeedup; i++) {
+                if (block.applyBoneMeal(blockFace)) {
+                    applied = true;
+                }
+            }
+            return applied;
+        }
+
+        private static void handleItemDurability(Player player, Components component) {
+            int maxDurability = NexoItems.itemFromId(component.getId()).getMaxDamage() != null
+                    ? NexoItems.itemFromId(component.getId()).getMaxDamage()
+                    : 0;
+
+            Damageable itemMeta = (Damageable) player.getInventory().getItemInMainHand().getItemMeta();
+            if (maxDurability <= 1 || (itemMeta.hasDamage() && itemMeta.getDamage() >= maxDurability)) {
+                InventoryUtil.removePartialStack(player, player.getInventory().getItemInMainHand(), 1);
+            } else {
+                itemMeta.setDamage(itemMeta.getDamage() + 1);
+                player.getInventory().getItemInMainHand().setItemMeta(itemMeta);
+            }
+        }
     }
-  }
 }

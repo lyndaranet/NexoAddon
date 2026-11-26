@@ -31,388 +31,388 @@ import zone.vao.nexoAddon.items.mechanics.Decay;
 
 public class BlockUtil {
 
-  public static final Set<Material> UNBREAKABLE_BLOCKS = Sets.newHashSet(Material.BEDROCK, Material.BARRIER, Material.NETHER_PORTAL, Material.END_PORTAL_FRAME, Material.END_PORTAL, Material.END_GATEWAY);
-  public static final Set<Location> processedCustomBlocks = ConcurrentHashMap.newKeySet();
-  public static final Set<Location> processedShiftblocks = ConcurrentHashMap.newKeySet();
+    public static final Set<Material> UNBREAKABLE_BLOCKS = Sets.newHashSet(Material.BEDROCK, Material.BARRIER, Material.NETHER_PORTAL, Material.END_PORTAL_FRAME, Material.END_PORTAL, Material.END_GATEWAY);
+    public static final Set<Location> processedCustomBlocks = ConcurrentHashMap.newKeySet();
+    public static final Set<Location> processedShiftblocks = ConcurrentHashMap.newKeySet();
 
-  public static void startShiftBlock(Location location, CustomBlockMechanic to, CustomBlockMechanic target, int time) {
-    World world = location.getWorld();
-    if(world == null || processedShiftblocks.contains(location)) return;
-
-    Location finalLocation = location.clone();
-
-    if(time > 0)
-      processedShiftblocks.add(location);
-    PersistentDataContainer pdc = new CustomBlockData(location.getBlock(), NexoAddon.getInstance());
-    pdc.set(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"), PersistentDataType.STRING, target.getItemID());
-    finalLocation.getBlock().setType(Material.AIR);
-    NexoAddon.getInstance().getFoliaLib().getScheduler().runLater(() -> NexoBlocks.place(to.getItemID(), finalLocation), 1);
-
-    if(time <= 0)
-      return;
-    NexoAddon.getInstance().getFoliaLib().getScheduler().runLaterAsync( laterAsync -> {
-      if(!NexoBlocks.isCustomBlock(finalLocation.getBlock()) ||
-          !NexoBlocks.customBlockMechanic(finalLocation).getItemID().equalsIgnoreCase(to.getItemID())
-      ) {
-        laterAsync.cancel();
-        processedShiftblocks.remove(finalLocation);
-        pdc.remove(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"));
-        return;
-      }
-      NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(replaceToAir -> {
-        finalLocation.getBlock().setType(Material.AIR);
-      });
-
-      NexoAddon.getInstance().getFoliaLib().getScheduler().runLater(() -> NexoBlocks.place(target.getItemID(), finalLocation), 1L);
-
-      processedShiftblocks.remove(finalLocation);
-      pdc.remove(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"));
-    },time*20L);
-  }
-
-  public static void startShiftBlock(ItemDisplay itemDisplay, FurnitureMechanic to, FurnitureMechanic target, int time) {
-    if(processedShiftblocks.contains(itemDisplay.getLocation())) return;
-
-    ItemDisplay templateEntity = (ItemDisplay) itemDisplay.copy();
-
-    Location finalLocation = itemDisplay.getLocation().clone();
-
-    if(time > 0)
-      processedShiftblocks.add(finalLocation);
-    PersistentDataContainer pdc = new CustomBlockData(finalLocation.getBlock(), NexoAddon.getInstance());
-    pdc.set(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"), PersistentDataType.STRING, target.getItemID());
-    FurnitureMechanic previous = NexoFurniture.furnitureMechanic(finalLocation);
-    if(previous == null) return;
-    ItemDisplay newOne = to.place(finalLocation, templateEntity.getYaw(), templateEntity.getFacing(), false);
-    if(!newOne.getLocation().equals(finalLocation)) {
-      newOne.teleport(finalLocation);
-    }
-    if(NexoFurniture.furnitureDye(templateEntity) != null) {
-      NexoFurniture.furnitureDye(newOne, NexoFurniture.furnitureDye(templateEntity));
-    }
-    NexoAddon.getInstance().getFoliaLib().getScheduler().runLater(() -> {
-      previous.removeBaseEntity(itemDisplay);
-      NexoFurniture.furnitureMechanic(finalLocation).getHitbox().refreshHitboxes(newOne, to);
-    }, 3L);
-
-    if(time <= 0)
-      return;
-    NexoAddon.getInstance().getFoliaLib().getScheduler().runLaterAsync(() -> {
-      NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(shiftBlock -> {
-        if(!NexoFurniture.isFurniture(finalLocation) ||
-            !NexoFurniture.furnitureMechanic(finalLocation).getItemID().equalsIgnoreCase(to.getItemID())
-        ) {
-          shiftBlock.cancel();
-          processedShiftblocks.remove(finalLocation);
-          pdc.remove(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"));
-          return;
-        }
-
-        ItemDisplay oldFurniture = newOne;
-        ItemDisplay original = target.place(finalLocation, templateEntity.getYaw(), templateEntity.getFacing(), false);
-        if(NexoFurniture.furnitureDye(templateEntity) != null) {
-          NexoFurniture.furnitureDye(original, NexoFurniture.furnitureDye(templateEntity));
-        }
-        if(oldFurniture != null && NexoFurniture.furnitureMechanic(newOne) != null)
-          NexoFurniture.furnitureMechanic(newOne).removeBaseEntity(oldFurniture);
-        processedShiftblocks.remove(finalLocation);
-        pdc.remove(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"));
-      });
-    }, time*20L);
-  }
-
-  public static void startDecay(Location location) {
-    int radius = 10;
-    World world = location.getWorld();
-
-    if(!NexoAddon.getInstance().getIsDecay()) return;
-
-    if (world == null) {
-      return;
-    }
-
-    NexoAddon.getInstance().getFoliaLib().getScheduler().runAsync(startDecayA -> {
-      NexoAddon.getInstance().getFoliaLib().getScheduler().runAtLocation(location.clone(), startDecay -> {
-        for (int x = -radius; x <= radius; x++) {
-          for (int y = -radius; y <= radius; y++) {
-            for (int z = -radius; z <= radius; z++) {
-              Location currentLocation = location.clone().add(x, y, z);
-              Block block = currentLocation.getBlock();
-
-              if (processedCustomBlocks.contains(currentLocation)) {
-                continue;
-              }
-
-              if (NexoBlocks.isCustomBlock(block)) {
-                String itemId = NexoBlocks.customBlockMechanic(block.getLocation()).getItemID();
-                Mechanics mechanic = NexoAddon.getInstance().getMechanics().get(itemId);
-
-                if (mechanic != null && mechanic.getDecay() != null) {
-                  Decay decay = mechanic.getDecay();
-
-                  processedCustomBlocks.add(currentLocation);
-                  startDecayTimer(block, decay);
-                }
-              }
-            }
-          }
-        }
-      });
-    });
-  }
-
-  private static void startDecayTimer(Block block, Decay decay) {
-    NexoAddon.getInstance().getFoliaLib().getScheduler().runAtLocationTimer(block.getLocation(), decayTimer -> {
-      if (block.getType() == Material.AIR && !NexoBlocks.isCustomBlock(block)) {
-        processedCustomBlocks.remove(block.getLocation());
-        decayTimer.cancel();
-        return;
-      }
-
-      boolean isConnected = isConnectedToBase(block, decay);
-
-      if (!isConnected && Math.random() <= decay.chance()) {
-        NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(removeBlock -> NexoBlocks.remove(block.getLocation()));
-        processedCustomBlocks.remove(block.getLocation());
-        decayTimer.cancel();
-      }else if (isConnected) {
-        processedCustomBlocks.remove(block.getLocation());
-        decayTimer.cancel();
-      }
-    }, 0, decay.time() * 20L);
-  }
-
-  private static boolean isConnectedToBase(Block startBlock, Decay decay) {
-    // Check if the block itself is a base
-    if (isBaseBlock(startBlock, decay)) {
-      return true;
-    }
-
-    String originalBlockId = NexoBlocks.isCustomBlock(startBlock) ?
-            NexoBlocks.customBlockMechanic(startBlock.getLocation()).getItemID() : null;
-
-    if (originalBlockId == null) {
-      return false;
-    }
-
-    // A* algorithm implementation
-    Set<Location> visited = new HashSet<>();
-    PriorityQueue<BlockNode> openSet = new PriorityQueue<>();
-
-    // Add starting block to open set
-    openSet.add(new BlockNode(startBlock, 0));
-
-    while (!openSet.isEmpty()) {
-      BlockNode current = openSet.poll();
-
-      if (visited.contains(current.block.getLocation())) {
-        continue;
-      }
-
-      visited.add(current.block.getLocation());
-
-      if (isBaseBlock(current.block, decay)) {
-        return true;
-      }
-
-      if (current.distance >= decay.radius()) {
-        continue;
-      }
-
-      int[][] directions = {{0,1,0}, {0,-1,0}, {1,0,0}, {-1,0,0}, {0,0,1}, {0,0,-1}};
-      for (int[] dir : directions) {
-        Block adjacent = current.block.getWorld().getBlockAt(
-                current.block.getX() + dir[0],
-                current.block.getY() + dir[1],
-                current.block.getZ() + dir[2]
-        );
-
-        if (visited.contains(adjacent.getLocation())) {
-          continue;
-        }
-
-        // Only continue with same type blocks or base blocks
-        if (isBaseBlock(adjacent, decay) ||
-                (NexoBlocks.isCustomBlock(adjacent) &&
-                        NexoBlocks.customBlockMechanic(adjacent.getLocation()) != null &&
-                        originalBlockId.equals(NexoBlocks.customBlockMechanic(adjacent.getLocation()).getItemID()))) {
-
-          int newDistance = current.distance + 1;
-          openSet.add(new BlockNode(adjacent, newDistance));
-        }
-      }
-    }
-
-    return false;
-  }
-
-  // Helper class for A* algorithm
-  private static class BlockNode implements Comparable<BlockNode> {
-    Block block;
-    int distance;
-
-    public BlockNode(Block block, int distance) {
-      this.block = block;
-      this.distance = distance;
-    }
-
-    @Override
-    public int compareTo(BlockNode other) {
-      return Integer.compare(this.distance, other.distance);
-    }
-  }
-
-  private static boolean isBaseBlock(Block block, Decay decay) {
-    return decay.base().contains(block.getType()) ||
-            (NexoBlocks.isCustomBlock(block) &&
-                    NexoBlocks.customBlockMechanic(block.getLocation()) != null &&
-                    decay.nexoBase().contains(NexoBlocks.customBlockMechanic(block.getLocation()).getItemID()));
-  }
-
-  /** Die 26 Nachbarn eines Blocks, Diagonalen eingeschlossen. */
-  public static java.util.List<Block> neighbourhood(final Block block) {
-    final java.util.List<Block> neighbours = new java.util.ArrayList<>(26);
-    for (int x = -1; x <= 1; x++) {
-      for (int y = -1; y <= 1; y++) {
-        for (int z = -1; z <= 1; z++) {
-          if (x != 0 || y != 0 || z != 0) {
-            neighbours.add(block.getRelative(x, y, z));
-          }
-        }
-      }
-    }
-    return neighbours;
-  }
-
-  public static void startBlockAura(Particle particle, Location location, String xOffsetRange, String yOffsetRange, String zOffsetRange, int amount, double deltaX, double deltaY, double deltaZ, double speed, boolean force) {
-    WrappedTask task = new WrappedBukkitTask(new BukkitRunnable() {
-      @Override
-      public void run() {
+    public static void startShiftBlock(Location location, CustomBlockMechanic to, CustomBlockMechanic target, int time) {
         World world = location.getWorld();
-        if (!NexoBlocks.isCustomBlock(location.getBlock()) && !NexoFurniture.isFurniture(location)) {
-          cancel();
-          stopBlockAura(location);
-          return;
+        if(world == null || processedShiftblocks.contains(location)) return;
+
+        Location finalLocation = location.clone();
+
+        if(time > 0)
+            processedShiftblocks.add(location);
+        PersistentDataContainer pdc = new CustomBlockData(location.getBlock(), NexoAddon.getInstance());
+        pdc.set(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"), PersistentDataType.STRING, target.getItemID());
+        finalLocation.getBlock().setType(Material.AIR);
+        NexoAddon.getInstance().getFoliaLib().getScheduler().runLater(() -> NexoBlocks.place(to.getItemID(), finalLocation), 1);
+
+        if(time <= 0)
+            return;
+        NexoAddon.getInstance().getFoliaLib().getScheduler().runLaterAsync( laterAsync -> {
+            if(!NexoBlocks.isCustomBlock(finalLocation.getBlock()) ||
+                    !NexoBlocks.customBlockMechanic(finalLocation).getItemID().equalsIgnoreCase(to.getItemID())
+            ) {
+                laterAsync.cancel();
+                processedShiftblocks.remove(finalLocation);
+                pdc.remove(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"));
+                return;
+            }
+            NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(replaceToAir -> {
+                finalLocation.getBlock().setType(Material.AIR);
+            });
+
+            NexoAddon.getInstance().getFoliaLib().getScheduler().runLater(() -> NexoBlocks.place(target.getItemID(), finalLocation), 1L);
+
+            processedShiftblocks.remove(finalLocation);
+            pdc.remove(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"));
+        },time*20L);
+    }
+
+    public static void startShiftBlock(ItemDisplay itemDisplay, FurnitureMechanic to, FurnitureMechanic target, int time) {
+        if(processedShiftblocks.contains(itemDisplay.getLocation())) return;
+
+        ItemDisplay templateEntity = (ItemDisplay) itemDisplay.copy();
+
+        Location finalLocation = itemDisplay.getLocation().clone();
+
+        if(time > 0)
+            processedShiftblocks.add(finalLocation);
+        PersistentDataContainer pdc = new CustomBlockData(finalLocation.getBlock(), NexoAddon.getInstance());
+        pdc.set(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"), PersistentDataType.STRING, target.getItemID());
+        FurnitureMechanic previous = NexoFurniture.furnitureMechanic(finalLocation);
+        if(previous == null) return;
+        ItemDisplay newOne = to.place(finalLocation, templateEntity.getYaw(), templateEntity.getFacing(), false);
+        if(!newOne.getLocation().equals(finalLocation)) {
+            newOne.teleport(finalLocation);
         }
-        if (world != null) {
-          double xOffset = RandomRangeUtil.parseAndGetRandomValue(xOffsetRange);
-          double yOffset = RandomRangeUtil.parseAndGetRandomValue(yOffsetRange);
-          double zOffset = RandomRangeUtil.parseAndGetRandomValue(zOffsetRange);
-
-          world.spawnParticle(
-              particle,
-              location.clone().add(xOffset, yOffset, zOffset),
-              amount,
-              deltaX, deltaY, deltaZ,
-              speed,
-              null,
-              force
-          );
+        if(NexoFurniture.furnitureDye(templateEntity) != null) {
+            NexoFurniture.furnitureDye(newOne, NexoFurniture.furnitureDye(templateEntity));
         }
-      }
-    }.runTaskTimer(NexoAddon.getInstance(), 0L, NexoAddon.getInstance().getGlobalConfig().getLong("aura_mechanic_delay", 10)));
+        NexoAddon.getInstance().getFoliaLib().getScheduler().runLater(() -> {
+            previous.removeBaseEntity(itemDisplay);
+            NexoFurniture.furnitureMechanic(finalLocation).getHitbox().refreshHitboxes(newOne, to);
+        }, 3L);
 
-    NexoAddon.getInstance().getParticleTasks().put(location, task);
-  }
+        if(time <= 0)
+            return;
+        NexoAddon.getInstance().getFoliaLib().getScheduler().runLaterAsync(() -> {
+            NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(shiftBlock -> {
+                if(!NexoFurniture.isFurniture(finalLocation) ||
+                        !NexoFurniture.furnitureMechanic(finalLocation).getItemID().equalsIgnoreCase(to.getItemID())
+                ) {
+                    shiftBlock.cancel();
+                    processedShiftblocks.remove(finalLocation);
+                    pdc.remove(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"));
+                    return;
+                }
 
-  public static void stopBlockAura(Location location) {
-    WrappedTask task = NexoAddon.getInstance().getParticleTasks().remove(location);
-    if(NexoBlocks.isCustomBlock(location.getBlock())){
-      CustomBlockData customBlockData =  new CustomBlockData(location.getBlock(), NexoAddon.getInstance());
-      customBlockData.remove(new NamespacedKey(NexoAddon.getInstance(), "blockAura"));
-    }
-    if (task != null) {
-      task.cancel();
-    }
-  }
-
-  public static void restartBlockAura(Chunk chunk){
-    for(Block block : CustomBlockData.getBlocksWithCustomData(NexoAddon.getInstance(), chunk)){
-      CustomBlockData customBlockData = new CustomBlockData(block, (NexoAddon.getInstance()));
-      if(!customBlockData.has(new NamespacedKey(NexoAddon.getInstance(), "blockAura"), PersistentDataType.STRING)) continue;
-      if(!NexoBlocks.isCustomBlock(block)){
-        customBlockData.clear();
-        continue;
-      }
-
-      if(NexoAddon.getInstance().getMechanics().isEmpty()) continue;
-
-      if(NexoAddon.getInstance().getParticleTasks().containsKey(block.getLocation())) continue;
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(NexoBlocks.customBlockMechanic(block.getLocation()).getItemID());
-      if (mechanics == null || mechanics.getBlockAura() == null) continue;
-      Particle particle = mechanics.getBlockAura().particle();
-      Location location = block.getLocation();
-      String xOffsetRange = mechanics.getBlockAura().xOffset();
-      String yOffsetRange = mechanics.getBlockAura().yOffset();
-      String zOffsetRange = mechanics.getBlockAura().zOffset();
-      int amount = mechanics.getBlockAura().amount();
-      double deltaX = mechanics.getBlockAura().deltaX();
-      double deltaY = mechanics.getBlockAura().deltaY();
-      double deltaZ = mechanics.getBlockAura().deltaZ();
-      double speed = mechanics.getBlockAura().speed();
-      boolean force = mechanics.getBlockAura().force();
-      BlockUtil.startBlockAura(particle, location, xOffsetRange, yOffsetRange, zOffsetRange, amount, deltaX, deltaY, deltaZ, speed, force);
+                ItemDisplay oldFurniture = newOne;
+                ItemDisplay original = target.place(finalLocation, templateEntity.getYaw(), templateEntity.getFacing(), false);
+                if(NexoFurniture.furnitureDye(templateEntity) != null) {
+                    NexoFurniture.furnitureDye(original, NexoFurniture.furnitureDye(templateEntity));
+                }
+                if(oldFurniture != null && NexoFurniture.furnitureMechanic(newOne) != null)
+                    NexoFurniture.furnitureMechanic(newOne).removeBaseEntity(oldFurniture);
+                processedShiftblocks.remove(finalLocation);
+                pdc.remove(new NamespacedKey(NexoAddon.getInstance(), "shiftblock_target"));
+            });
+        }, time*20L);
     }
 
-    for (Entity entity : chunk.getEntities()) {
-      PersistentDataContainer pdc = entity.getPersistentDataContainer();
-      if(!pdc.has(new NamespacedKey(NexoAddon.getInstance(), "blockAura"), PersistentDataType.STRING)) continue;
-      if(!NexoFurniture.isFurniture(entity)) continue;
+    public static void startDecay(Location location) {
+        int radius = 10;
+        World world = location.getWorld();
 
-      if(NexoAddon.getInstance().getMechanics().isEmpty()) continue;
+        if(!NexoAddon.getInstance().getIsDecay()) return;
 
-      if(NexoAddon.getInstance().getParticleTasks().containsKey(entity.getLocation())) continue;
+        if (world == null) {
+            return;
+        }
 
-      FurnitureMechanic furnitureMechanic = NexoFurniture.furnitureMechanic(entity);
-      if(furnitureMechanic == null) continue;
+        NexoAddon.getInstance().getFoliaLib().getScheduler().runAsync(startDecayA -> {
+            NexoAddon.getInstance().getFoliaLib().getScheduler().runAtLocation(location.clone(), startDecay -> {
+                for (int x = -radius; x <= radius; x++) {
+                    for (int y = -radius; y <= radius; y++) {
+                        for (int z = -radius; z <= radius; z++) {
+                            Location currentLocation = location.clone().add(x, y, z);
+                            Block block = currentLocation.getBlock();
 
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(furnitureMechanic.getItemID());
-      if (mechanics == null || mechanics.getBlockAura() == null) continue;
-      Particle particle = mechanics.getBlockAura().particle();
-      Location location = entity.getLocation();
-      String xOffsetRange = mechanics.getBlockAura().xOffset();
-      String yOffsetRange = mechanics.getBlockAura().yOffset();
-      String zOffsetRange = mechanics.getBlockAura().zOffset();
-      int amount = mechanics.getBlockAura().amount();
-      double deltaX = mechanics.getBlockAura().deltaX();
-      double deltaY = mechanics.getBlockAura().deltaY();
-      double deltaZ = mechanics.getBlockAura().deltaZ();
-      double speed = mechanics.getBlockAura().speed();
-      boolean force = mechanics.getBlockAura().force();
-      BlockUtil.startBlockAura(particle, location, xOffsetRange, yOffsetRange, zOffsetRange, amount, deltaX, deltaY, deltaZ, speed, force);
+                            if (processedCustomBlocks.contains(currentLocation)) {
+                                continue;
+                            }
+
+                            if (NexoBlocks.isCustomBlock(block)) {
+                                String itemId = NexoBlocks.customBlockMechanic(block.getLocation()).getItemID();
+                                Mechanics mechanic = NexoAddon.getInstance().getMechanics().get(itemId);
+
+                                if (mechanic != null && mechanic.getDecay() != null) {
+                                    Decay decay = mechanic.getDecay();
+
+                                    processedCustomBlocks.add(currentLocation);
+                                    startDecayTimer(block, decay);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
     }
-  }
 
-  public static boolean isInteractable(Block block) {
-    BlockData data = block.getBlockData();
+    private static void startDecayTimer(Block block, Decay decay) {
+        NexoAddon.getInstance().getFoliaLib().getScheduler().runAtLocationTimer(block.getLocation(), decayTimer -> {
+            if (block.getType() == Material.AIR && !NexoBlocks.isCustomBlock(block)) {
+                processedCustomBlocks.remove(block.getLocation());
+                decayTimer.cancel();
+                return;
+            }
 
-    if (data instanceof org.bukkit.block.data.type.Switch) return true;
+            boolean isConnected = isConnectedToBase(block, decay);
 
-    if (data instanceof org.bukkit.block.data.Openable) return true;
+            if (!isConnected && Math.random() <= decay.chance()) {
+                NexoAddon.getInstance().getFoliaLib().getScheduler().runNextTick(removeBlock -> NexoBlocks.remove(block.getLocation()));
+                processedCustomBlocks.remove(block.getLocation());
+                decayTimer.cancel();
+            }else if (isConnected) {
+                processedCustomBlocks.remove(block.getLocation());
+                decayTimer.cancel();
+            }
+        }, 0, decay.time() * 20L);
+    }
 
-    if (block.getState() instanceof org.bukkit.inventory.InventoryHolder) return true;
+    private static boolean isConnectedToBase(Block startBlock, Decay decay) {
+        // Check if the block itself is a base
+        if (isBaseBlock(startBlock, decay)) {
+            return true;
+        }
 
-    Material type = block.getType();
-    if (org.bukkit.Tag.CAULDRONS.isTagged(type)) return true;
-    if (org.bukkit.Tag.CANDLES.isTagged(type)) return true;
-    if (org.bukkit.Tag.SIGNS.isTagged(type)) return true;
+        String originalBlockId = NexoBlocks.isCustomBlock(startBlock) ?
+                        NexoBlocks.customBlockMechanic(startBlock.getLocation()).getItemID() : null;
 
-    return switch (type) {
-      case BELL,
-           NOTE_BLOCK,
-           REPEATER,
-           COMPARATOR,
-           DAYLIGHT_DETECTOR,
-           FLOWER_POT,
-           LODESTONE,
-           GRINDSTONE,
-           STONECUTTER,
-           LECTERN,
-           BEACON,
-           JUKEBOX,
-           CAKE,
-           RESPAWN_ANCHOR -> true;
-      default -> false;
-    };
-  }
+        if (originalBlockId == null) {
+            return false;
+        }
+
+        // A* algorithm implementation
+        Set<Location> visited = new HashSet<>();
+        PriorityQueue<BlockNode> openSet = new PriorityQueue<>();
+
+        // Add starting block to open set
+        openSet.add(new BlockNode(startBlock, 0));
+
+        while (!openSet.isEmpty()) {
+            BlockNode current = openSet.poll();
+
+            if (visited.contains(current.block.getLocation())) {
+                continue;
+            }
+
+            visited.add(current.block.getLocation());
+
+            if (isBaseBlock(current.block, decay)) {
+                return true;
+            }
+
+            if (current.distance >= decay.radius()) {
+                continue;
+            }
+
+            int[][] directions = {{0,1,0}, {0,-1,0}, {1,0,0}, {-1,0,0}, {0,0,1}, {0,0,-1}};
+            for (int[] dir : directions) {
+                Block adjacent = current.block.getWorld().getBlockAt(
+                                current.block.getX() + dir[0],
+                                current.block.getY() + dir[1],
+                                current.block.getZ() + dir[2]
+                );
+
+                if (visited.contains(adjacent.getLocation())) {
+                    continue;
+                }
+
+                // Only continue with same type blocks or base blocks
+                if (isBaseBlock(adjacent, decay) ||
+                                (NexoBlocks.isCustomBlock(adjacent) &&
+                                                NexoBlocks.customBlockMechanic(adjacent.getLocation()) != null &&
+                                                originalBlockId.equals(NexoBlocks.customBlockMechanic(adjacent.getLocation()).getItemID()))) {
+
+                    int newDistance = current.distance + 1;
+                    openSet.add(new BlockNode(adjacent, newDistance));
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // Helper class for A* algorithm
+    private static class BlockNode implements Comparable<BlockNode> {
+        Block block;
+        int distance;
+
+        public BlockNode(Block block, int distance) {
+            this.block = block;
+            this.distance = distance;
+        }
+
+        @Override
+        public int compareTo(BlockNode other) {
+            return Integer.compare(this.distance, other.distance);
+        }
+    }
+
+    private static boolean isBaseBlock(Block block, Decay decay) {
+        return decay.base().contains(block.getType()) ||
+                        (NexoBlocks.isCustomBlock(block) &&
+                                        NexoBlocks.customBlockMechanic(block.getLocation()) != null &&
+                                        decay.nexoBase().contains(NexoBlocks.customBlockMechanic(block.getLocation()).getItemID()));
+    }
+
+    /** Die 26 Nachbarn eines Blocks, Diagonalen eingeschlossen. */
+    public static java.util.List<Block> neighbourhood(final Block block) {
+        final java.util.List<Block> neighbours = new java.util.ArrayList<>(26);
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (x != 0 || y != 0 || z != 0) {
+                        neighbours.add(block.getRelative(x, y, z));
+                    }
+                }
+            }
+        }
+        return neighbours;
+    }
+
+    public static void startBlockAura(Particle particle, Location location, String xOffsetRange, String yOffsetRange, String zOffsetRange, int amount, double deltaX, double deltaY, double deltaZ, double speed, boolean force) {
+        WrappedTask task = new WrappedBukkitTask(new BukkitRunnable() {
+            @Override
+            public void run() {
+                World world = location.getWorld();
+                if (!NexoBlocks.isCustomBlock(location.getBlock()) && !NexoFurniture.isFurniture(location)) {
+                    cancel();
+                    stopBlockAura(location);
+                    return;
+                }
+                if (world != null) {
+                    double xOffset = RandomRangeUtil.parseAndGetRandomValue(xOffsetRange);
+                    double yOffset = RandomRangeUtil.parseAndGetRandomValue(yOffsetRange);
+                    double zOffset = RandomRangeUtil.parseAndGetRandomValue(zOffsetRange);
+
+                    world.spawnParticle(
+                            particle,
+                            location.clone().add(xOffset, yOffset, zOffset),
+                            amount,
+                            deltaX, deltaY, deltaZ,
+                            speed,
+                            null,
+                            force
+                    );
+                }
+            }
+        }.runTaskTimer(NexoAddon.getInstance(), 0L, NexoAddon.getInstance().getGlobalConfig().getLong("aura_mechanic_delay", 10)));
+
+        NexoAddon.getInstance().getParticleTasks().put(location, task);
+    }
+
+    public static void stopBlockAura(Location location) {
+        WrappedTask task = NexoAddon.getInstance().getParticleTasks().remove(location);
+        if(NexoBlocks.isCustomBlock(location.getBlock())){
+            CustomBlockData customBlockData =  new CustomBlockData(location.getBlock(), NexoAddon.getInstance());
+            customBlockData.remove(new NamespacedKey(NexoAddon.getInstance(), "blockAura"));
+        }
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
+    public static void restartBlockAura(Chunk chunk){
+        for(Block block : CustomBlockData.getBlocksWithCustomData(NexoAddon.getInstance(), chunk)){
+            CustomBlockData customBlockData = new CustomBlockData(block, (NexoAddon.getInstance()));
+            if(!customBlockData.has(new NamespacedKey(NexoAddon.getInstance(), "blockAura"), PersistentDataType.STRING)) continue;
+            if(!NexoBlocks.isCustomBlock(block)){
+                customBlockData.clear();
+                continue;
+            }
+
+            if(NexoAddon.getInstance().getMechanics().isEmpty()) continue;
+
+            if(NexoAddon.getInstance().getParticleTasks().containsKey(block.getLocation())) continue;
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(NexoBlocks.customBlockMechanic(block.getLocation()).getItemID());
+            if (mechanics == null || mechanics.getBlockAura() == null) continue;
+            Particle particle = mechanics.getBlockAura().particle();
+            Location location = block.getLocation();
+            String xOffsetRange = mechanics.getBlockAura().xOffset();
+            String yOffsetRange = mechanics.getBlockAura().yOffset();
+            String zOffsetRange = mechanics.getBlockAura().zOffset();
+            int amount = mechanics.getBlockAura().amount();
+            double deltaX = mechanics.getBlockAura().deltaX();
+            double deltaY = mechanics.getBlockAura().deltaY();
+            double deltaZ = mechanics.getBlockAura().deltaZ();
+            double speed = mechanics.getBlockAura().speed();
+            boolean force = mechanics.getBlockAura().force();
+            BlockUtil.startBlockAura(particle, location, xOffsetRange, yOffsetRange, zOffsetRange, amount, deltaX, deltaY, deltaZ, speed, force);
+        }
+
+        for (Entity entity : chunk.getEntities()) {
+            PersistentDataContainer pdc = entity.getPersistentDataContainer();
+            if(!pdc.has(new NamespacedKey(NexoAddon.getInstance(), "blockAura"), PersistentDataType.STRING)) continue;
+            if(!NexoFurniture.isFurniture(entity)) continue;
+
+            if(NexoAddon.getInstance().getMechanics().isEmpty()) continue;
+
+            if(NexoAddon.getInstance().getParticleTasks().containsKey(entity.getLocation())) continue;
+
+            FurnitureMechanic furnitureMechanic = NexoFurniture.furnitureMechanic(entity);
+            if(furnitureMechanic == null) continue;
+
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(furnitureMechanic.getItemID());
+            if (mechanics == null || mechanics.getBlockAura() == null) continue;
+            Particle particle = mechanics.getBlockAura().particle();
+            Location location = entity.getLocation();
+            String xOffsetRange = mechanics.getBlockAura().xOffset();
+            String yOffsetRange = mechanics.getBlockAura().yOffset();
+            String zOffsetRange = mechanics.getBlockAura().zOffset();
+            int amount = mechanics.getBlockAura().amount();
+            double deltaX = mechanics.getBlockAura().deltaX();
+            double deltaY = mechanics.getBlockAura().deltaY();
+            double deltaZ = mechanics.getBlockAura().deltaZ();
+            double speed = mechanics.getBlockAura().speed();
+            boolean force = mechanics.getBlockAura().force();
+            BlockUtil.startBlockAura(particle, location, xOffsetRange, yOffsetRange, zOffsetRange, amount, deltaX, deltaY, deltaZ, speed, force);
+        }
+    }
+
+    public static boolean isInteractable(Block block) {
+        BlockData data = block.getBlockData();
+
+        if (data instanceof org.bukkit.block.data.type.Switch) return true;
+
+        if (data instanceof org.bukkit.block.data.Openable) return true;
+
+        if (block.getState() instanceof org.bukkit.inventory.InventoryHolder) return true;
+
+        Material type = block.getType();
+        if (org.bukkit.Tag.CAULDRONS.isTagged(type)) return true;
+        if (org.bukkit.Tag.CANDLES.isTagged(type)) return true;
+        if (org.bukkit.Tag.SIGNS.isTagged(type)) return true;
+
+        return switch (type) {
+            case BELL,
+                      NOTE_BLOCK,
+                      REPEATER,
+                      COMPARATOR,
+                      DAYLIGHT_DETECTOR,
+                      FLOWER_POT,
+                      LODESTONE,
+                      GRINDSTONE,
+                      STONECUTTER,
+                      LECTERN,
+                      BEACON,
+                      JUKEBOX,
+                      CAKE,
+                      RESPAWN_ANCHOR -> true;
+            default -> false;
+        };
+    }
 }

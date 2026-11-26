@@ -10,16 +10,16 @@ import zone.vao.nexoAddon.utils.HologramUtil;
 
 public class DisplayCropsHologram {
 
-  public static void onInteract(NexoFurnitureInteractEvent event){
+    public static void onInteract(NexoFurnitureInteractEvent event){
 
-    if(!NexoAddon.getInstance().getGlobalConfig().getBoolean("furniture_evolution_status", true))
-      return;
-    FurnitureMechanic furniture = NexoFurniture.furnitureMechanic(event.getBaseEntity());
+        if(!NexoAddon.getInstance().getGlobalConfig().getBoolean("furniture_evolution_status", true))
+            return;
+        FurnitureMechanic furniture = NexoFurniture.furnitureMechanic(event.getBaseEntity());
 
-    if(furniture == null || furniture.getEvolution() == null) return;
+        if(furniture == null || furniture.getEvolution() == null) return;
 
-    double progress = (double) event.getBaseEntity().getPersistentDataContainer().get(Fertilizer.EVOLUTION_KEY, PersistentDataType.INTEGER)
-        / NexoFurniture.furnitureMechanic(event.getBaseEntity()).getEvolution().delayInMillis();
-    HologramUtil.displayProgressBar(event.getBaseEntity(), Math.max(0.0, Math.min(1.0, progress)), event.getPlayer());
-  }
+        double progress = (double) event.getBaseEntity().getPersistentDataContainer().get(Fertilizer.EVOLUTION_KEY, PersistentDataType.INTEGER)
+                / NexoFurniture.furnitureMechanic(event.getBaseEntity()).getEvolution().delayInMillis();
+        HologramUtil.displayProgressBar(event.getBaseEntity(), Math.max(0.0, Math.min(1.0, progress)), event.getPlayer());
+    }
 }

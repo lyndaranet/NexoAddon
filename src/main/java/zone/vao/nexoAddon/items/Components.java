@@ -13,38 +13,38 @@ import zone.vao.nexoAddon.items.components.SkullValue;
 @Getter
 public class Components {
 
-  private final String id;
-  private Equippable equippable;
-  private Fertilizer fertilizer;
-  private SkullValue skullValue;
-  private NoteBlockSound noteBlockSound;
+    private final String id;
+    private Equippable equippable;
+    private Fertilizer fertilizer;
+    private SkullValue skullValue;
+    private NoteBlockSound noteBlockSound;
 
-  public Components(String id) {
-    this.id = id;
-  }
+    public Components(String id) {
+        this.id = id;
+    }
 
-  public void setEquippable(EquipmentSlot slot) {
-    this.equippable = new Equippable(slot);
-  }
+    public void setEquippable(EquipmentSlot slot) {
+        this.equippable = new Equippable(slot);
+    }
 
 
-  public void setFertilizer(int growthSpeedup, List<String> usableOn, int cooldown) {this.fertilizer = new Fertilizer(growthSpeedup, usableOn,cooldown);}
+    public void setFertilizer(int growthSpeedup, List<String> usableOn, int cooldown) {this.fertilizer = new Fertilizer(growthSpeedup, usableOn,cooldown);}
 
-  public void setSkullValue(String value){this.skullValue = new SkullValue(value);}
+    public void setSkullValue(String value){this.skullValue = new SkullValue(value);}
 
-  public void setNoteBlockSound(String soundId) { this.noteBlockSound = new NoteBlockSound(soundId); }
+    public void setNoteBlockSound(String soundId) { this.noteBlockSound = new NoteBlockSound(soundId); }
 
-  public static void registerListeners(NexoAddon plugin){
+    public static void registerListeners(NexoAddon plugin){
 
-    registerListener(new Equippable.EquippableListener(), plugin);
+        registerListener(new Equippable.EquippableListener(), plugin);
 
-    registerListener(new Fertilizer.FertilizerListener(), plugin);
+        registerListener(new Fertilizer.FertilizerListener(), plugin);
 
-  }
+    }
 
-  private static void registerListener(Listener listener, NexoAddon plugin){
+    private static void registerListener(Listener listener, NexoAddon plugin){
 
-    plugin.getServer().getPluginManager().registerEvents(listener, plugin);
-  }
+        plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+    }
 }
 

@@ -23,48 +23,48 @@ import zone.vao.nexoAddon.items.Mechanics;
 
 public record MiningTools(List<Material> materials, List<String> nexoIds, String type) {
 
-  public static class MiningToolsListener implements Listener {
-    @EventHandler
-    public static void onBreak(NexoChorusBlockBreakEvent event){
+    public static class MiningToolsListener implements Listener {
+        @EventHandler
+        public static void onBreak(NexoChorusBlockBreakEvent event){
 
-      handle(event.getPlayer(), event.getMechanic(), event.getBlock().getLocation(), event);
-    }
-
-    @EventHandler
-    public static void onBreak(NexoNoteBlockBreakEvent event){
-
-      handle(event.getPlayer(), event.getMechanic(), event.getBlock().getLocation(), event);
-    }
-
-    private static void handle(Player player, CustomBlockMechanic mechanic, Location location, NexoBlockBreakEvent event){
-      ItemStack tool = player.getInventory().getItemInMainHand();
-
-      if(NexoAddon.getInstance().getMechanics().isEmpty()) return;
-
-      Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(mechanic.getItemID());
-      if (mechanics == null || mechanics.getMiningTools() == null) return;
-
-      if(NexoItems.idFromItem(tool) != null
-          && mechanics.getMiningTools().nexoIds().contains(NexoItems.idFromItem(tool))
-      ) return;
-
-      if(mechanics.getMiningTools().materials().contains(tool.getType())) return;
-
-      event.setCancelled(true);
-
-      if(mechanics.getMiningTools().type().equalsIgnoreCase("CANCEL_DROP")){
-
-        List<Loot> loots = new ArrayList<>();
-        Drop drop = new Drop(loots, false, false, NexoBlocks.customBlockMechanic(location).getItemID());
-        if(ProtectionLib.canBreak(player, location)) {
-
-          NexoBlocks.remove(location, null, drop);
-          if(tool.getItemMeta() instanceof Damageable damageable){
-            damageable.setDamage(damageable.getDamage() + 1);
-            tool.setItemMeta(damageable);
-          }
+            handle(event.getPlayer(), event.getMechanic(), event.getBlock().getLocation(), event);
         }
-      }
+
+        @EventHandler
+        public static void onBreak(NexoNoteBlockBreakEvent event){
+
+            handle(event.getPlayer(), event.getMechanic(), event.getBlock().getLocation(), event);
+        }
+
+        private static void handle(Player player, CustomBlockMechanic mechanic, Location location, NexoBlockBreakEvent event){
+            ItemStack tool = player.getInventory().getItemInMainHand();
+
+            if(NexoAddon.getInstance().getMechanics().isEmpty()) return;
+
+            Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(mechanic.getItemID());
+            if (mechanics == null || mechanics.getMiningTools() == null) return;
+
+            if(NexoItems.idFromItem(tool) != null
+                    && mechanics.getMiningTools().nexoIds().contains(NexoItems.idFromItem(tool))
+            ) return;
+
+            if(mechanics.getMiningTools().materials().contains(tool.getType())) return;
+
+            event.setCancelled(true);
+
+            if(mechanics.getMiningTools().type().equalsIgnoreCase("CANCEL_DROP")){
+
+                List<Loot> loots = new ArrayList<>();
+                Drop drop = new Drop(loots, false, false, NexoBlocks.customBlockMechanic(location).getItemID());
+                if(ProtectionLib.canBreak(player, location)) {
+
+                    NexoBlocks.remove(location, null, drop);
+                    if(tool.getItemMeta() instanceof Damageable damageable){
+                        damageable.setDamage(damageable.getDamage() + 1);
+                        tool.setItemMeta(damageable);
+                    }
+                }
+            }
+        }
     }
-  }
 }

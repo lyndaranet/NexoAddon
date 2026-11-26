@@ -8,30 +8,30 @@ import org.bukkit.entity.Player;
 
 public class BossBarUtil {
 
-  private final BossBar bossBar;
+    private final BossBar bossBar;
 
-  public BossBarUtil(String message, BarColor color, BarStyle style) {
-    bossBar = Bukkit.createBossBar(message, color, style);
-  }
+    public BossBarUtil(String message, BarColor color, BarStyle style) {
+        bossBar = Bukkit.createBossBar(message, color, style);
+    }
 
-  public void sendToPlayer(Player player) {
-    bossBar.addPlayer(player);
-  }
+    public void sendToPlayer(Player player) {
+        bossBar.addPlayer(player);
+    }
 
-  public void removeFromPlayer(Player player) {
-    bossBar.removePlayer(player);
-  }
+    public void removeFromPlayer(Player player) {
+        bossBar.removePlayer(player);
+    }
 
-  public void setProgress(double progress) {
-    bossBar.setProgress(progress);
-  }
+    public void setProgress(double progress) {
+        bossBar.setProgress(progress);
+    }
 
-  public void setMessage(String message) {
-    bossBar.setTitle(message);
-  }
+    public void setMessage(String message) {
+        bossBar.setTitle(message);
+    }
 
-  public void removeBar() {
-    bossBar.removeAll();
-  }
+    public void removeBar() {
+        bossBar.removeAll();
+    }
 }
 

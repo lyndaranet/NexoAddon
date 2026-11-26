@@ -12,30 +12,30 @@ import zone.vao.nexoAddon.utils.BlockUtil;
 
 public record Decay(int time, double chance, List<Material> base, List<String> nexoBase, int radius) {
 
-  public static class DecayListener implements Listener {
+    public static class DecayListener implements Listener {
 
-    @EventHandler
-    public void onNexoBlockPlace(NexoBlockPlaceEvent event) {
+        @EventHandler
+        public void onNexoBlockPlace(NexoBlockPlaceEvent event) {
 
-      BlockUtil.startDecay(event.getBlock().getLocation());
+            BlockUtil.startDecay(event.getBlock().getLocation());
+        }
+
+        @EventHandler
+        public void onBlockPlace(BlockPlaceEvent event) {
+
+            BlockUtil.startDecay(event.getBlock().getLocation());
+        }
+
+        @EventHandler
+        public void onNexoBlockBreak(NexoBlockBreakEvent event) {
+
+            BlockUtil.startDecay(event.getBlock().getLocation());
+        }
+
+        @EventHandler
+        public void onBlockBreak(BlockBreakEvent event) {
+
+            BlockUtil.startDecay(event.getBlock().getLocation());
+        }
     }
-
-    @EventHandler
-    public void onBlockPlace(BlockPlaceEvent event) {
-
-      BlockUtil.startDecay(event.getBlock().getLocation());
-    }
-
-    @EventHandler
-    public void onNexoBlockBreak(NexoBlockBreakEvent event) {
-
-      BlockUtil.startDecay(event.getBlock().getLocation());
-    }
-
-    @EventHandler
-    public void onBlockBreak(BlockBreakEvent event) {
-
-      BlockUtil.startDecay(event.getBlock().getLocation());
-    }
-  }
 }

@@ -8,10 +8,10 @@ import zone.vao.nexoAddon.events.player.movements.FurnituresRaytrace;
 
 public class PlayerMovementListener implements Listener {
 
-  @EventHandler
-  public void onPlayerMove(PlayerMoveEvent event) {
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
 
-    if(NexoAddon.getInstance().getGlobalConfig().getBoolean("boss_bar", true))
-      FurnituresRaytrace.onFurnituresRaytrace(event);
-  }
+        if(NexoAddon.getInstance().getGlobalConfig().getBoolean("boss_bar", true))
+            FurnituresRaytrace.onFurnituresRaytrace(event);
+    }
 }

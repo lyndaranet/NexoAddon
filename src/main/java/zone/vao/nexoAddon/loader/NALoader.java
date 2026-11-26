@@ -11,43 +11,43 @@ import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.repository.RemoteRepository;
 
 public class NALoader implements PluginLoader {
-  private static List<Repo> buildRepos() {
-    List<Repo> repos = new ArrayList<>();
+    private static List<Repo> buildRepos() {
+        List<Repo> repos = new ArrayList<>();
 
-    try {
-      Field field = MavenLibraryResolver.class.getField("MAVEN_CENTRAL_DEFAULT_MIRROR");
-      String mirrorUrl = (String) field.get(null);
-      repos.add(new Repo("central", mirrorUrl));
-    } catch (Exception e) {
-      repos.add(new Repo("central", "https://maven-central.storage-download.googleapis.com/maven2"));
+        try {
+            Field field = MavenLibraryResolver.class.getField("MAVEN_CENTRAL_DEFAULT_MIRROR");
+            String mirrorUrl = (String) field.get(null);
+            repos.add(new Repo("central", mirrorUrl));
+        } catch (Exception e) {
+            repos.add(new Repo("central", "https://maven-central.storage-download.googleapis.com/maven2"));
+        }
+
+        repos.add(new Repo("jitpack", "https://jitpack.io/"));
+        repos.add(new Repo("nexo", "https://repo.nexomc.com/releases/"));
+
+        return repos;
     }
 
-    repos.add(new Repo("jitpack", "https://jitpack.io/"));
-    repos.add(new Repo("nexo", "https://repo.nexomc.com/releases/"));
 
-    return repos;
-  }
+    private static final List<String> DEPENDS =
+            List.of(
+                    "com.nexomc:protectionlib:1.0.8",
+                    "net.objecthunter:exp4j:0.4.8"
+            );
 
+    @Override
+    public void classloader(PluginClasspathBuilder classpathBuilder) {
 
-  private static final List<String> DEPENDS =
-      List.of(
-          "com.nexomc:protectionlib:1.0.8",
-          "net.objecthunter:exp4j:0.4.8"
-      );
+        MavenLibraryResolver resolver = new MavenLibraryResolver();
 
-  @Override
-  public void classloader(PluginClasspathBuilder classpathBuilder) {
+        for (Repo repo : buildRepos()) {
+            resolver.addRepository(new RemoteRepository.Builder(repo.id(), "default", repo.url()).build());
+        }
 
-    MavenLibraryResolver resolver = new MavenLibraryResolver();
+        for (String dep : DEPENDS) {
+            resolver.addDependency(new Dependency(new DefaultArtifact(dep), null));
+        }
 
-    for (Repo repo : buildRepos()) {
-      resolver.addRepository(new RemoteRepository.Builder(repo.id(), "default", repo.url()).build());
+        classpathBuilder.addLibrary(resolver);
     }
-
-    for (String dep : DEPENDS) {
-      resolver.addDependency(new Dependency(new DefaultArtifact(dep), null));
-    }
-
-    classpathBuilder.addLibrary(resolver);
-  }
 }

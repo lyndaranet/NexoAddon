@@ -9,28 +9,28 @@ import zone.vao.nexoAddon.utils.ItemConfigUtil;
 import zone.vao.nexoAddon.utils.SkullUtil;
 
 public class NexoItemsLoadedListener implements Listener {
-  @Getter
-  public boolean firstNexoItemLoaded = false;
+    @Getter
+    public boolean firstNexoItemLoaded = false;
 
-  @EventHandler
-  public void on(NexoItemsLoadedEvent event) {
-    NexoAddon.getInstance().getNexoFiles().clear();
-    NexoAddon.getInstance().getNexoFiles().addAll(ItemConfigUtil.getItemFiles());
+    @EventHandler
+    public void on(NexoItemsLoadedEvent event) {
+        NexoAddon.getInstance().getNexoFiles().clear();
+        NexoAddon.getInstance().getNexoFiles().addAll(ItemConfigUtil.getItemFiles());
 
-    ItemConfigUtil.loadComponents();
-    ItemConfigUtil.loadMechanics();
+        ItemConfigUtil.loadComponents();
+        ItemConfigUtil.loadMechanics();
 
-    SkullUtil.applyTextures();
+        SkullUtil.applyTextures();
 
-    NexoAddon.getInstance().getParticleEffectManager().stopAuraEffectTask();
-    NexoAddon.getInstance().foliaLib.getScheduler().runLater(() -> {
-      NexoAddon.getInstance().getParticleEffectManager().startAuraEffectTask();
-    },2L);
+        NexoAddon.getInstance().getParticleEffectManager().stopAuraEffectTask();
+        NexoAddon.getInstance().foliaLib.getScheduler().runLater(() -> {
+            NexoAddon.getInstance().getParticleEffectManager().startAuraEffectTask();
+        },2L);
 
-    if(!firstNexoItemLoaded) {
+        if(!firstNexoItemLoaded) {
 
-      NexoAddon.getInstance().initializePopulators();
-      firstNexoItemLoaded = true;
+            NexoAddon.getInstance().initializePopulators();
+            firstNexoItemLoaded = true;
+        }
     }
-  }
 }

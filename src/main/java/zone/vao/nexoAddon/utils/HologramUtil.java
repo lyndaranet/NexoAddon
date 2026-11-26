@@ -15,57 +15,57 @@ import zone.vao.nexoAddon.NexoAddon;
 
 public class HologramUtil {
 
-  private static final Map<UUID, TextDisplay> holograms = new HashMap<>();
+    private static final Map<UUID, TextDisplay> holograms = new HashMap<>();
 
-  public static void displayProgressBar(Entity entity, double progress, Player player) {
-    if (entity == null || progress < 0.0 || progress > 1.0) return;
+    public static void displayProgressBar(Entity entity, double progress, Player player) {
+        if (entity == null || progress < 0.0 || progress > 1.0) return;
 
-    NexoAddon.getInstance().foliaLib.getScheduler().runAsync(startDisplay -> {
-      World world = entity.getWorld();
-      Location entityLocation = entity.getLocation().clone();
-      Location hologramLocation = entityLocation.add(0, 0.5, 0);
+        NexoAddon.getInstance().foliaLib.getScheduler().runAsync(startDisplay -> {
+            World world = entity.getWorld();
+            Location entityLocation = entity.getLocation().clone();
+            Location hologramLocation = entityLocation.add(0, 0.5, 0);
 
-      Component progressBar = getProgressBar(progress, 10);
+            Component progressBar = getProgressBar(progress, 10);
 
-      NexoAddon.getInstance().foliaLib.getScheduler().runNextTick(nextTick -> {
-        if (player != null && holograms.containsKey(player.getUniqueId())) {
-          TextDisplay existingHologram = holograms.get(player.getUniqueId());
-          existingHologram.remove();
-          holograms.remove(player.getUniqueId());
-        }
+            NexoAddon.getInstance().foliaLib.getScheduler().runNextTick(nextTick -> {
+                if (player != null && holograms.containsKey(player.getUniqueId())) {
+                    TextDisplay existingHologram = holograms.get(player.getUniqueId());
+                    existingHologram.remove();
+                    holograms.remove(player.getUniqueId());
+                }
 
-        TextDisplay hologram = world.spawn(hologramLocation, TextDisplay.class, holo -> {
-          holo.customName(progressBar);
-          holo.setCustomNameVisible(true);
-          holo.setGravity(false);
-          holo.setInvisible(true);
-          holo.setBillboard(Display.Billboard.CENTER);
-          if (player != null) {
-            holo.setVisibleByDefault(false);
-            player.showEntity(NexoAddon.getInstance(), holo);
-          }
+                TextDisplay hologram = world.spawn(hologramLocation, TextDisplay.class, holo -> {
+                    holo.customName(progressBar);
+                    holo.setCustomNameVisible(true);
+                    holo.setGravity(false);
+                    holo.setInvisible(true);
+                    holo.setBillboard(Display.Billboard.CENTER);
+                    if (player != null) {
+                        holo.setVisibleByDefault(false);
+                        player.showEntity(NexoAddon.getInstance(), holo);
+                    }
+                });
+
+                if (player != null)
+                    holograms.put(player.getUniqueId(), hologram);
+
+                NexoAddon.getInstance().foliaLib.getScheduler().runLater(() -> {
+                    hologram.remove();
+                    if (player != null)
+                        holograms.remove(player.getUniqueId());
+                }, 60);
+            });
         });
+    }
 
-        if (player != null)
-          holograms.put(player.getUniqueId(), hologram);
+    private static Component getProgressBar(double progress, int length) {
+        int filledLength = (int) (progress * length);
+        int emptyLength = length - filledLength;
 
-        NexoAddon.getInstance().foliaLib.getScheduler().runLater(() -> {
-          hologram.remove();
-          if (player != null)
-            holograms.remove(player.getUniqueId());
-        }, 60);
-      });
-    });
-  }
+        Component filledPart = Component.text("█".repeat(filledLength)).color(NamedTextColor.DARK_GREEN);
+        Component emptyPart = Component.text("█".repeat(emptyLength)).color(NamedTextColor.RED);
 
-  private static Component getProgressBar(double progress, int length) {
-    int filledLength = (int) (progress * length);
-    int emptyLength = length - filledLength;
-
-    Component filledPart = Component.text("█".repeat(filledLength)).color(NamedTextColor.DARK_GREEN);
-    Component emptyPart = Component.text("█".repeat(emptyLength)).color(NamedTextColor.RED);
-
-    return filledPart.append(emptyPart);
-  }
+        return filledPart.append(emptyPart);
+    }
 
 }
