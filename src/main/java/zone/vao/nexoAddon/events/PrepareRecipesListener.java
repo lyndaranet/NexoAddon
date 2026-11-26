@@ -3,6 +3,10 @@ package zone.vao.nexoAddon.events;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.nexomc.nexo.NexoPlugin;
+import java.util.HashMap;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
@@ -15,7 +19,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.PrepareSmithingEvent;
-import org.bukkit.inventory.*;
+import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.RecipeChoice;
+import org.bukkit.inventory.SmithingInventory;
+import org.bukkit.inventory.SmithingRecipe;
+import org.bukkit.inventory.SmithingTransformRecipe;
 import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -25,11 +34,6 @@ import zone.vao.nexoAddon.items.recipes.RecipeInfo;
 import zone.vao.nexoAddon.utils.VersionUtil;
 import zone.vao.nexoAddon.utils.handlers.EquippableCompat;
 import zone.vao.nexoAddon.utils.handlers.RecipeManager;
-
-import java.util.HashMap;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.stream.Stream;
 
 public class PrepareRecipesListener implements Listener {
 

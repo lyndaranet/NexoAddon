@@ -3,6 +3,9 @@ package zone.vao.nexoAddon.items.mechanics;
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.protectionlib.ProtectionLib;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -16,10 +19,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 public record GlassBreaker(List<Material> glassTypes, List<String> nexoGlassTypes, boolean enabled, int durabilityCost) {
 

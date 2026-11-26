@@ -1,13 +1,16 @@
 package zone.vao.nexoAddon.utils.config;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Set;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.EquipmentSlot;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.items.Mechanics;
-
-import java.util.*;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class EquipmentSetConfigTest {
     @Test void membershipsAreIndependentOfPassiveMechanicAndDefaultToEmpty() throws Exception {

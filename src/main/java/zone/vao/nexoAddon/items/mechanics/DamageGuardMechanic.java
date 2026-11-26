@@ -1,15 +1,14 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
-import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
+import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
 
 /** One independently configured incoming-damage protection. */
 public record DamageGuardMechanic(String slot, Set<DamageCause> causes, double chance,

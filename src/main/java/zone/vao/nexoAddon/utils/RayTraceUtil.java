@@ -6,7 +6,6 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.entity.Player;
 import org.bukkit.util.RayTraceResult;
 
-
 public class RayTraceUtil {
   public static FurnitureMechanic ray(Player player){
 

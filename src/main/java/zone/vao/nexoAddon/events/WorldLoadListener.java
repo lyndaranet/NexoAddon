@@ -1,6 +1,8 @@
 package zone.vao.nexoAddon.events;
 
 import com.nexomc.nexo.api.NexoBlocks;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldEvent;
@@ -9,9 +11,6 @@ import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.populators.orePopulator.CustomOrePopulator;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class WorldLoadListener implements Listener {
 

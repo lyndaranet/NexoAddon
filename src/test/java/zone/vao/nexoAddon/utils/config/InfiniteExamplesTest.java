@@ -1,17 +1,19 @@
 package zone.vao.nexoAddon.utils.config;
 
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.junit.jupiter.api.Test;
-import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.items.mechanics.ConsumableMechanic;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+import zone.vao.nexoAddon.items.Mechanics;
 
 /** Hält die Beispiel-Testsuite synchron mit dem Loader: t_/legacy_ laden, neg_ nicht. */
 class InfiniteExamplesTest {

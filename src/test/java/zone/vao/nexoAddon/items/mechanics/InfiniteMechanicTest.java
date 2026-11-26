@@ -1,15 +1,16 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.Material;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.junit.jupiter.api.Test;
-import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.items.mechanics.InfiniteMechanic.Application;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+import zone.vao.nexoAddon.items.mechanics.InfiniteMechanic.Application;
 
 class InfiniteMechanicTest {
     private final List<String> warnings = new ArrayList<>();

@@ -1,5 +1,30 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateMechanic.Operation.CYCLE_AXIS;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateMechanic.Operation.ROTATE_FACING;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateMechanic.Operation.TOGGLE_OPEN;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.Data;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.defaults;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.log;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.stairs;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.trapdoor;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
+import java.util.logging.Logger;
 import org.bukkit.Axis;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
@@ -15,18 +40,6 @@ import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.utils.config.BlockLoaders;
-
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Set;
-import java.util.logging.Logger;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-import static zone.vao.nexoAddon.items.mechanics.BlockStateMechanic.Operation.*;
-import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.*;
 
 class BlockStateMechanicTest {
     @Test void rotatingStairsPreservesWaterloggingHalfAndShapeAndDoesNotMutateSource() {

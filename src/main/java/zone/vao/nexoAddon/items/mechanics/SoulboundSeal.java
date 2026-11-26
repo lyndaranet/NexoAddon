@@ -1,6 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -12,10 +15,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 
 /**
  * {@code soulbound}: on death the item leaves the drops and is handed back after respawn (original slot, else a free

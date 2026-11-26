@@ -1,5 +1,6 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.Set;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -8,8 +9,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
-
-import java.util.Set;
 
 /**
  * {@code break_guard}: a durability loss that would destroy the item is capped so that {@code leave_durability}

@@ -1,9 +1,14 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.*;
-
-import java.util.*;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Tameable;
 
 /** Shared target policy for directed combat effects; never infer bosses from names or metadata. */
 public record CombatTargets(boolean pvp, boolean excludeBosses, Set<EntityType> allow, Set<EntityType> deny) {

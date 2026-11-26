@@ -1,10 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.jetbrains.annotations.Nullable;
-
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.jetbrains.annotations.Nullable;
 
 /** Registry of {@link SealType}s; new types are added with {@link #register} instead of a switch. */
 public final class SealTypes {

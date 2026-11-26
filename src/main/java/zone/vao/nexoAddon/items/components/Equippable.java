@@ -2,6 +2,7 @@ package zone.vao.nexoAddon.items.components;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -17,8 +18,6 @@ import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Components;
 import zone.vao.nexoAddon.utils.InventoryUtil;
 import zone.vao.nexoAddon.utils.VersionUtil;
-
-import java.util.List;
 
 public record Equippable(EquipmentSlot slot) {
 

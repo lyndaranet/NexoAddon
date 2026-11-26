@@ -1,14 +1,17 @@
 package zone.vao.nexoAddon.capture;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
-
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
-import java.util.Set;
 
 /** Envelope v1. Raw Paper NBT bytes plus native ME SavedData JSON. No Java object deserialization. */
 public record CapturePayload(String minecraft, int dataVersion, byte[] entity, ModelEngineCapture.Saved models,

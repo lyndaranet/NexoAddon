@@ -1,22 +1,50 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import static org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason.ATTACK;
+import static org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason.BLOCK_MINED;
+import static org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason.JUMP;
+import static org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason.JUMP_SPRINT;
+import static org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason.SPRINT;
+import static org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason.SWIM;
+import static org.bukkit.inventory.EquipmentSlot.CHEST;
+import static org.bukkit.inventory.EquipmentSlot.FEET;
+import static org.bukkit.inventory.EquipmentSlot.HAND;
+import static org.bukkit.inventory.EquipmentSlot.HEAD;
+import static org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyFloat;
+import static org.mockito.Mockito.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityExhaustionEvent;
 import org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason;
-import org.bukkit.inventory.*;
-import org.junit.jupiter.api.*;
-
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-
-import static org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason.*;
-import static org.bukkit.inventory.EquipmentSlot.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings({"removal", "deprecation"})
 class HungerEfficiencyTest {

@@ -2,19 +2,31 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.entity.Player;
-import org.bukkit.event.*;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -24,11 +36,10 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.*;
-
-import static zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic.*;
+import static zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic.PassiveAttributeModifier;
+import static zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic.PassiveConditions;
+import static zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic.PassiveEffectMechanicListener;
+import static zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic.PassivePotionEffect;
 
 /** Opt-in native Paper probe, using the existing synthetic ServerPlayer pattern. No Nexo bootstrap. */
 public final class PaperPassiveProbe extends JavaPlugin implements Listener {

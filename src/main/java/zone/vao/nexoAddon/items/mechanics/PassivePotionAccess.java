@@ -1,14 +1,13 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.bukkit.craftbukkit.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.potion.CraftPotionEffectType;
 import org.bukkit.craftbukkit.potion.CraftPotionUtil;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /** Access to the hidden chain in the Paper build already pinned by this project. */
 final class PassivePotionAccess {

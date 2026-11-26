@@ -1,9 +1,8 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.Set;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.Set;
 
 /**
  * A kind of seal that {@code item_seal} can write into a target item. The type decides which items it fits, which

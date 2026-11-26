@@ -3,11 +3,10 @@ package zone.vao.nexoAddon.utils.handlers;
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.utils.drops.Drop;
 import com.nexomc.nexo.utils.drops.Loot;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 
 public class TallStringBlocksHandler {
 

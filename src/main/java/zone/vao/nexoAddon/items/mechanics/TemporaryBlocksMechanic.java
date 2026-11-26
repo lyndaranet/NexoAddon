@@ -1,16 +1,15 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.Material;
-import org.bukkit.block.BlockFace;
-import org.bukkit.configuration.ConfigurationSection;
-import zone.vao.nexoAddon.utils.PlacementSupport;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
+import org.bukkit.Material;
+import org.bukkit.block.BlockFace;
+import org.bukkit.configuration.ConfigurationSection;
+import zone.vao.nexoAddon.utils.PlacementSupport;
 
 public record TemporaryBlocksMechanic(Mode mode, Material material, Set<Material> replacements, Shape shape,
                                       int size, int blockLimit, int durationSeconds, int cooldownSeconds,

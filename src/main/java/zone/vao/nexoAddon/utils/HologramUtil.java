@@ -1,5 +1,8 @@
 package zone.vao.nexoAddon.utils;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -9,10 +12,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 public class HologramUtil {
 

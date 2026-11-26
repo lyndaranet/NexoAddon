@@ -1,6 +1,5 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-
 import com.nexomc.nexo.api.events.custom_block.noteblock.NexoNoteBlockBreakEvent;
 import org.bukkit.GameMode;
 import org.bukkit.Location;

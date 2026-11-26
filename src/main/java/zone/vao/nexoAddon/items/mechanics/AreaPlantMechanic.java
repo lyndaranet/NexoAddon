@@ -1,15 +1,18 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.placement.BlockRef;
 import zone.vao.nexoAddon.utils.placement.PlacementOptions;
-
-import java.util.*;
-import java.util.function.Predicate;
 
 /** {@code Mechanics.area_plant}: right click on soil plants seeds/saplings from the inventory in a square around it. */
 public record AreaPlantMechanic(int radius, int maxBlocks, int heightTolerance, int spacing, Map<BlockRef, PlantEntry> plants,

@@ -1,14 +1,16 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Predicate;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.placement.BlockFilter;
 import zone.vao.nexoAddon.utils.placement.PlacementOptions;
-
-import java.util.*;
-import java.util.function.Predicate;
 
 /** {@code Mechanics.builder_wand}: right click on a block face places several blocks of the clicked kind from the inventory. */
 public record BuilderWandMechanic(List<String> modes, String switchTrigger, String surfaceMatch, int maxBlocks, int length,

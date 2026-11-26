@@ -1,25 +1,33 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.Material;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.junit.jupiter.api.Test;
-import zone.vao.nexoAddon.utils.LocatorMessages;
-import zone.vao.nexoAddon.utils.config.BlockLoaders;
-import zone.vao.nexoAddon.NexoAddon;
-import zone.vao.nexoAddon.items.Mechanics;
-import com.nexomc.nexo.api.NexoBlocks;
-import org.bukkit.configuration.ConfigurationSection;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.contains;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import com.nexomc.nexo.api.NexoBlocks;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.logging.Logger;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.argThat;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+import zone.vao.nexoAddon.NexoAddon;
+import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.utils.LocatorMessages;
+import zone.vao.nexoAddon.utils.config.BlockLoaders;
 
 class BlockLocatorMechanicTest {
     private static BlockLocatorMechanic parse(YamlConfiguration config, Predicate<String> knownId) {

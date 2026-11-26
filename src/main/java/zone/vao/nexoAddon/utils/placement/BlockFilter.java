@@ -1,14 +1,17 @@
 package zone.vao.nexoAddon.utils.placement;
 
 import com.nexomc.nexo.api.NexoBlocks;
-import org.bukkit.Material;
-import org.bukkit.block.TileState;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.block.Block;
-
-import java.util.*;
+import java.util.EnumSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.TileState;
+import org.bukkit.configuration.ConfigurationSection;
 
 /**
  * Which blocks a tool may place. {@code allow} (empty = everything) and {@code deny}; if the config has no

@@ -1,9 +1,12 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class MobPullPlannerTest {
     private static final Vector PLAYER = new Vector(0, 64, 0);

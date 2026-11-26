@@ -1,7 +1,13 @@
 package zone.vao.nexoAddon.commands;
 
 import co.aikar.commands.BaseCommand;
-import co.aikar.commands.annotation.*;
+import co.aikar.commands.annotation.CommandAlias;
+import co.aikar.commands.annotation.CommandCompletion;
+import co.aikar.commands.annotation.CommandPermission;
+import co.aikar.commands.annotation.Optional;
+import co.aikar.commands.annotation.Subcommand;
+import co.aikar.commands.annotation.Syntax;
+import java.util.List;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -12,8 +18,6 @@ import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.commands.repopulate.BlockRepopulator;
 import zone.vao.nexoAddon.commands.repopulate.FurnitureRepopulator;
 import zone.vao.nexoAddon.utils.TotemUtil;
-
-import java.util.List;
 
 @CommandAlias("nexoaddon")
 @CommandPermission("nexoaddon.admin")

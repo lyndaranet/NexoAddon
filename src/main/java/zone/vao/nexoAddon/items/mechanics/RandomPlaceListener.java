@@ -1,10 +1,15 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -15,15 +20,15 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.PaletteSource.Candidate;
 import zone.vao.nexoAddon.utils.PlacementSupport;
-import zone.vao.nexoAddon.utils.placement.*;
-
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadLocalRandom;
+import zone.vao.nexoAddon.utils.placement.BlockOrientation;
+import zone.vao.nexoAddon.utils.placement.BlockRef;
+import zone.vao.nexoAddon.utils.placement.Placement;
+import zone.vao.nexoAddon.utils.placement.PlacementOptions;
+import zone.vao.nexoAddon.utils.placement.PlacementResult;
+import zone.vao.nexoAddon.utils.placement.PlacementService;
 
 /**
  * Dice block: a right click on a face rolls one block of the palette, places it where a normal block would go and

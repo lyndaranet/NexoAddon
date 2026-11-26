@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.events.nexo.furnitures.breaks;
 
 import com.nexomc.nexo.api.events.furniture.NexoFurnitureBreakEvent;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.util.List;
 
 public class BreakWithToolsListener {
 

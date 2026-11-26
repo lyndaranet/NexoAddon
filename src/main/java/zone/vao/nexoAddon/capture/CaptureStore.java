@@ -1,12 +1,16 @@
 package zone.vao.nexoAddon.capture;
 
-import net.lyndara.dbm.database.DatabaseInteraction;
-import zone.vao.nexoAddon.database.NexoDatabase;
-
-import javax.sql.DataSource;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.sql.Statement;
 import java.util.UUID;
 import java.util.logging.Logger;
+import javax.sql.DataSource;
+import net.lyndara.dbm.database.DatabaseInteraction;
+import zone.vao.nexoAddon.database.NexoDatabase;
 
 /**
  * Shared SQL journal. No lease, time-based takeover, or JVM lock participates in correctness.

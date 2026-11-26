@@ -1,5 +1,12 @@
 package zone.vao.nexoAddon.utils.config;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.Biome;
@@ -8,16 +15,19 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.potion.PotionEffectType;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
-import zone.vao.nexoAddon.items.mechanics.MobPullMechanic;
-import zone.vao.nexoAddon.items.mechanics.EventTriggerMechanic;
-import zone.vao.nexoAddon.items.mechanics.IncomingDamageConfig;
 import zone.vao.nexoAddon.items.mechanics.DamageGuardMechanic;
 import zone.vao.nexoAddon.items.mechanics.EffectResistanceMechanic;
+import zone.vao.nexoAddon.items.mechanics.EventTriggerMechanic;
+import zone.vao.nexoAddon.items.mechanics.IncomingDamageConfig;
+import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
+import zone.vao.nexoAddon.items.mechanics.MobPullMechanic;
 import zone.vao.nexoAddon.items.mechanics.TotemMechanic;
-import java.util.*;
 
-import static zone.vao.nexoAddon.utils.config.ConfigParsers.*;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.parseCooldownSeconds;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolveBiome;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolveParticle;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolvePotionEffectType;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolveSound;
 
 /** Config-Loader für Kampf- und Mob-Mechaniken. */
 public final class CombatLoaders {

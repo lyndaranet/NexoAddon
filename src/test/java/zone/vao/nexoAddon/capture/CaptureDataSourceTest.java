@@ -1,12 +1,23 @@
 package zone.vao.nexoAddon.capture;
 
-import org.junit.jupiter.api.Test;
-import javax.sql.DataSource;
-import java.sql.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyInt;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLTimeoutException;
+import java.sql.SQLTransientConnectionException;
 import java.util.concurrent.CountDownLatch;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.*;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.Test;
 
 class CaptureDataSourceTest {
     @Test void aLatePoolConnectionIsClosedAndFurtherRequestsFailFast() throws Exception {

@@ -1,12 +1,24 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
-import org.bukkit.event.*;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -17,9 +29,6 @@ import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetEvaluator;
 import zone.vao.nexoAddon.utils.PlacementSupport;
-
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Bridges native single breaks into the same confirmed loot context, after final drop modifiers. */
 public final class SingleHarvestListener implements Listener, AutoCloseable {

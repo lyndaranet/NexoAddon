@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.configuration.ConfigurationSection;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
-import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.bukkit.configuration.ConfigurationSection;
+import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
+import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
 
 /**
  * Extra MAXIMUM air in ticks (capacity only; never consumption, never refill). The player's air tag is a short,

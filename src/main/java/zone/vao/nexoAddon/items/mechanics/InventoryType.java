@@ -2,6 +2,7 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.events.custom_block.NexoBlockInteractEvent;
 import com.nexomc.nexo.api.events.furniture.NexoFurnitureInteractEvent;
+import java.lang.reflect.Method;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -13,8 +14,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-
-import java.lang.reflect.Method;
 
 public record InventoryType(org.bukkit.event.inventory.InventoryType type, Component title) {
 

@@ -1,9 +1,8 @@
 package zone.vao.nexoAddon.utils.placement;
 
+import java.util.List;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
-
-import java.util.List;
 
 /** Outcome of a placement: what was set (with the state it replaced) and what was skipped, each with a reason. */
 public record PlacementResult(List<PlacedBlock> placed, List<Skipped> skipped) {

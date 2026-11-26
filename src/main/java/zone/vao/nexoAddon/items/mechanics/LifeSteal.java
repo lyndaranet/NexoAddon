@@ -1,11 +1,16 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
-import org.bukkit.entity.*;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Tameable;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-import java.util.*;
 
 /** Original values retain units, defaults, numeric coercion and positive-bound semantics. */
 public record LifeSteal(double percentage, double minHeal, double maxHeal, boolean affectUndead, Options options) {

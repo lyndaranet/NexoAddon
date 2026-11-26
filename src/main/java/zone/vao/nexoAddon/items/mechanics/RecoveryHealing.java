@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
-
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 
 /** One ordinary, cancellable heal event followed by a bounded commit; never debit listeners' own heals. */
 final class RecoveryHealing {

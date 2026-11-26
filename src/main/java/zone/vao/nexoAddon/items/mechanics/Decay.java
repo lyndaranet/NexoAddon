@@ -2,14 +2,13 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.events.custom_block.NexoBlockBreakEvent;
 import com.nexomc.nexo.api.events.custom_block.NexoBlockPlaceEvent;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import zone.vao.nexoAddon.utils.BlockUtil;
-
-import java.util.List;
 
 public record Decay(int time, double chance, List<Material> base, List<String> nexoBase, int radius) {
 

@@ -1,11 +1,6 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.Nullable;
-import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic.ItemRef;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
@@ -15,6 +10,10 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
+import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic.ItemRef;
 
 /**
  * Wiederverwendbarer Drop-Filter ({@code drop_filter}) für Magnet und Telekinese; später auch für andere

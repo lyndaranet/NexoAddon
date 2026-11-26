@@ -1,13 +1,15 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.List;
+import java.util.Set;
+import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
-import java.util.List;
-import java.util.Set;
-import java.util.function.*;
 
 /** Shared finite, beneficial actions; use the existing truthful potion and shield managers. */
 final class EquippedActions {

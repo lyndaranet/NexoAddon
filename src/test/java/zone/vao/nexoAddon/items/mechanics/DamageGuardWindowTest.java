@@ -1,6 +1,30 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK;
+import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.FIRE;
+import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.FIRE_TICK;
+import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.LAVA;
+import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.values;
+import static org.bukkit.inventory.EquipmentSlot.CHEST;
+import static org.bukkit.inventory.EquipmentSlot.HAND;
+import static org.bukkit.inventory.EquipmentSlot.HEAD;
+import static org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.RETURNS_DEFAULTS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.google.common.base.Function;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.damage.DamageSource;
@@ -16,14 +40,6 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
-
-import java.util.*;
-
-import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.*;
-import static org.bukkit.inventory.EquipmentSlot.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 @SuppressWarnings("deprecation")
 class DamageGuardWindowTest {

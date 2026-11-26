@@ -2,7 +2,19 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.jeff_media.customblockdata.CustomBlockData;
 import com.nexomc.nexo.api.NexoItems;
-import org.bukkit.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
@@ -28,9 +40,6 @@ import zone.vao.nexoAddon.items.mechanics.SpongePlanner.Kind;
 import zone.vao.nexoAddon.utils.BlockStateAccess;
 import zone.vao.nexoAddon.utils.Messages;
 import zone.vao.nexoAddon.utils.PlacementSupport;
-
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Eine synchrone Aktivierung nach der endgültigen Interaktionsentscheidung (MONITOR, Item-Nutzung nicht verweigert).

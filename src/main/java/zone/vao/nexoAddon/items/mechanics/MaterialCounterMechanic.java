@@ -1,15 +1,18 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.BitSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 /** Read-only counter: identity follows inventory_transform, metadata does not split a material total. */
 public record MaterialCounterMechanic(String slot, Target target, Set<String> scope, boolean includeNexo,

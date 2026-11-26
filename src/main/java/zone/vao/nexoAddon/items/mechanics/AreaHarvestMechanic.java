@@ -1,14 +1,18 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Function;
 import org.bukkit.Material;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
-import java.util.function.Function;
 
 /** Horizontal, mature-only harvesting. Bounds are validated before any world access. */
 public record AreaHarvestMechanic(String slot, int radius, int maxBlocks, Set<Material> crops,

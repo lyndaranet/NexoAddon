@@ -1,5 +1,8 @@
 package zone.vao.nexoAddon.utils.config;
 
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
@@ -8,10 +11,6 @@ import zone.vao.nexoAddon.items.mechanics.BuilderWandMechanic;
 import zone.vao.nexoAddon.items.mechanics.ItemSealMechanic;
 import zone.vao.nexoAddon.items.mechanics.MeasureMechanic;
 import zone.vao.nexoAddon.items.mechanics.RandomPlaceMechanic;
-
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * Config-Loader der Welle-2-Werkzeuge (item_seal, builder_wand, random_place, area_plant, measure). Ungültige Werte

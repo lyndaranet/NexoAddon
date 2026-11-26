@@ -1,12 +1,19 @@
 package zone.vao.nexoAddon.items.conditions;
 
+import static org.bukkit.inventory.EquipmentSlot.CHEST;
+import static org.bukkit.inventory.EquipmentSlot.FEET;
+import static org.bukkit.inventory.EquipmentSlot.HAND;
+import static org.bukkit.inventory.EquipmentSlot.HEAD;
+import static org.bukkit.inventory.EquipmentSlot.LEGS;
+import static org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.bukkit.inventory.EquipmentSlot;
 import org.junit.jupiter.api.Test;
-
-import java.util.*;
-
-import static org.bukkit.inventory.EquipmentSlot.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 class EquipmentSetEvaluatorTest {
     private static final Set<EquipmentSlot> ARMOR = Set.of(HEAD, CHEST, LEGS, FEET);

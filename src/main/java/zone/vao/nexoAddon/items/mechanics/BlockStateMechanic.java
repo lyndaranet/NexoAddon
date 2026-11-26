@@ -1,5 +1,10 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Function;
 import org.bukkit.Axis;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
@@ -10,12 +15,6 @@ import org.bukkit.block.data.Orientable;
 import org.bukkit.block.data.type.Bed;
 import org.bukkit.block.data.type.Chest;
 import org.bukkit.configuration.ConfigurationSection;
-
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.function.Function;
 
 /** A single property operation over an explicit, validated Vanilla material allowlist. */
 public record BlockStateMechanic(Operation operation, Set<Material> materials, int cooldownSeconds,

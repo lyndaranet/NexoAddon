@@ -1,12 +1,14 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.junit.jupiter.api.Test;
-import zone.vao.nexoAddon.items.mechanics.BlockLocatorScan.Position;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import zone.vao.nexoAddon.items.mechanics.BlockLocatorScan.Position;
 
 class BlockLocatorScanTest {
     private static void complete(BlockLocatorScan scan, Set<Position> targets) {

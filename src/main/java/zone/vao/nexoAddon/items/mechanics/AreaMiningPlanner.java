@@ -1,9 +1,5 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.Material;
-import org.bukkit.block.BlockFace;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -12,6 +8,9 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import org.bukkit.Material;
+import org.bukkit.block.BlockFace;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Reine Entscheidungslogik von {@code area_mining} (kein Server nötig, daher unit-testbar): Startbedingung,

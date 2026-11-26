@@ -1,6 +1,9 @@
 package zone.vao.nexoAddon.utils.config;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -12,11 +15,8 @@ import org.bukkit.block.Biome;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.potion.PotionEffectType;
 import zone.vao.nexoAddon.NexoAddon;
-import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.DropFilter;
-import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
 
 /** Gemeinsame Parser und Resolver für Mechanic-Configs. */
 public final class ConfigParsers {

@@ -3,11 +3,35 @@ package zone.vao.nexoAddon.items.mechanics;
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.api.events.custom_block.NexoBlockBreakEvent;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.Function;
+import java.util.function.LongSupplier;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
-import org.bukkit.entity.*;
-import org.bukkit.event.*;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -22,10 +46,8 @@ import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetEvaluator;
 
-import java.util.*;
-import java.util.function.*;
-
-import static zone.vao.nexoAddon.items.mechanics.ChargedAbilityMechanic.*;
+import static zone.vao.nexoAddon.items.mechanics.ChargedAbilityMechanic.Ability;
+import static zone.vao.nexoAddon.items.mechanics.ChargedAbilityMechanic.Kind;
 
 /** Settled event receipts, one deferred batch per player; no polling or automatic trigger retries. */
 public final class ChargedAbilityListener implements Listener, AutoCloseable {

@@ -1,15 +1,19 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.math.BigDecimal;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.entity.EntityPotionEffectEvent.Cause;
 import org.bukkit.potion.PotionEffectType;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.math.BigDecimal;
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Function;
 
 /** Permanent equipment resistance against new applications, never a cleanup of running effects. */
 public record EffectResistanceMechanic(String slot, Map<PotionEffectType, Resistance> effects, Set<Cause> ignoreCauses,

@@ -1,5 +1,17 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
@@ -8,11 +20,6 @@ import org.bukkit.potion.PotionEffectType;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 /** Equipment prerequisites belong to a source; the immutable definition belongs to a stable ability ID. */
 public record ChargedAbilityMechanic(String slot, Ability ability, MechanicLimits limits, List<EquipmentSetCondition> sets) {

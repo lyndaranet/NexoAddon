@@ -1,8 +1,13 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.items.ItemBuilder;
-import zone.vao.nexoAddon.utils.LoreBlock;
-import zone.vao.nexoAddon.utils.Messages;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -17,16 +22,9 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
+import zone.vao.nexoAddon.utils.LoreBlock;
+import zone.vao.nexoAddon.utils.Messages;
 import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Gemeinsamer Helper für Nutzungslimit ({@code uses}) und Weltbeschränkung ({@code worlds}).

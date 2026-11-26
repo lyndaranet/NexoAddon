@@ -1,6 +1,13 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
@@ -8,10 +15,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 /** Explicit Vanilla crop -> typed seed mapping. Custom seeds may plant supported Vanilla crops. */
 public record AutoReplantMechanic(String slot, Map<Material, InventoryTransformMechanic.ItemRef> seeds,

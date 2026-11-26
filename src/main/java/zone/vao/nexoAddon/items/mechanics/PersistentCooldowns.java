@@ -1,11 +1,10 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 
 /** Absolute player deadlines survive equipment changes, reconnect and listener replacement. */
 final class PersistentCooldowns {

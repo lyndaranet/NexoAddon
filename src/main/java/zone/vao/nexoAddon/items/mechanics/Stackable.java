@@ -11,6 +11,11 @@ import com.nexomc.nexo.utils.blocksounds.BlockSounds;
 import com.nexomc.nexo.utils.drops.Drop;
 import com.nexomc.nexo.utils.drops.Loot;
 import com.nexomc.protectionlib.ProtectionLib;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.bukkit.GameMode;
 import org.bukkit.SoundCategory;
 import org.bukkit.event.EventHandler;
@@ -18,8 +23,6 @@ import org.bukkit.event.Listener;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.utils.InventoryUtil;
-
-import java.util.*;
 
 import static zone.vao.nexoAddon.utils.BlockUtil.startShiftBlock;
 

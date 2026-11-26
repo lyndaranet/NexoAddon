@@ -1,6 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -12,10 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
-
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Job-Trigger: reagiert auf Ereignisse des Lyndara-JobSystems (Level-Up, Prestige, Tagesauftrag erledigt) mit

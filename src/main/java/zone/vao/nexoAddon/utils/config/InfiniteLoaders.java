@@ -1,5 +1,6 @@
 package zone.vao.nexoAddon.utils.config;
 
+import java.util.function.Consumer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
 import zone.vao.nexoAddon.NexoAddon;
@@ -7,8 +8,6 @@ import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.ConsumableMechanic;
 import zone.vao.nexoAddon.items.mechanics.InfiniteMechanic;
 import zone.vao.nexoAddon.items.mechanics.InfiniteMechanic.Application;
-
-import java.util.function.Consumer;
 
 /** Config-Loader der Infinite-Mechanic: {@code infinite} plus die kompatiblen Alt-Schlüssel. */
 public final class InfiniteLoaders {

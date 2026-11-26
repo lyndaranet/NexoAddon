@@ -1,5 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
@@ -7,8 +11,6 @@ import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.items.mechanics.SpongePlanner.Fluid;
 import zone.vao.nexoAddon.utils.config.ConfigParsers;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
 
 /** Rechtsklick-Schwamm: saugt zusammenhängendes Wasser und/oder Lava auf. Nichts wird zu Item oder Eimer. */
 public record SpecialSpongeMechanic(String slot, Set<Fluid> fluids, int radius, int maxBlocks, boolean sources, boolean flowing,

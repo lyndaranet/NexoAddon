@@ -1,10 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.util.Vector;
-
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
+import org.bukkit.util.Vector;
 
 /** Server-independent movement and conservative swept-volume planning. */
 public final class MobPullPlanner {

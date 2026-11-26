@@ -1,11 +1,5 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
-import org.bukkit.potion.PotionEffectType;
-import org.jetbrains.annotations.Nullable;
-import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -16,6 +10,11 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.potion.PotionEffectType;
+import org.jetbrains.annotations.Nullable;
+import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
 
 /** Strict, fail-closed loading for the optional event_trigger.on_damage section. */
 public final class IncomingDamageConfig {

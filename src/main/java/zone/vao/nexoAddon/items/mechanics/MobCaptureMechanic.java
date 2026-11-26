@@ -1,10 +1,12 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Mob;
-
-import java.util.*;
 
 /** Validated, immutable per-item capture policy. Empty model allowlists never opt models in. */
 public record MobCaptureMechanic(Set<String> entitiesAllow, Set<String> entitiesDeny,

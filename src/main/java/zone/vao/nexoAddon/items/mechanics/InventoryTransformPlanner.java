@@ -1,10 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.jetbrains.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntFunction;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Reine Planungslogik von {@code inventory_transform} ohne Bukkit-Abhängigkeit (deshalb ohne Server testbar).

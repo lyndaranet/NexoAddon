@@ -1,15 +1,14 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.EnumSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Consumer;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.utils.config.ConfigParsers;
-
-import java.util.EnumSet;
-import java.util.Locale;
-import java.util.Set;
-import java.util.function.Consumer;
 
 /**
  * Die einzige Infinite-Mechanic ({@code Mechanics.infinite}): Ein unterstütztes Item führt seine normale Funktion

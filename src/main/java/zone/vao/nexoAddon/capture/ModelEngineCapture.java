@@ -1,10 +1,14 @@
 package zone.vao.nexoAddon.capture;
 
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
-import java.util.*;
 
 /**
  * Optional ME4 adapter, using the plugin's own SavedData codec, never a list of model IDs alone.

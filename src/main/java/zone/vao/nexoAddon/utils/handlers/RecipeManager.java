@@ -1,6 +1,9 @@
 package zone.vao.nexoAddon.utils.handlers;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.io.File;
+import java.util.HashMap;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
@@ -12,11 +15,6 @@ import org.bukkit.inventory.SmithingTransformRecipe;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.recipes.RecipeInfo;
 import zone.vao.nexoAddon.utils.exceptions.FailedRecipeLoadException;
-
-import java.io.File;
-import java.util.HashMap;
-import java.util.List;
-
 
 public class RecipeManager {
     @Getter

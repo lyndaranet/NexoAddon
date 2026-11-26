@@ -1,5 +1,8 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
@@ -8,10 +11,6 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Door;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.utils.PlacementSupport;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
 
 /** Small compare/write/confirm transaction, including both vertical door halves. No physics or drops. */
 final class BlockStateChange {

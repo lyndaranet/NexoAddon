@@ -2,6 +2,10 @@ package zone.vao.nexoAddon.utils;
 
 import com.plotsquared.bukkit.util.BukkitUtil;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -9,11 +13,6 @@ import org.bukkit.block.data.Openable;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Modification rights, not merely public interaction/use rights on a Vanilla carrier. */
 public final class BlockStateAccess {

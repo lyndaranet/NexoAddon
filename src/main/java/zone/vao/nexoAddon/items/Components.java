@@ -1,5 +1,6 @@
 package zone.vao.nexoAddon.items;
 
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.EquipmentSlot;
@@ -8,8 +9,6 @@ import zone.vao.nexoAddon.items.components.Equippable;
 import zone.vao.nexoAddon.items.components.Fertilizer;
 import zone.vao.nexoAddon.items.components.NoteBlockSound;
 import zone.vao.nexoAddon.items.components.SkullValue;
-
-import java.util.List;
 
 @Getter
 public class Components {

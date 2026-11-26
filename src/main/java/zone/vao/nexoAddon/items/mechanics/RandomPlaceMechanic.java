@@ -1,5 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
@@ -7,9 +13,6 @@ import zone.vao.nexoAddon.items.mechanics.PaletteSource.Candidate;
 import zone.vao.nexoAddon.items.mechanics.PaletteSource.Palette;
 import zone.vao.nexoAddon.utils.placement.BlockFilter;
 import zone.vao.nexoAddon.utils.placement.BlockRef;
-
-import java.util.*;
-import java.util.function.Predicate;
 
 /** {@code Mechanics.random_place}: right click places a random block of a palette next to the clicked face. */
 public record RandomPlaceMechanic(Palette palette, boolean orientPlayer, boolean randomRotation, BlockFilter blocks,

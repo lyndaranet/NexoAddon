@@ -9,9 +9,22 @@ import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.protectionlib.ProtectionLib;
 import com.tcoded.folialib.FoliaLib;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.event.Listener;
 import org.bukkit.generator.BlockPopulator;
@@ -41,7 +54,12 @@ import zone.vao.nexoAddon.populators.CustomChunkGenerator;
 import zone.vao.nexoAddon.populators.orePopulator.CustomOrePopulator;
 import zone.vao.nexoAddon.populators.orePopulator.Ore;
 import zone.vao.nexoAddon.populators.orePopulator.OrePopulator;
-import zone.vao.nexoAddon.utils.*;
+import zone.vao.nexoAddon.utils.BlockUtil;
+import zone.vao.nexoAddon.utils.BossBarUtil;
+import zone.vao.nexoAddon.utils.ItemConfigUtil;
+import zone.vao.nexoAddon.utils.PopulatorsConfigUtil;
+import zone.vao.nexoAddon.utils.RecipesUtil;
+import zone.vao.nexoAddon.utils.SkullUtil;
 import zone.vao.nexoAddon.utils.handlers.BlockHardnessHandler;
 import zone.vao.nexoAddon.utils.handlers.ParticleEffectManager;
 import zone.vao.nexoAddon.utils.handlers.RecipeManager;
@@ -49,9 +67,6 @@ import zone.vao.nexoAddon.utils.hooks.PacketEventsHook;
 import zone.vao.nexoAddon.utils.metrics.Metrics;
 import zone.vao.thirdparties.updatechecker.UpdateCheckSource;
 import zone.vao.thirdparties.updatechecker.UpdateChecker;
-
-import java.io.File;
-import java.util.*;
 
 @Getter
 public final class NexoAddon extends JavaPlugin {

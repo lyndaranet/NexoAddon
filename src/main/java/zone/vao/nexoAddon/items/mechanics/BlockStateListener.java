@@ -1,7 +1,10 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import zone.vao.nexoAddon.utils.Messages;
 import com.nexomc.nexo.api.NexoItems;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
@@ -18,11 +21,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.utils.BlockStateAccess;
-
-import java.util.Map;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import zone.vao.nexoAddon.utils.Messages;
 
 /** Reserves the click at the final interaction boundary; commits on the player's next tick. */
 public final class BlockStateListener implements Listener {

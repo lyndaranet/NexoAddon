@@ -3,6 +3,7 @@ package zone.vao.nexoAddon.capture;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+
 /** Ordered world/SQL protocol; world methods are called on Paper's main thread. */
 public final class CaptureService {
     public interface WorldActions {

@@ -1,8 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import zone.vao.nexoAddon.utils.Messages;
 import com.nexomc.nexo.api.NexoItems;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
@@ -21,16 +24,10 @@ import org.bukkit.inventory.DoubleChestInventory;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.utils.ContainerAccess;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import zone.vao.nexoAddon.utils.Messages;
 
 /** Right-click a physical chest/barrel. No item is ever recreated from Material or a Nexo builder. */
 public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldownSeconds, String permission,

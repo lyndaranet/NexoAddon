@@ -3,7 +3,11 @@ package zone.vao.nexoAddon.items.mechanics;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.protectionlib.ProtectionLib;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -29,12 +33,6 @@ import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.AreaAbilityMechanic.AbilityEffect;
 import zone.vao.nexoAddon.items.mechanics.ProjectileMechanic.TrailEntry;
 import zone.vao.nexoAddon.items.mechanics.TeleportMechanic.ParticleEntry;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Generic dash / movement-burst mechanic — launches the player in a configurable direction with an

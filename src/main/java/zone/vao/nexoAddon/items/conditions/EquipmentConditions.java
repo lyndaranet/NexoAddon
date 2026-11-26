@@ -1,14 +1,13 @@
 package zone.vao.nexoAddon.items.conditions;
 
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.EquipmentSlot;
-import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
+import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
 
 /** Shared slot, world/job and set prerequisites for equipped mechanics. */
 public final class EquipmentConditions {

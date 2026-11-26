@@ -1,13 +1,19 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.potion.PotionEffectType;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
-import java.util.function.*;
 
 public record ReactiveEffectMechanic(String slot, Ability ability, MechanicLimits limits, List<EquipmentSetCondition> sets) {
     public record Ability(String id, OnHitMechanic.OnHitEffect effect, double chance, int cooldownSeconds, CombatTargets targets) {}

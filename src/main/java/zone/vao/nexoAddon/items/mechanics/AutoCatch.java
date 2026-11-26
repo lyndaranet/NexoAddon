@@ -1,6 +1,8 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Location;
@@ -20,9 +22,6 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 
 import static zone.vao.nexoAddon.utils.BlockUtil.isInteractable;
 

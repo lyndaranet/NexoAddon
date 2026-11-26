@@ -1,11 +1,13 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
 
 /** Paper shield parry. One window and one shared cooldown per player, regardless of copies. */
 public record ProjectileReflectMechanic(String slot, long windowMillis, double angle, double speedMultiplier,

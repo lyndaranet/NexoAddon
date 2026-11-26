@@ -1,10 +1,12 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import zone.vao.nexoAddon.utils.Messages;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import com.nexomc.nexo.api.NexoItems;
 import io.papermc.paper.event.entity.EntityMoveEvent;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -20,22 +22,17 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.utils.Messages;
 import zone.vao.nexoAddon.utils.MobPullAccess;
-
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** One aimed mob, one bounded impulse; later movement is guarded until the impulse is stopped. */
 public record MobPullMechanic(double range, double strength, double minDistance, double maxVelocity,

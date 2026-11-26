@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.database;
 
+import java.util.logging.Logger;
+import javax.sql.DataSource;
 import net.lyndara.dbm.database.DatabaseProvider;
 import net.lyndara.dbm.database.DatabaseSetup;
 import net.lyndara.dbm.spigot.DbmPlugin;
 import org.bukkit.plugin.Plugin;
-
-import javax.sql.DataSource;
-import java.util.logging.Logger;
 
 /**
  * Einziger Zugang zu Lyndaras DBM. Alle Tabellen liegen im Schema {@value #SCHEMA} und werden aus

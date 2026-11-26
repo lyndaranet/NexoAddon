@@ -1,7 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import org.bukkit.craftbukkit.inventory.CraftItemStack;
+import java.util.Collection;
+import java.util.Set;
+import java.util.function.Function;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -13,10 +15,6 @@ import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.conditions.EquipmentConditions;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetEvaluator;
-
-import java.util.Collection;
-import java.util.Set;
-import java.util.function.Function;
 
 /**
  * Scales the current event's exhaustion value; food and saturation are never set. Equipment and conditions are read per

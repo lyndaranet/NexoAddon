@@ -1,5 +1,12 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformPlanner.Cell;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformPlanner.Failure;
@@ -8,11 +15,6 @@ import zone.vao.nexoAddon.items.mechanics.InventoryTransformPlanner.Output;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformPlanner.Plan;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformPlanner.Recipe;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformPlanner.Result;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class InventoryTransformPlannerTest {
 

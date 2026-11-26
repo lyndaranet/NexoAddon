@@ -1,13 +1,12 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.List;
+import java.util.Set;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.block.Action;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
-
-import java.util.List;
-import java.util.Set;
 
 /**
  * {@code Mechanics.measure}: a display-only measuring wand. Two clicks set two points, the action bar shows the

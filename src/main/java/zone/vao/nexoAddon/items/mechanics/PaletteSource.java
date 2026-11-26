@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
-import zone.vao.nexoAddon.utils.placement.BlockRef;
-
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import zone.vao.nexoAddon.utils.placement.BlockRef;
 
 /** Where {@code random_place} takes its candidate blocks from. Register new sources in {@link PaletteSources}. */
 public interface PaletteSource {

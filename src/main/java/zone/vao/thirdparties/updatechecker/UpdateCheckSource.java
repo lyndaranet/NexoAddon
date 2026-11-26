@@ -1,7 +1,5 @@
 package zone.vao.thirdparties.updatechecker;
 
-import org.bukkit.plugin.java.JavaPlugin;
-
 /**
  * Represents the source from where to fetch update information.
  */

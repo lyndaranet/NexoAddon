@@ -5,6 +5,7 @@ import com.plotsquared.bukkit.util.BukkitUtil;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.listener.PlayerBlockEventType;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -12,8 +13,6 @@ import org.bukkit.block.Container;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.util.List;
 
 /** Container-specific authorization. Every applicable provider must succeed, including on both chest halves. */
 public final class ContainerAccess {

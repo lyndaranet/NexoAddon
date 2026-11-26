@@ -1,7 +1,19 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import org.bukkit.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -23,11 +35,12 @@ import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.utils.Messages;
 import zone.vao.nexoAddon.utils.PlacementSupport;
 import zone.vao.nexoAddon.utils.StatusLore;
-import zone.vao.nexoAddon.utils.placement.*;
+import zone.vao.nexoAddon.utils.placement.BlockRef;
+import zone.vao.nexoAddon.utils.placement.Placement;
+import zone.vao.nexoAddon.utils.placement.PlacementOptions;
+import zone.vao.nexoAddon.utils.placement.PlacementResult;
 import zone.vao.nexoAddon.utils.placement.PlacementResult.PlacedBlock;
-
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import zone.vao.nexoAddon.utils.placement.PlacementService;
 
 /**
  * Builder wand: right click on a face places blocks, the switch trigger changes the mode, shift + right click in the

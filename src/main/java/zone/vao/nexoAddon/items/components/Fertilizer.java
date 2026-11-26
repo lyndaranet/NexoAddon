@@ -5,6 +5,7 @@ import com.nexomc.nexo.api.NexoFurniture;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.api.events.furniture.NexoFurnitureInteractEvent;
 import com.nexomc.protectionlib.ProtectionLib;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
@@ -25,8 +26,6 @@ import zone.vao.nexoAddon.items.mechanics.ItemCooldowns;
 import zone.vao.nexoAddon.utils.EventUtil;
 import zone.vao.nexoAddon.utils.InventoryUtil;
 import zone.vao.nexoAddon.utils.ParticleUtil;
-
-import java.util.List;
 
 public record Fertilizer(int growthSpeedup, List<String> usableOn, int cooldown) {
   private static final ItemCooldowns cooldowns = new ItemCooldowns();

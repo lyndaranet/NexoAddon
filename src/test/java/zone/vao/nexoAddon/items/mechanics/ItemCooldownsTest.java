@@ -1,10 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 class ItemCooldownsTest {
 

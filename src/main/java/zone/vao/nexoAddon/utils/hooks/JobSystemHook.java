@@ -1,5 +1,11 @@
 package zone.vao.nexoAddon.utils.hooks;
 
+import java.lang.reflect.Method;
+import java.util.Locale;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -9,13 +15,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.lang.reflect.Method;
-import java.util.Locale;
-import java.util.OptionalInt;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
 /**
  * Soft-Anbindung an das Lyndara-JobSystem (Plugin {@code JobSystem}). Das JobSystem ist privat und wird bewusst

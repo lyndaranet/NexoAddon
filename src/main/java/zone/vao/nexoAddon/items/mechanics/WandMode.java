@@ -1,11 +1,10 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.List;
+import java.util.function.Predicate;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
-
-import java.util.List;
-import java.util.function.Predicate;
 
 /** One build pattern of the builder wand. Pure planning: reads cells, never changes the world. */
 public interface WandMode {

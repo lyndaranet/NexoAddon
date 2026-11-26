@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.configuration.ConfigurationSection;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
-import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.bukkit.configuration.ConfigurationSection;
+import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
+import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
 
 /** Explicit activation, never an automatically renewed equipment effect. Amounts are damage points. */
 public record AbsorptionShieldMechanic(String id, String slot, Shield shield, int cooldownSeconds,

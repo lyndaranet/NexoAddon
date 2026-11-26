@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.configuration.ConfigurationSection;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
-import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.bukkit.configuration.ConfigurationSection;
+import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
+import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
 
 /** A landing grants a finite player budget, never one budget per equipped item. */
 public record ExtraJumpMechanic(String slot, int count, double verticalStrength, double horizontalImpulse,

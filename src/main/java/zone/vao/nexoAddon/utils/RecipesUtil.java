@@ -1,11 +1,5 @@
 package zone.vao.nexoAddon.utils;
 
-import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.YamlConfiguration;
-import zone.vao.nexoAddon.NexoAddon;
-import zone.vao.nexoAddon.utils.exceptions.FailedRecipeLoadException;
-import zone.vao.nexoAddon.utils.handlers.RecipeManager;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.YamlConfiguration;
+import zone.vao.nexoAddon.NexoAddon;
+import zone.vao.nexoAddon.utils.exceptions.FailedRecipeLoadException;
+import zone.vao.nexoAddon.utils.handlers.RecipeManager;
 
 public class RecipesUtil {
 

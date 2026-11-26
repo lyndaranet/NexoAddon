@@ -1,15 +1,14 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoBlocks;
-import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.configuration.ConfigurationSection;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.configuration.ConfigurationSection;
 
 public record BlockLocatorMechanic(int radius, int verticalRange, int positionsPerTick, int cooldownSeconds,
                                   Set<Material> materials, Set<String> nexoIds, MechanicLimits limits) {

@@ -1,13 +1,12 @@
 package zone.vao.nexoAddon.events;
 
+import java.util.Set;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import zone.vao.nexoAddon.utils.RecipesUtil;
 import zone.vao.nexoAddon.utils.handlers.RecipeManager;
-
-import java.util.Set;
 
 public class PlayerCommandPreprocessListener implements Listener {
 

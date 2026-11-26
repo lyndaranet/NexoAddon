@@ -1,11 +1,10 @@
 package zone.vao.nexoAddon.commands.repopulate;
 
+import java.util.Random;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.generator.LimitedRegion;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.util.Random;
 
 public class BlockRepopulator {
 

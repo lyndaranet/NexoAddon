@@ -1,16 +1,19 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.*;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import zone.vao.nexoAddon.items.mechanics.InfiniteMechanic.Application;
 import zone.vao.nexoAddon.items.mechanics.InfiniteSupport.Resolved;
-
-import java.util.function.Predicate;
 
 /**
  * Markiert unendlich platzierte TNT-Blöcke und verhindert, dass sie als handelbares TNT zurückgewonnen werden:

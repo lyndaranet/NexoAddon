@@ -1,10 +1,15 @@
 package zone.vao.nexoAddon.utils.config;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.EquipmentSlot;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
-
-import java.util.*;
 
 /** Reusable parser. Invalid explicit requirements fail closed instead of becoming unconditional. */
 public final class EquipmentSetConfig {

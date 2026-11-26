@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import org.bukkit.Sound;
-import org.bukkit.configuration.ConfigurationSection;
-
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Predicate;
+import org.bukkit.Sound;
+import org.bukkit.configuration.ConfigurationSection;
 
 /**
  * {@code Mechanics.item_seal}: a seal item that is dragged onto a target item in an inventory (cursor click like

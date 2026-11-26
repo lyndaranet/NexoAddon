@@ -1,13 +1,15 @@
 package zone.vao.nexoAddon.utils.config;
 
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.junit.jupiter.api.Test;
-import zone.vao.nexoAddon.items.Mechanics;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+import zone.vao.nexoAddon.items.Mechanics;
 
 class InfiniteLoadersTest {
     private final List<String> warnings = new ArrayList<>();

@@ -1,5 +1,8 @@
 package zone.vao.nexoAddon.events.chunk;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -7,10 +10,6 @@ import org.bukkit.World;
 import org.bukkit.event.world.ChunkLoadEvent;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.populators.orePopulator.Ore;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
 
 public class FurniturePopulator {
 

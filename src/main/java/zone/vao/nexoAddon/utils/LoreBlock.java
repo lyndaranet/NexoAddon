@@ -1,15 +1,14 @@
 package zone.vao.nexoAddon.utils;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * Status lines NexoAddon adds to item lore (contents, uses). All of them form one block: a blank spacer line precedes

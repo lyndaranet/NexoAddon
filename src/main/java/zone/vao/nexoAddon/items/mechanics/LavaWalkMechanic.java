@@ -1,13 +1,14 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.PlacementSupport;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
-import java.util.function.Predicate;
 
 /**
  * Automatische Bewegungsanbindung an {@link TemporaryBlocks}: ersetzt Lavaquellen unter/vor dem Träger durch

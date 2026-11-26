@@ -3,6 +3,9 @@ package zone.vao.nexoAddon.items.mechanics;
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.BiPredicate;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -12,10 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
-
-import java.util.HashSet;
-import java.util.Set;
-import java.util.function.BiPredicate;
 
 /**
  * Job-Boost: erhöht XP, Job-Geld und/oder die Chance des Start-Perks im Lyndara-JobSystem, solange das Item im

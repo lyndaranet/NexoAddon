@@ -1,9 +1,11 @@
 package zone.vao.nexoAddon.utils.config;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
-import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
 
 class SpecialSpongeOwnershipTest {
     @Test void conflictingRightClickConsumersAreRejected() {

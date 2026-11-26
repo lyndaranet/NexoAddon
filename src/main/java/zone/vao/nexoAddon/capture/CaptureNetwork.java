@@ -1,10 +1,9 @@
 package zone.vao.nexoAddon.capture;
 
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-
-import java.util.UUID;
 
 /** HuskSync-Verträge (LOCKSTEP, Inventar-Sync, Server-Name), geprüft gegen HuskSync 3.9. */
 final class CaptureNetwork {

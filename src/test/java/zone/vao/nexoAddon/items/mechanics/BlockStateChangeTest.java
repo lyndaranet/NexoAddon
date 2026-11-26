@@ -1,23 +1,38 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateMechanic.Operation.CYCLE_AXIS;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateMechanic.Operation.ROTATE_FACING;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateMechanic.Operation.TOGGLE_OPEN;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.Cell;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.defaults;
+import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.door;
+
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoFurniture;
+import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Bisected;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Door;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-import static zone.vao.nexoAddon.items.mechanics.BlockStateMechanic.Operation.*;
-import static zone.vao.nexoAddon.items.mechanics.BlockStateTestSupport.*;
 
 class BlockStateChangeTest {
     private World world;

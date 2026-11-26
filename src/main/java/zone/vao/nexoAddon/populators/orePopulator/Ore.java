@@ -2,12 +2,11 @@ package zone.vao.nexoAddon.populators.orePopulator;
 
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
 import com.nexomc.nexo.mechanics.furniture.FurnitureMechanic;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
-
-import java.util.List;
 
 @Getter
 public class Ore {

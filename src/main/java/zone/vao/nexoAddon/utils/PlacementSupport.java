@@ -2,10 +2,13 @@ package zone.vao.nexoAddon.utils;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoFurniture;
+import java.util.List;
+import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
-import org.bukkit.Material;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
 import org.bukkit.block.data.BlockData;
@@ -14,12 +17,8 @@ import org.bukkit.block.data.Orientable;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockCanBuildEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.util.BoundingBox;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.util.List;
-import java.util.Set;
 
 /** Shared conservative first-version placement checks. Never infer Vanilla identity from its carrier material. */
 public final class PlacementSupport {

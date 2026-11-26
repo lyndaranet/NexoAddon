@@ -1,6 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.protectionlib.ProtectionLib;
+import java.util.List;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
@@ -10,8 +11,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.util.List;
 
 /**
  * Gemeinsame Aktionen der Fähigkeits-Mechanics (area_ability, beam, bow, dash, projectile, shape_wave, teleport):

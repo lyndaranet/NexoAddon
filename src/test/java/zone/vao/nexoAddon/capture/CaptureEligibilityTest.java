@@ -1,13 +1,21 @@
 package zone.vao.nexoAddon.capture;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.*;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Wolf;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.items.mechanics.MobCaptureMechanic;
-import java.util.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class CaptureEligibilityTest {
     @Test void ownersNamesAndYoungAnimalsArePreservedButForeignPetsRequireExplicitPermission() {

@@ -1,5 +1,8 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -11,10 +14,6 @@ import zone.vao.nexoAddon.items.mechanics.InfiniteMechanic.Application;
 import zone.vao.nexoAddon.items.mechanics.InfiniteSupport.Charged;
 import zone.vao.nexoAddon.items.mechanics.InfiniteSupport.Denial;
 import zone.vao.nexoAddon.items.mechanics.InfiniteSupport.Resolved;
-
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Wasser-, Lava- und Pulverschneeeimer über den nativen Eimerpfad, auch in Kesseln (Paper löst dort ebenfalls

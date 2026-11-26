@@ -1,6 +1,12 @@
 package zone.vao.nexoAddon.populators.orePopulator;
 
 import com.nexomc.nexo.api.NexoBlocks;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -11,8 +17,6 @@ import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.*;
 
 public class CustomOrePopulator extends BlockPopulator {
 

@@ -1,9 +1,8 @@
 package zone.vao.nexoAddon.populators.orePopulator;
 
-import lombok.Getter;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
 
 @Getter
 public class OrePopulator {

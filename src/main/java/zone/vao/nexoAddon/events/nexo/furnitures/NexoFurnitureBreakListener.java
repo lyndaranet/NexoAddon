@@ -7,7 +7,6 @@ import org.bukkit.event.Listener;
 import zone.vao.nexoAddon.events.nexo.furnitures.breaks.BreakDoubleHit;
 import zone.vao.nexoAddon.events.nexo.furnitures.breaks.BreakWithToolsListener;
 
-
 public class NexoFurnitureBreakListener implements Listener {
 
   @EventHandler(priority = EventPriority.HIGH)

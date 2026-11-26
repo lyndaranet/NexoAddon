@@ -2,13 +2,12 @@ package zone.vao.nexoAddon.utils;
 
 import com.nexomc.protectionlib.ProtectionCompatibility;
 import com.nexomc.protectionlib.ProtectionLib;
-import org.bukkit.Bukkit;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.bukkit.Bukkit;
 
 /** Shared fail-closed discovery; ProtectionLib's public query methods swallow provider failures. */
 final class ProtectionQueries {

@@ -1,11 +1,16 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.entity.EntityExhaustionEvent.ExhaustionReason;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.*;
 
 /** Reduces exhaustion gain in percent. Food and saturation are never touched. Per-cause values override the global one. */
 public record HungerEfficiencyMechanic(String slot, double reduction, Map<ExhaustionReason, Double> causes,

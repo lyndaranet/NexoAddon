@@ -1,6 +1,15 @@
 package zone.vao.nexoAddon.utils.placement;
 
 import com.nexomc.nexo.api.NexoBlocks;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -13,7 +22,11 @@ import org.bukkit.block.data.Waterlogged;
 import org.bukkit.block.data.type.Leaves;
 import org.bukkit.block.data.type.Stairs;
 import org.bukkit.block.data.type.Wall;
-import org.bukkit.entity.*;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Hanging;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Vehicle;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.Plugin;
@@ -26,9 +39,6 @@ import zone.vao.nexoAddon.utils.placement.PlacementOptions.Replace;
 import zone.vao.nexoAddon.utils.placement.PlacementResult.PlacedBlock;
 import zone.vao.nexoAddon.utils.placement.PlacementResult.Reason;
 import zone.vao.nexoAddon.utils.placement.PlacementResult.Skipped;
-
-import java.lang.reflect.Method;
-import java.util.*;
 
 /**
  * Shared "place blocks from the player's inventory" service of builder_wand, random_place and area_plant.

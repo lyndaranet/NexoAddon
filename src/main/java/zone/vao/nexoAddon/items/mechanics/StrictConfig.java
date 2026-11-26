@@ -1,5 +1,8 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -8,10 +11,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.utils.config.ConfigParsers;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 /**
  * Strikte Config-Leser der Welle-2-Mechanics. Jeder Fehler wirft eine {@link IllegalArgumentException} mit dem Pfad

@@ -1,8 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.junit.jupiter.api.Test;
-import zone.vao.nexoAddon.items.mechanics.ContainerSortPlanner.Mode;
-import zone.vao.nexoAddon.items.mechanics.ContainerSortPlanner.TypeKey;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,8 +14,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import zone.vao.nexoAddon.items.mechanics.ContainerSortPlanner.Mode;
+import zone.vao.nexoAddon.items.mechanics.ContainerSortPlanner.TypeKey;
 
 /** Serverless planner contract. Real Bukkit component/PDC round-trips additionally belong in staging. */
 class ContainerSortPlannerTest {

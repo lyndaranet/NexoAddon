@@ -1,12 +1,17 @@
 package zone.vao.nexoAddon.capture;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Set;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.items.mechanics.MobCaptureMechanic;
-import java.util.List;
-import java.util.Set;
-import static org.junit.jupiter.api.Assertions.*;
 
 class CaptureProfileTest {
     @Test void allThreePublishedProfilesLoadWithTheRealParser() throws Exception {

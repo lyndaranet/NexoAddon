@@ -1,6 +1,13 @@
 package zone.vao.nexoAddon.utils;
 
 import com.nexomc.nexo.api.NexoItems;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Color;
@@ -22,33 +29,44 @@ import org.bukkit.potion.PotionEffectType;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Components;
 import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
 import zone.vao.nexoAddon.items.mechanics.AreaAbilityMechanic;
 import zone.vao.nexoAddon.items.mechanics.AreaMiningMechanic;
 import zone.vao.nexoAddon.items.mechanics.AreaMiningPlanner;
+import zone.vao.nexoAddon.items.mechanics.BeamMechanic;
 import zone.vao.nexoAddon.items.mechanics.BetterMineMechanic;
 import zone.vao.nexoAddon.items.mechanics.BlockTriggerLaunchMechanic;
-import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
-import zone.vao.nexoAddon.items.mechanics.BeamMechanic;
 import zone.vao.nexoAddon.items.mechanics.BowMechanic;
 import zone.vao.nexoAddon.items.mechanics.ConsumableMechanic;
 import zone.vao.nexoAddon.items.mechanics.DashMechanic;
 import zone.vao.nexoAddon.items.mechanics.DropFilter;
+import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
 import zone.vao.nexoAddon.items.mechanics.OnHitMechanic;
 import zone.vao.nexoAddon.items.mechanics.ParticleAuraMechanic;
+import zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic;
 import zone.vao.nexoAddon.items.mechanics.ProjectileMechanic;
 import zone.vao.nexoAddon.items.mechanics.ShapeWaveMechanic;
 import zone.vao.nexoAddon.items.mechanics.TeleportMechanic;
-import zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic;
-import zone.vao.nexoAddon.items.conditions.EquipmentSetCondition;
-import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
-import java.io.File;
-import java.util.*;
-import zone.vao.nexoAddon.utils.config.InventoryLoaders;
 import zone.vao.nexoAddon.utils.config.BlockLoaders;
 import zone.vao.nexoAddon.utils.config.CombatLoaders;
+import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
+import zone.vao.nexoAddon.utils.config.InventoryLoaders;
 import zone.vao.nexoAddon.utils.config.JobLoaders;
 import zone.vao.nexoAddon.utils.config.LimitLoaders;
-import static zone.vao.nexoAddon.utils.config.ConfigParsers.*;
+
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.numberOr;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.parseColor;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.parseCooldownSeconds;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.parseDropFilter;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.parseItemList;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.readBoolean;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.readInt;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.readString;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolveAttribute;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolveBiome;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolveParticle;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolvePotionEffectType;
+import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolveSound;
 
 public class ItemConfigUtil {
 

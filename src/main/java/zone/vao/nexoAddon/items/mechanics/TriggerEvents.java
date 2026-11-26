@@ -1,9 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Projectile;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 
 /** Inspect after the entire handler list, as in event_trigger.on_damage. */
 final class TriggerEvents {

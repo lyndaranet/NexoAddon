@@ -1,13 +1,12 @@
 package zone.vao.nexoAddon.events.nexo.furnitures.breaks;
 
 import com.nexomc.nexo.api.events.furniture.NexoFurnitureBreakEvent;
-import lombok.Getter;
-import zone.vao.nexoAddon.NexoAddon;
-import zone.vao.nexoAddon.utils.handlers.ApiCompatibilityHandler;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import lombok.Getter;
+import zone.vao.nexoAddon.NexoAddon;
+import zone.vao.nexoAddon.utils.handlers.ApiCompatibilityHandler;
 
 public class BreakDoubleHit {
 

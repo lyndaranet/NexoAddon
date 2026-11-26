@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -18,8 +18,6 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
-
-import java.util.UUID;
 
 /**
  * Feuert beim Rechtsklick einen einzelnen Wither-Schädel in Blickrichtung ab.

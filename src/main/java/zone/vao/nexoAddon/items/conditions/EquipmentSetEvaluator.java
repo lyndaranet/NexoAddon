@@ -1,11 +1,15 @@
 package zone.vao.nexoAddon.items.conditions;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.*;
-import java.util.function.Function;
 
 /** Shared, stateless equipment evaluation; no passive-effect or scheduler dependency. */
 public final class EquipmentSetEvaluator {

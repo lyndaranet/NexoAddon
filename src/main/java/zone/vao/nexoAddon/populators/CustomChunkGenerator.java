@@ -1,13 +1,12 @@
 package zone.vao.nexoAddon.populators;
 
+import java.util.List;
 import org.bukkit.World;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.jetbrains.annotations.NotNull;
 import zone.vao.nexoAddon.populators.orePopulator.CustomOrePopulator;
 import zone.vao.nexoAddon.populators.orePopulator.OrePopulator;
-
-import java.util.List;
 
 public class CustomChunkGenerator extends ChunkGenerator {
 

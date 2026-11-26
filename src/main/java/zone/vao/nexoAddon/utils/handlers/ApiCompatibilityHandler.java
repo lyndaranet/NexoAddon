@@ -1,16 +1,15 @@
 package zone.vao.nexoAddon.utils.handlers;
 
 import com.nexomc.nexo.mechanics.furniture.FurnitureMechanic;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.Objects;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import zone.vao.nexoAddon.NexoAddon;
-
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
-import java.util.Objects;
 
 public class ApiCompatibilityHandler {
 

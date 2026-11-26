@@ -1,8 +1,7 @@
 package zone.vao.nexoAddon.items.conditions;
 
-import org.bukkit.inventory.EquipmentSlot;
-
 import java.util.Set;
+import org.bukkit.inventory.EquipmentSlot;
 
 /** One set requirement. Multiple requirements are combined with AND. IDs are case-sensitive. */
 public record EquipmentSetCondition(String set, int minParts, Set<EquipmentSlot> slots, Set<String> requiredParts) {

@@ -1,12 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
-import zone.vao.nexoAddon.utils.Messages;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import zone.vao.nexoAddon.utils.Messages;
 
 /**
  * Per-item overrides of player messages ({@code messages.<name>}). A blank override switches that message off;

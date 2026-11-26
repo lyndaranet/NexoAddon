@@ -1,11 +1,10 @@
 package zone.vao.nexoAddon.items.mechanics;
 
+import java.util.Arrays;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.util.Arrays;
 
 /**
  * Herkunft unendlich platzierter TNT-Blöcke: sortiertes {@code long[]} lokaler Positionen im Chunk-PDC.

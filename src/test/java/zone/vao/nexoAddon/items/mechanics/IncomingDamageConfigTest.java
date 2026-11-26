@@ -1,12 +1,12 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import org.bukkit.Registry;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
-import org.bukkit.inventory.EquipmentSlot;
-import org.junit.jupiter.api.Test;
-import zone.vao.nexoAddon.items.Mechanics;
-import zone.vao.nexoAddon.utils.config.CombatLoaders;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -14,10 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import org.bukkit.Registry;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.inventory.EquipmentSlot;
+import org.junit.jupiter.api.Test;
+import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.utils.config.CombatLoaders;
 
 class IncomingDamageConfigTest {
     private static final String BASE = "Mechanics.event_trigger.on_damage.";

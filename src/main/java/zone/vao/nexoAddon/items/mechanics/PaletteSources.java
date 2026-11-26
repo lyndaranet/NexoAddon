@@ -2,6 +2,13 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -9,9 +16,6 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.utils.placement.BlockRef;
 import zone.vao.nexoAddon.utils.placement.PlacementOptions;
 import zone.vao.nexoAddon.utils.placement.PlacementService;
-
-import java.util.*;
-import java.util.function.Predicate;
 
 /** Registry of {@link PaletteSource}s: {@code hotbar}, {@code row}, {@code fixed}. */
 public final class PaletteSources {

@@ -1,7 +1,11 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import zone.vao.nexoAddon.utils.Messages;
 import com.nexomc.nexo.api.NexoItems;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -17,13 +21,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import zone.vao.nexoAddon.NexoAddon;
+import zone.vao.nexoAddon.utils.Messages;
 import zone.vao.nexoAddon.utils.PlacementSupport;
-
-import java.util.Map;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** A bounded synchronous activation after the final interaction boundary; expiry never depends on the item. */
 public final class TemporaryBlocksListener implements Listener {
