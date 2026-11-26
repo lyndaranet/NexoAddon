@@ -321,28 +321,8 @@ public class ItemConfigUtil {
             List<String> nexoIds = new ArrayList<>();
             List<Material> materialsBlacklist = new ArrayList<>();
             List<String> nexoIdsBlacklist = new ArrayList<>();
-            if (!rawItems.isEmpty()) {
-                for (String rawItem : rawItems) {
-                    if (Material.matchMaterial(rawItem) != null) {
-                        materials.add(Material.matchMaterial(rawItem));
-                        continue;
-                    }
-                    if (NexoItems.itemFromId(rawItem) != null) {
-                        nexoIds.add(rawItem);
-                    }
-                }
-            }
-            if (!rawItemsBlacklist.isEmpty()) {
-                for (String rawItem : rawItemsBlacklist) {
-                    if (Material.matchMaterial(rawItem) != null) {
-                        materialsBlacklist.add(Material.matchMaterial(rawItem));
-                        continue;
-                    }
-                    if (NexoItems.itemFromId(rawItem) != null) {
-                        nexoIdsBlacklist.add(rawItem);
-                    }
-                }
-            }
+            parseItemList(rawItems, materials, nexoIds);
+            parseItemList(rawItemsBlacklist, materialsBlacklist, nexoIdsBlacklist);
 
             int xpCost = Math.max(0, section.getInt("Mechanics.repair.xp_cost", 0));
             int cooldown = Math.max(0, section.getInt("Mechanics.repair.cooldown_seconds", 0));
@@ -382,14 +362,7 @@ public class ItemConfigUtil {
             List<Material> materials = new ArrayList<>();
             List<String> nexoIds = new ArrayList<>();
 
-            for (String s : section.getStringList("Mechanics.veinminer.whitelist")) {
-                Material material = Material.matchMaterial(s);
-                if (material != null) {
-                    materials.add(material);
-                } else if (NexoItems.itemFromId(s) != null) {
-                    nexoIds.add(s);
-                }
-            }
+            parseItemList(section.getStringList("Mechanics.veinminer.whitelist"), materials, nexoIds);
 
             mechanic.setVeinMiner(distance, toggleable, sameMaterial, limit, materials, nexoIds);
         }
@@ -405,14 +378,7 @@ public class ItemConfigUtil {
             List<Material> logs = new ArrayList<>();
             List<String> nexoLogs = new ArrayList<>();
 
-            for (String s : section.getStringList("Mechanics.timber.whitelist")) {
-                Material material = Material.matchMaterial(s);
-                if (material != null) {
-                    logs.add(material);
-                } else if (NexoItems.itemFromId(s) != null) {
-                    nexoLogs.add(s);
-                }
-            }
+            parseItemList(section.getStringList("Mechanics.timber.whitelist"), logs, nexoLogs);
 
             mechanic.setTimber(limit, maxHeight, toggleable, breakLeaves, logs, nexoLogs);
         }
@@ -590,15 +556,7 @@ public class ItemConfigUtil {
             List<Material> materials = new ArrayList<>();
             List<String> nexoIds = new ArrayList<>();
 
-            for (String rawItem : rawItems) {
-                if (Material.matchMaterial(rawItem) != null) {
-                    materials.add(Material.matchMaterial(rawItem));
-                    continue;
-                }
-                if (NexoItems.itemFromId(rawItem) != null) {
-                    nexoIds.add(rawItem);
-                }
-            }
+            parseItemList(rawItems, materials, nexoIds);
 
             mechanic.setUnstackable(section.getString("Mechanics.unstackable.next"),
                 section.getString("Mechanics.unstackable.give"), materials, nexoIds);
