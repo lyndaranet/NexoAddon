@@ -41,7 +41,7 @@ public final class NexoHarvestingBreakListener implements Listener {
         final Player player = event.getPlayer();
         final HarvestingMechanic mechanic = mechanic(NexoItems.idFromItem(player.getInventory().getItemInMainHand()));
         // Während Nexos Cooldown wird nicht geerntet, also darf auch nichts gemeldet werden
-        if (mechanic == null || !mechanic.getTimer(player).isFinished()) {
+        if (mechanic == null || !ready(mechanic, player)) {
             return;
         }
         // Gleiche Fläche wie Nexos nearbyBlocks
@@ -54,6 +54,24 @@ public final class NexoHarvestingBreakListener implements Listener {
                 }
             }
         }
+    }
+
+    /**
+     * Ob Nexos Cooldown abgelaufen ist. Nexo hat {@code getTimer} in {@code clock} umbenannt; per Reflection laufen
+     * beide Versionen. Im Zweifel wird nichts gemeldet, damit keine Belohnung ohne Ernte entsteht.
+     */
+    private static boolean ready(final HarvestingMechanic mechanic, final Player player) {
+        for (final String accessor : new String[]{"clock", "getTimer"}) {
+            try {
+                final Object cooldown = HarvestingMechanic.class.getMethod(accessor, Player.class).invoke(mechanic, player);
+                return (boolean) cooldown.getClass().getMethod("isFinished").invoke(cooldown);
+            } catch (final NoSuchMethodException ignored) {
+                // andere Nexo-Version: nächsten Namen versuchen
+            } catch (final ReflectiveOperationException | RuntimeException error) {
+                return false;
+            }
+        }
+        return false;
     }
 
     private static void report(final Player player, final Block block) {
