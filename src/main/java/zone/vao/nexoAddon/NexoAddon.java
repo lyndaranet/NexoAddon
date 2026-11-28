@@ -35,6 +35,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import zone.vao.nexoAddon.commands.NexoAddonCommand;
+import zone.vao.nexoAddon.events.CraftingProtectionListener;
 import zone.vao.nexoAddon.events.PlayerCommandPreprocessListener;
 import zone.vao.nexoAddon.events.PrepareRecipesListener;
 import zone.vao.nexoAddon.events.WorldLoadListener;
@@ -308,6 +309,7 @@ public final class NexoAddon extends JavaPlugin {
         registerEvent(new NexoFurnitureInteractListener());
         registerEvent(new ChunkLoadListener());
         registerEvent(new PrepareRecipesListener());
+        registerEvent(new CraftingProtectionListener(this));
         registerEvent(new PlayerCommandPreprocessListener());
         registerEvent(new WorldLoadListener());
         registerEvent(new NexoPackUploadListener());

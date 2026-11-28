@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -185,7 +185,7 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
 
         private static void applyHit(Player player, LivingEntity entity, BeamMechanic mechanic, Vector dir) {
             if (mechanic.damage() > 0) {
-                if (!ProtectionLib.canInteract(player, entity.getLocation())) {
+                if (!ItemProtection.canInteract(player, entity.getLocation())) {
                     return;
                 }
                 entity.damage(mechanic.damage(), player);

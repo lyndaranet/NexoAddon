@@ -22,6 +22,7 @@ import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.mechanics.ContainerSortMechanic;
 import zone.vao.nexoAddon.items.mechanics.ContainerSortPlanner;
+import zone.vao.nexoAddon.items.mechanics.CraftingProtectionMechanic;
 import zone.vao.nexoAddon.items.mechanics.DurabilityRegenMechanic;
 import zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic;
 import zone.vao.nexoAddon.items.mechanics.MechanicLimits;
@@ -34,6 +35,19 @@ import static zone.vao.nexoAddon.utils.config.ConfigParsers.resolveSound;
 /** Config-Loader für Inventar- und Item-Zustands-Mechaniken. */
 public final class InventoryLoaders {
     private InventoryLoaders() {}
+
+    public static void loadCraftingProtectionMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.crafting_protection")) return;
+        try {
+            mechanic.setCraftingProtectionMechanic(CraftingProtectionMechanic
+                .fromSection(section.getConfigurationSection("Mechanics.crafting_protection")));
+        } catch (IllegalArgumentException error) {
+            // A typo must not accidentally make a valuable item craftable.
+            mechanic.setCraftingProtectionMechanic(new CraftingProtectionMechanic(true));
+            NexoAddon.getInstance().getLogger().warning("Invalid crafting_protection for item '" + section.getName()
+                + "' at Mechanics.crafting_protection: " + error.getMessage() + " - item remains protected");
+        }
+    }
 
     public static void loadMaterialCounterMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.material_counter")) return;

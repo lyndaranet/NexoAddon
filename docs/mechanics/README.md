@@ -23,6 +23,7 @@ Werkzeug-Mechaniken, die das Abbau-/Ernteverhalten erweitern.
 | [BedrockBreak](bedrockbreak.md) | Erlaubt das Abbauen von Bedrock mit konfigurierbarer Abbauzeit (nur Welt "Plots"). |
 | [SpawnerBreak](spawnerbreak.md) | Erlaubt das Abbauen von Monster-Spawnern mit konfigurierbarer Drop-Chance (nur Welt "Plots"). |
 | [Telekinesis](telekinesis.md) | Abgebaute Blöcke wandern direkt ins Inventar statt zu droppen. |
+| [Crafting Protection](crafting_protection.md) | Schützt Nexo-Items vor versehentlichem Verbrauch als Vanilla-Craftingzutat; explizite Nexo-Zutaten bleiben erlaubt. |
 | [Area Harvest](area_harvest.md) | Erntet reife Pflanzen auf einer begrenzten horizontalen Fläche mit Einzelprüfungen, Telekinese und bestätigtem Erntekontext. |
 | [Auto Replant](auto_replant.md) | Pflanzt nach bestätigter Flächen- oder Einzelernte mit genau einem Saatgut aus Drops oder optional dem Hauptinventar nach. |
 | [SandSmelt](sandsmelt.md) | Baut Sand-Blöcke ab und droppt direkt Glas statt Sand. |

@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.List;
 import java.util.UUID;
 import org.bukkit.Bukkit;
@@ -156,7 +156,7 @@ public record TeleportMechanic(String trigger, String mode, int cooldownSeconds,
                     if (entity.getUniqueId().equals(playerId)) {
                         continue;
                     }
-                    if (!ProtectionLib.canInteract(player, entity.getLocation())) {
+                    if (!ItemProtection.canInteract(player, entity.getLocation())) {
                         continue;
                     }
                     ((LivingEntity) entity).damage(mechanic.arriveDamage(), player);

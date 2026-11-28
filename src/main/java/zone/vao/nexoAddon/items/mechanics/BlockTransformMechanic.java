@@ -4,7 +4,7 @@ import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
 import com.nexomc.nexo.utils.drops.Drop;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -225,8 +225,8 @@ public record BlockTransformMechanic(int cooldownSeconds, int radius, int maxBlo
             for (Block block : candidates) {
                 if (result.size() >= mechanic.maxBlocks()) break;
                 if (mechanic.find(block) == null) continue;
-                if (!ProtectionLib.canBreak(player, block.getLocation())
-                    || !ProtectionLib.canBuild(player, block.getLocation())) continue;
+                if (!ItemProtection.canBreak(player, block.getLocation())
+                    || !ItemProtection.canBuild(player, block.getLocation())) continue;
                 result.add(block);
             }
             return result;

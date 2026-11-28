@@ -11,7 +11,7 @@ import com.nexomc.nexo.mechanics.furniture.FurnitureMechanic;
 import com.nexomc.nexo.utils.blocksounds.BlockSounds;
 import com.nexomc.nexo.utils.drops.Drop;
 import com.nexomc.nexo.utils.drops.Loot;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -44,7 +44,7 @@ public record Unstackable(String next, String give, List<Material> materials, Li
             if(mechanic == null
                     || mechanic.getUnstackable() == null
                     || !checkIfAllowed(mechanic, event.getPlayer())
-                    || !ProtectionLib.canInteract(event.getPlayer(), event.getBlock().getLocation())
+                    || !ItemProtection.canInteract(event.getPlayer(), event.getBlock().getLocation())
             ) return;
 
             String nextStage = mechanic.getUnstackable().next();
@@ -90,7 +90,7 @@ public record Unstackable(String next, String give, List<Material> materials, Li
             if(mechanic == null
                     || mechanic.getUnstackable() == null
                     || !checkIfAllowed(mechanic, event.getPlayer())
-                    || !ProtectionLib.canInteract(event.getPlayer(), event.getBaseEntity().getLocation())
+                    || !ItemProtection.canInteract(event.getPlayer(), event.getBaseEntity().getLocation())
             ) return;
 
             String nextStage = mechanic.getUnstackable().next();

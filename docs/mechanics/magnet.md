@@ -35,8 +35,8 @@ Ein serverweiter Task läuft alle 2 Ticks über alle Onlinespieler und sucht in 
 | `Mechanics.magnet.sound.pitch` | `float` | `1.5` | Tonhöhe |
 | `Mechanics.magnet.active_lore` | `String` | `"<green>Magnet: AN"` | Lore-Zeile im aktiven Zustand (MiniMessage) |
 | `Mechanics.magnet.inactive_lore` | `String` | `"<red>Magnet: AUS"` | Lore-Zeile im inaktiven Zustand (MiniMessage) |
-| `Mechanics.magnet.plot_only` | `bool` | `false` | Magnet wirkt nur auf PlotSquared-Plots, die dem Spieler gehören |
-| `Mechanics.magnet.trusted_plots` | `bool` | `false` | Falls `plot_only: true` – zusätzlich auf Plots wirksam, auf denen der Spieler als Trusted eingetragen ist |
+| `Mechanics.magnet.plot_only` | `bool` | `false` | Spieler und Drops müssen auf eigenen oder erlaubten Trusted-Plots liegen |
+| `Mechanics.magnet.trusted_plots` | `bool` | `true` | Zusätzlich Plots zulassen, auf denen der Spieler Trusted ist, auch ohne `plot_only`; `false` beschränkt beanspruchte Plots auf den Owner |
 | `Mechanics.magnet.wilderness_only` | `bool` | `false` | Magnet wirkt nur außerhalb von PlotSquared-Plots |
 
 
@@ -73,7 +73,7 @@ magnet_ring:
         volume: 0.2
         pitch: 2.0
       plot_only: false
-      trusted_plots: false
+      trusted_plots: true
       wilderness_only: false
       drop_filter:            # optional
         mode: allowlist
@@ -86,9 +86,10 @@ magnet_ring:
 
 - Pro Spieler wird nur ein aktiver Magnet berücksichtigt (das erste passende, aktive Item im Inventar) – mehrere gleichzeitig getragene Magnet-Items stapeln sich nicht.
 - Der Task läuft alle 2 Ticks über alle Onlinespieler; ein sehr großer `radius` auf vielen gleichzeitig aktiven Magneten kann Performance kosten.
-- `plot_only`/`wilderness_only` benötigen PlotSquared. Ist das Plugin nicht installiert, greift `plot_only` faktisch nie (kein Plot gefunden) und `wilderness_only` wirkt dann überall.
+- Ohne PlotSquared wirkt `plot_only` nie (kein Plot gefunden); `wilderness_only` wirkt dann überall. Ein installiertes, aber deaktiviertes oder fehlerhaftes PlotSquared sperrt den Magneten.
 - Der Toggle-Status wird direkt im Item (PersistentDataContainer) gespeichert, gilt also pro Item-Stack, nicht global pro Spieler.
-- **Plot-Schutz an der Item-Position:** Mit PlotSquared prüft der Magnet pro Item die Position der Item-Entity (unabhängig von `plot_only`). Auf einem beanspruchten Plot zieht er nur an, wenn der Spieler dort Owner ist (auch bei zusammengeführten Plots) oder – mit `trusted_plots: true` – Trusted. Straßen, unbeanspruchte Plots und Welten ohne Plots sind frei. Ein Plot-Fehler wird als „verweigert“ behandelt.
+- **Plot-Schutz für Spieler, Drop und Zugstrecke:** Unabhängig von `plot_only` müssen Spielerposition, Item-/Orb-Position und jeder auf der direkten Zugstrecke durchquerte Block erlaubt sein. Auf beanspruchten Plots gelten Owner oder Trusted (standardmäßig `trusted_plots: true`, einschließlich PlotSquareds `trust *`). Ein Besucher ohne Zugriff oder ein Denied-Spieler darf dort nichts anziehen; auch von außen werden keine fremden Drops angezogen. Zusammengeführte Plots samt internen Straßen werden als ein Plot aufgelöst. Straßen, unbeanspruchte Plots und Welten ohne Plots bleiben ohne `plot_only` frei. Fehler verweigern den Zug.
+- Bereits explizit gesetztes `trusted_plots: false` bleibt wirksam. Für Trusted-Zugriff diesen Wert auf `true` setzen oder entfernen.
 - Items mit fremdem Item-Owner (Paper `Item#getOwner`) oder unendlicher Pickup-Verzögerung werden nicht angezogen.
 - Der Magnet setzt nur die Velocity; die Aufnahme macht Vanilla (bzw. PlotSquareds `drop-protection`-Flag).
 
@@ -121,3 +122,5 @@ xp_magnet:
 ```
 
 Vollständige Beispiele: [MAGNET_CONFIG_EXAMPLE.yml](../../src/main/resources/examples/MAGNET_CONFIG_EXAMPLE.yml) (`nordlicht_amulett`, `xp_magnet`).
+
+Automatisiert geprüft: Config-Default und explizite Einschränkung, Owner/Trusted/`trust *`, Besucher/Denied, fremder Fundort/Spielerstandort/Zwischenplot, zusammengeführte Plotauflösung und fehlendes/deaktiviertes/fehlerhaftes PlotSquared. Die Tests simulieren Bukkit-/PlotSquared-Abfragen; ein Live-Serverlauf mit dem installierten Schutzstack bleibt separat.

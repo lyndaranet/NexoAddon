@@ -51,6 +51,7 @@ import zone.vao.nexoAddon.items.mechanics.CombatRecoveryMechanic;
 import zone.vao.nexoAddon.items.mechanics.ConfirmedMeleeHits;
 import zone.vao.nexoAddon.items.mechanics.ConsumableMechanic;
 import zone.vao.nexoAddon.items.mechanics.ContainerSortMechanic;
+import zone.vao.nexoAddon.items.mechanics.CraftingProtectionMechanic;
 import zone.vao.nexoAddon.items.mechanics.DamageGuardListener;
 import zone.vao.nexoAddon.items.mechanics.DamageGuardMechanic;
 import zone.vao.nexoAddon.items.mechanics.Dash;
@@ -152,6 +153,7 @@ import zone.vao.nexoAddon.items.mechanics.WitherSkullMechanic;
 public class Mechanics {
 
     private final String id;
+    private CraftingProtectionMechanic craftingProtectionMechanic;
     private Set<String> equipmentSets = Set.of();
     private Repair repair;
     private BigMining bigMining;
@@ -262,6 +264,10 @@ public class Mechanics {
 
     public void setLowHealthTriggerMechanic(LowHealthTriggerMechanic mechanic) {
         this.lowHealthTriggerMechanic = mechanic;
+    }
+
+    public void setCraftingProtectionMechanic(CraftingProtectionMechanic mechanic) {
+        this.craftingProtectionMechanic = mechanic;
     }
 
     public void setReactiveEffectMechanic(ReactiveEffectMechanic mechanic) {

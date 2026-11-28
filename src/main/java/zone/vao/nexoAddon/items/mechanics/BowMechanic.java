@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -275,7 +275,7 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
             Vector direction = eye.getDirection().normalize();
             switch (shot.type()) {
                 case TYPE_FIREBALL -> {
-                    if (!ProtectionLib.canInteract(player, eye)) {
+                    if (!ItemProtection.canInteract(player, eye)) {
                         return false;
                     }
                     Fireball fireball = world.spawn(eye, Fireball.class);
@@ -286,7 +286,7 @@ public record BowMechanic(@Nullable ArrowPassive arrowPassive, @Nullable Special
                 }
                 case TYPE_LIGHTNING -> {
                     Location strike = rayMarch(player, shot.range());
-                    if (!ProtectionLib.canInteract(player, strike)) {
+                    if (!ItemProtection.canInteract(player, strike)) {
                         return false;
                     }
                     world.strikeLightningEffect(strike);

@@ -9,7 +9,7 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockBreakAnimation;
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.HashMap;
 import java.util.Map;
 import org.bukkit.Bukkit;
@@ -113,7 +113,7 @@ public class BlockHardnessHandler implements PacketListener {
 
         if (progress >= hardness) {
           stopBreaking(location, digging);
-          if (EventUtil.callEvent(new BlockBreakEvent(block, player)) && ProtectionLib.canBreak(player, location)) {
+          if (EventUtil.callEvent(new BlockBreakEvent(block, player)) && ItemProtection.canBreak(player, location)) {
             Bukkit.getScheduler().runTask(NexoAddon.getInstance(), () -> {
               if (TemporaryBlocks.isTemporary(block)) return;
               if(Math.random() <= probability)

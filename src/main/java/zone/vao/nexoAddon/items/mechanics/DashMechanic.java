@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import java.util.ArrayList;
 import java.util.List;
@@ -399,7 +399,7 @@ public record DashMechanic(String trigger, String mode, String direction, int co
                 if (entity.getUniqueId().equals(player.getUniqueId())) {
                     continue;
                 }
-                if (!ProtectionLib.canInteract(player, entity.getLocation())) {
+                if (!ItemProtection.canInteract(player, entity.getLocation())) {
                     continue;
                 }
                 if (mechanic.impactDamage() > 0) {

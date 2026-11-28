@@ -3,7 +3,7 @@ package zone.vao.nexoAddon.items.mechanics;
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -209,7 +209,7 @@ public record VeinMiner(int distance, boolean toggleable, boolean sameMaterial, 
         private static boolean isUnbreakableBlock(Player player, Block block) {
             return TemporaryBlocks.isTemporary(block) || block.isLiquid()
                    || BlockUtil.UNBREAKABLE_BLOCKS.contains(block.getType())
-                   || !ProtectionLib.canBreak(player, block.getLocation());
+                   || !ItemProtection.canBreak(player, block.getLocation());
         }
 
         @EventHandler

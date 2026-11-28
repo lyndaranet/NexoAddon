@@ -173,10 +173,8 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
 
         private static void pullItemsToPlayer(Player player, Magnet magnet) {
 
-            if (magnet.plotOnly() && !isAllowedByPlot(player, magnet.trustedPlots())) {
-                return;
-            }
-            if (magnet.wildernessOnly() && isOnAnyPlot(player)) {
+            if (!MagnetPlotAccess.mayUse(player, player.getLocation(),
+                magnet.plotOnly(), magnet.trustedPlots(), magnet.wildernessOnly())) {
                 return;
             }
 
@@ -210,8 +208,9 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
                     continue;
                 }
 
-                // Plot-Schutz an der Position der Entity (nicht des Spielers): fremde Plots bleiben unberührt
-                if (!mayPullFromPlotAt(player, item.getLocation(), magnet.trustedPlots())) {
+                // Entity, Spieler und Zugstrecke prüfen: fremde Plots bleiben unberührt
+                if (!MagnetPlotAccess.mayPull(player, item.getLocation(), player.getLocation(),
+                    magnet.plotOnly(), magnet.trustedPlots(), magnet.wildernessOnly())) {
                     continue;
                 }
 
@@ -247,69 +246,5 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
             }
         }
 
-        /** Darf der Spieler das Item an dieser Position anziehen? Ohne PlotSquared bzw. außerhalb von Plotwelten: ja. */
-        private static boolean mayPullFromPlotAt(Player player, org.bukkit.Location at, boolean allowTrusted) {
-            if (!org.bukkit.Bukkit.getPluginManager().isPluginEnabled("PlotSquared")) {
-                return true;
-            }
-            try {
-                com.plotsquared.core.location.Location psLoc = com.plotsquared.core.location.Location.at(
-                    at.getWorld().getName(), at.getBlockX(), at.getBlockY(), at.getBlockZ());
-                com.plotsquared.core.plot.PlotArea area = com.plotsquared.core.PlotSquared.get()
-                    .getPlotAreaManager().getApplicablePlotArea(psLoc);
-                if (area == null) {
-                    return MagnetPlotRules.mayPull(MagnetPlotRules.Where.NOT_PLOT_WORLD, false, false, allowTrusted);
-                }
-                // getPlot liefert das Basis-Plot (zusammengeführte Plots inkl. zusammengeführter Straßen)
-                com.plotsquared.core.plot.Plot plot = area.getPlot(psLoc);
-                if (plot == null) {
-                    return MagnetPlotRules.mayPull(MagnetPlotRules.Where.ROAD, false, false, allowTrusted);
-                }
-                if (!plot.hasOwner()) {
-                    return MagnetPlotRules.mayPull(MagnetPlotRules.Where.UNCLAIMED, false, false, allowTrusted);
-                }
-                java.util.UUID uuid = player.getUniqueId();
-                return MagnetPlotRules.mayPull(MagnetPlotRules.Where.CLAIMED, plot.isOwner(uuid),
-                    plot.getTrusted().contains(uuid), allowTrusted);
-            } catch (RuntimeException e) {
-                return false; // unklare Plot-Lage: fail closed
-            }
-        }
-
-        // Gibt true zurück wenn der Spieler auf irgendeinem beanspruchten Plot steht.
-        private static boolean isOnAnyPlot(Player player) {
-            if (!org.bukkit.Bukkit.getPluginManager().isPluginEnabled("PlotSquared")) {
-                return false;
-            }
-            org.bukkit.Location bLoc = player.getLocation();
-            com.plotsquared.core.location.Location psLoc = com.plotsquared.core.location.Location.at(
-                bLoc.getWorld().getName(), bLoc.getBlockX(), bLoc.getBlockY(), bLoc.getBlockZ()
-            );
-            com.plotsquared.core.plot.PlotArea area = com.plotsquared.core.PlotSquared.get()
-                .getPlotAreaManager().getApplicablePlotArea(psLoc);
-            if (area == null) return false;
-            return area.getPlotAbs(psLoc) != null;
-        }
-
-        private static boolean isAllowedByPlot(Player player, boolean allowTrusted) {
-            if (!org.bukkit.Bukkit.getPluginManager().isPluginEnabled("PlotSquared")) {
-                return true;
-            }
-            org.bukkit.Location bLoc = player.getLocation();
-            com.plotsquared.core.location.Location psLoc = com.plotsquared.core.location.Location.at(
-                bLoc.getWorld().getName(), bLoc.getBlockX(), bLoc.getBlockY(), bLoc.getBlockZ()
-            );
-            com.plotsquared.core.plot.PlotArea area = com.plotsquared.core.PlotSquared.get()
-                .getPlotAreaManager().getApplicablePlotArea(psLoc);
-            if (area == null) return false;
-
-            com.plotsquared.core.plot.Plot plot = area.getPlotAbs(psLoc);
-            if (plot == null) return false;
-
-            java.util.UUID uuid = player.getUniqueId();
-            if (plot.isOwner(uuid)) return true;
-            if (allowTrusted && plot.getTrusted().contains(uuid)) return true;
-            return false;
-        }
     }
 }

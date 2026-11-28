@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.Set;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -122,7 +122,7 @@ public record WideHoe(int radius, boolean switchable, boolean tillGrass, int dur
                         continue;
                     }
 
-                    if (!ProtectionLib.canBuild(player, target.getLocation())) {
+                    if (!ItemProtection.canBuild(player, target.getLocation())) {
                         continue;
                     }
 

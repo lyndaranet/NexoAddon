@@ -2,7 +2,7 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -93,7 +93,7 @@ public record GlassBreaker(List<Material> glassTypes, List<String> nexoGlassType
             }
 
             // Check if block can be broken with protection
-            if (!ProtectionLib.canBreak(player, block.getLocation())) {
+            if (!ItemProtection.canBreak(player, block.getLocation())) {
                 return;
             }
 

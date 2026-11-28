@@ -160,6 +160,7 @@ public class ItemConfigUtil {
                     NexoAddon.getInstance().getLogger().warning("Invalid equipment_sets of '" + itemId + "': " + e.getMessage());
                 }
                 loadRepairMechanic(itemSection, mechanic);
+                InventoryLoaders.loadCraftingProtectionMechanic(itemSection, mechanic);
                 loadBigMiningMechanic(itemSection, mechanic);
                 loadVeinMinerMechanic(itemSection, mechanic);
                 loadTimberMechanic(itemSection, mechanic);
@@ -869,7 +870,7 @@ public class ItemConfigUtil {
         String activeLore = section.getString("Mechanics.magnet.active_lore", "<green>Magnet: AN");
         String inactiveLore = section.getString("Mechanics.magnet.inactive_lore", "<red>Magnet: AUS");
         boolean plotOnly = section.getBoolean("Mechanics.magnet.plot_only", false);
-        boolean trustedPlots = section.getBoolean("Mechanics.magnet.trusted_plots", false);
+        boolean trustedPlots = section.getBoolean("Mechanics.magnet.trusted_plots", true);
         boolean wildernessOnly = section.getBoolean("Mechanics.magnet.wilderness_only", false);
 
         DropFilter dropFilter;

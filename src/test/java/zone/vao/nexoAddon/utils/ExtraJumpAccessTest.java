@@ -14,10 +14,14 @@ import static org.mockito.Mockito.when;
 
 import com.nexomc.protectionlib.ProtectionCompatibility;
 import java.util.List;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.util.Vector;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,15 +30,22 @@ class ExtraJumpAccessTest {
     private World world;
     private Location from;
     private ProtectionCompatibility<?> provider;
+    private org.mockito.MockedStatic<Bukkit> bukkit;
 
     @BeforeEach void setup() {
+        bukkit = mockStatic(Bukkit.class);
+        bukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
         player = mock(Player.class); world = mock(World.class); when(player.getWorld()).thenReturn(world);
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         from = new Location(world, 1, 64, 2);
         provider = mock(ProtectionCompatibility.class);
+        Plugin plugin = mock(Plugin.class);
+        when(plugin.getName()).thenReturn("WorldGuard");
+        when(provider.getPlugin()).thenReturn(plugin);
         when(provider.canUse(eq(player), any())).thenReturn(true);
         when(provider.canInteract(eq(player), any())).thenReturn(true);
     }
+    @AfterEach void teardown() { bukkit.close(); }
     @Test void sharedProvidersMustAuthorizeStartAndFirstTickDestination() throws Exception {
         try (var query = mockStatic(ProtectionQueries.class)) {
             query.when(ProtectionQueries::providers).thenReturn(List.of(provider));

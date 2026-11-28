@@ -2,7 +2,7 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -153,7 +153,7 @@ public record GrowthMechanic(int cooldownSeconds, int radius, int maxBlocks, dou
             for (Block block : candidates) {
                 if (result.size() >= mechanic.maxBlocks()) break;
                 if (!mechanic.canGrow(block)) continue;
-                if (!ProtectionLib.canBuild(player, block.getLocation())) continue;
+                if (!ItemProtection.canBuild(player, block.getLocation())) continue;
                 result.add(block);
             }
             return result;

@@ -4,7 +4,7 @@ import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.mechanics.MechanicsManager;
 import com.nexomc.nexo.mechanics.farming.harvesting.HarvestingMechanic;
 import com.nexomc.nexo.mechanics.farming.harvesting.HarvestingMechanicFactory;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -77,8 +77,8 @@ public final class NexoHarvestingBreakListener implements Listener {
     private static void report(final Player player, final Block block) {
         if (!CROPS.contains(block.getType()) || !(block.getBlockData() instanceof Ageable crop)
             || crop.getAge() != crop.getMaximumAge()
-            || !ProtectionLib.canBreak(player, block.getLocation())
-            || !ProtectionLib.canBuild(player, block.getLocation())) {
+            || !ItemProtection.canBreak(player, block.getLocation())
+            || !ItemProtection.canBuild(player, block.getLocation())) {
             return;
         }
         Bukkit.getPluginManager().callEvent(new HarvestContext.BreakAttempt(block, player));

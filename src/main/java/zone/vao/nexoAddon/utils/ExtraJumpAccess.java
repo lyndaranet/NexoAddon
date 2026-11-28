@@ -13,12 +13,9 @@ public final class ExtraJumpAccess {
             Location next = from.clone().add(velocity);
             if (!from.getWorld().equals(player.getWorld())
                 || !next.getWorld().isChunkLoaded(next.getBlockX() >> 4, next.getBlockZ() >> 4)) return false;
-            for (var provider : ProtectionQueries.providers()) {
-                if (!provider.canUse(player, from) || !provider.canInteract(player, from)
-                    || !provider.canUse(player, next) || !provider.canInteract(player, next)) return false;
-            }
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            return ItemProtection.canUse(player, from) && ItemProtection.canInteract(player, from)
+                && ItemProtection.canUse(player, next) && ItemProtection.canInteract(player, next);
+        } catch (RuntimeException | LinkageError failure) {
             return false;
         }
     }

@@ -62,15 +62,15 @@ magnet_ring:
 
       # PlotSquared-Integration: Magnet nur auf Plots zulassen
       # Erfordert PlotSquared auf dem Server.
-      # Default: false (Magnet funktioniert überall)
+      # Default: false (außerhalb von Plots frei, beanspruchte Plots nur Owner/Trusted)
       plot_only: false
 
-      # Falls plot_only: true – soll der Magnet auch auf Plots funktionieren,
-      # auf denen der Spieler als Trusted eingetragen ist?
+      # Soll der Magnet auch auf Plots funktionieren, auf denen der Spieler Trusted ist?
+      # Gilt auch ohne plot_only. Spieler, Drop/XP-Orb und Zugstrecke werden geprüft.
       # false = nur auf eigenen Plots (Owner)
       # true  = auf eigenen UND Trusted-Plots
-      # Default: false
-      trusted_plots: false
+      # Default: true
+      trusted_plots: true
 
       # Optional: Drop-Filter. mode: allowlist (nur gelistet) | denylist (alles außer gelistet)
       # items: Vanilla-Materialien (STONE, mc:STONE) und exakte Nexo-IDs (nexo:<id>).

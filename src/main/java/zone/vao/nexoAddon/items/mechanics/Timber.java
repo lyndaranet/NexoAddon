@@ -3,7 +3,7 @@ package zone.vao.nexoAddon.items.mechanics;
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.mechanics.custom_block.CustomBlockMechanic;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -263,7 +263,7 @@ public record Timber(int limit, int maxHeight, boolean toggleable, boolean break
         private static boolean isUnbreakableBlock(Player player, Block block) {
             return TemporaryBlocks.isTemporary(block) || block.isLiquid()
                    || BlockUtil.UNBREAKABLE_BLOCKS.contains(block.getType())
-                   || !ProtectionLib.canBreak(player, block.getLocation());
+                   || !ItemProtection.canBreak(player, block.getLocation());
         }
 
         @EventHandler

@@ -2,7 +2,7 @@ package zone.vao.nexoAddon.items.mechanics;
 
 /**
  * Reine Entscheidungsregel, ob ein Magnet ein Item an einer bestimmten Position anziehen darf (ohne PlotSquared-
- * Abhängigkeit, deshalb ohne Server testbar). Maßgeblich ist immer die Position der Item-Entity, nie die des Spielers.
+ * Abhängigkeit, deshalb ohne Server testbar). Spieler, Entity und Zugstrecke werden jeweils separat geprüft.
  *
  * <ul>
  *   <li>{@link Where#NOT_PLOT_WORLD}, {@link Where#ROAD} und {@link Where#UNCLAIMED}: niemandes Plot, also erlaubt

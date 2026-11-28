@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -130,7 +130,7 @@ public record InfiniteFluidBucket(boolean enabled, int uses, String waterLore, S
                 Block targetBlock = clickedBlock.getRelative(face);
                 if (TemporaryBlocks.isTemporary(targetBlock)) return;
 
-                if (!ProtectionLib.canBuild(player, targetBlock.getLocation())) {
+                if (!ItemProtection.canBuild(player, targetBlock.getLocation())) {
                     event.setCancelled(true);
                     return;
                 }

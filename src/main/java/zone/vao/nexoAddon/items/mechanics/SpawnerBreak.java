@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -38,7 +38,7 @@ public record SpawnerBreak(double probability, boolean dropExperience) {
             String nexoItemId = NexoItems.idFromItem(tool);
 
             Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(nexoItemId);
-            if (mechanics == null || mechanics.getSpawnerBreak() == null || !ProtectionLib.canBreak(player,
+            if (mechanics == null || mechanics.getSpawnerBreak() == null || !ItemProtection.canBreak(player,
                 block.getLocation())) {
                 return;
             }

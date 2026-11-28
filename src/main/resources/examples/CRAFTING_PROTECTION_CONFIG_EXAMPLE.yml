@@ -1,0 +1,16 @@
+# The default global config protects every Nexo item without adding a mechanic.
+# To opt in per item only, set this in NexoAddon/config.yml:
+# crafting_protection:
+#   enabled: true
+#   protect_all_nexo_items: false
+# Nexo's own recipe restrictions still apply independently.
+
+fire_wand:
+  material: BLAZE_ROD
+  itemname: "<gold>Feuerstab"
+  Mechanics:
+    crafting_protection:
+      enabled: true
+
+# In an intended Nexo recipe use nexo_item: fire_wand for this ingredient.
+# minecraft_type: BLAZE_ROD intentionally cannot consume the protected wand.

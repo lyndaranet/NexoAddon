@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
@@ -48,7 +48,7 @@ public final class AutoReplantListener implements Listener {
             public Set<String> memberships(String id) { return ItemMechanics.memberships(id); }
             public boolean owns(Block block) { return PlacementSupport.ownedAndLoaded(block); }
             public boolean vanilla(Block block) { return !TemporaryBlocks.isTemporary(block) && PlacementSupport.vanilla(block); }
-            public boolean mayPlant(Player player, Block block) { return ProtectionLib.canBuild(player, block.getLocation()); }
+            public boolean mayPlant(Player player, Block block) { return ItemProtection.canBuild(player, block.getLocation()); }
             public void event(Event event) { org.bukkit.Bukkit.getPluginManager().callEvent(event); }
         });
     }

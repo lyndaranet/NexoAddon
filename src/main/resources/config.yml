@@ -28,6 +28,11 @@ messages:
     disabled: <red>WideHoe off
 
 debug: false
+crafting_protection:
+  enabled: true
+  # false: protect only items with Mechanics.crafting_protection.enabled: true.
+  # Native Nexo recipe restrictions still apply independently.
+  protect_all_nexo_items: true
 mob_capture:
   # Enable only after all servers share DBM's transactional database and HuskSync inventory sync.
   # Paper only; see docs/mechanics/mob_capture.md before enabling.

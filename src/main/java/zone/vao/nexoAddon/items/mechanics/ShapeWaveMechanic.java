@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -292,7 +292,7 @@ public record ShapeWaveMechanic(String trigger, int cooldownSeconds, String shap
         private static void applyToTarget(Player player, LivingEntity target, Location origin,
             ShapeWaveMechanic m) {
             if (m.damage() > 0) {
-                if (ProtectionLib.canInteract(player, target.getLocation())) {
+                if (ItemProtection.canInteract(player, target.getLocation())) {
                     target.damage(m.damage(), player);
                 }
             }

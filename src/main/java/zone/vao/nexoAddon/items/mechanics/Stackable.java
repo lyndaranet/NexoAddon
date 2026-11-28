@@ -10,7 +10,7 @@ import com.nexomc.nexo.mechanics.furniture.FurnitureMechanic;
 import com.nexomc.nexo.utils.blocksounds.BlockSounds;
 import com.nexomc.nexo.utils.drops.Drop;
 import com.nexomc.nexo.utils.drops.Loot;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -47,7 +47,7 @@ public record Stackable(String next, String group) {
             ) return;
 
             if(!mechanicsStringBlock.getStackable().group().equalsIgnoreCase(mechanicsItem.getStackable().group())
-                    || !ProtectionLib.canBuild(event.getPlayer(), event.getBlock().getLocation())
+                    || !ItemProtection.canBuild(event.getPlayer(), event.getBlock().getLocation())
             ) return;
 
             String nextStage = mechanicsStringBlock.getStackable().next();
@@ -85,7 +85,7 @@ public record Stackable(String next, String group) {
             ) return;
 
             if(!mechanicsFurniture.getStackable().group().equalsIgnoreCase(mechanicsItem.getStackable().group())
-                    || !ProtectionLib.canBuild(event.getPlayer(), event.getBaseEntity().getLocation())
+                    || !ItemProtection.canBuild(event.getPlayer(), event.getBaseEntity().getLocation())
             ) return;
 
             String nextStage = mechanicsFurniture.getStackable().next();

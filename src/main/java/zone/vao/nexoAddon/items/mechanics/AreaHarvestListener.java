@@ -2,7 +2,7 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -58,7 +58,7 @@ public final class AreaHarvestListener implements Listener {
                 return world.isChunkLoaded(x >> 4, z >> 4) && Bukkit.isOwnedByCurrentRegion(world, x >> 4, z >> 4);
             }
             public boolean vanilla(Block block) { return !TemporaryBlocks.isTemporary(block) && !NexoBlocks.isCustomBlock(block); }
-            public boolean mayBreak(Player player, Block block) { return ProtectionLib.canBreak(player, block.getLocation()); }
+            public boolean mayBreak(Player player, Block block) { return ItemProtection.canBreak(player, block.getLocation()); }
             public Telekinesis telekinesis(ItemStack tool) { String id = itemId(tool); var m = id == null ? null : source(id); return m == null ? null : m.getTelekinesis(); }
             public void event(Event event) { Bukkit.getPluginManager().callEvent(event); }
             public long now() { return System.currentTimeMillis(); }

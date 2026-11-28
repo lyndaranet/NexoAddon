@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.List;
 import java.util.UUID;
 import org.bukkit.Location;
@@ -55,7 +55,7 @@ public record OnHitMechanic(List<OnHitEffect> effects, int cooldownSeconds, @Nul
             }
 
             // Respect region protection — if the player can't interact here, deal damage but no effects
-            if (!ProtectionLib.canInteract(player, target.getLocation())) {
+            if (!ItemProtection.canInteract(player, target.getLocation())) {
                 return;
             }
 

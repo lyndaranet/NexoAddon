@@ -1,7 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -181,7 +181,7 @@ public record BigMining(int radius, int depth, boolean switchable, List<Material
         private static boolean isUnbreakableBlock(Player player, Block block) {
             return TemporaryBlocks.isTemporary(block) || block.isLiquid()
                    || BlockUtil.UNBREAKABLE_BLOCKS.contains(block.getType())
-                   || !ProtectionLib.canBreak(player, block.getLocation());
+                   || !ItemProtection.canBreak(player, block.getLocation());
         }
 
         private final static NamespacedKey key = new NamespacedKey(NexoAddon.getInstance(), "bigMiningSwitchable");

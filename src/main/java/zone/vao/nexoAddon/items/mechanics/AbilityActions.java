@@ -1,6 +1,6 @@
 package zone.vao.nexoAddon.items.mechanics;
 
-import com.nexomc.protectionlib.ProtectionLib;
+import zone.vao.nexoAddon.utils.ItemProtection;
 import java.util.List;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -79,7 +79,7 @@ final class AbilityActions {
         }
         if (shooter == null) {
             entity.damage(amount);
-        } else if (ProtectionLib.canInteract(shooter, entity.getLocation())) {
+        } else if (ItemProtection.canInteract(shooter, entity.getLocation())) {
             entity.damage(amount, shooter);
         }
     }
