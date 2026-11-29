@@ -95,6 +95,7 @@ public class BlockHardnessHandler implements PacketListener {
             public void run() {
                 // Plot-/Schutzabfragen laufen im Server-Task, nicht im PacketEvents-Netty-Callback.
                 if (!block.getType().equals(Material.BEDROCK) || !ItemProtection.isPlotWorld(location)
+                    || !bedrockBreak.worlds().isAllowedFor(player) || !bedrockBreak.worlds().isAllowedAt(player, location)
                     || !ItemProtection.canBreak(player, location)) {
                     stopBreaking(location, digging);
                     return;
@@ -113,7 +114,9 @@ public class BlockHardnessHandler implements PacketListener {
           stopBreaking(location, digging);
           if (EventUtil.callEvent(new BlockBreakEvent(block, player)) && ItemProtection.canBreak(player, location)) {
             Bukkit.getScheduler().runTask(NexoAddon.getInstance(), () -> {
-              if (TemporaryBlocks.isTemporary(block)) return;
+              if (TemporaryBlocks.isTemporary(block) || !bedrockBreak.worlds().isAllowedFor(player)
+                  || !bedrockBreak.worlds().isAllowedAt(player, location)
+                  || !ItemProtection.isPlotWorld(location) || !ItemProtection.canBreak(player, location)) return;
               if(Math.random() <= probability)
                 block.getWorld().dropItemNaturally(location, new ItemStack(Material.BEDROCK));
               block.breakNaturally();

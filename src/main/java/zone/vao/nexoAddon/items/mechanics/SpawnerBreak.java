@@ -20,7 +20,11 @@ import org.bukkit.persistence.PersistentDataType;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 
-public record SpawnerBreak(double probability, boolean dropExperience) {
+public record SpawnerBreak(double probability, boolean dropExperience, WorldFilter worlds) {
+
+    public SpawnerBreak(final double probability, final boolean dropExperience) {
+        this(probability, dropExperience, WorldFilter.NONE);
+    }
 
     public static class SpawnerBreakListener implements Listener {
 
@@ -45,7 +49,9 @@ public record SpawnerBreak(double probability, boolean dropExperience) {
                 return;
             }
 
-            if (!ItemProtection.isPlotWorld(block.getLocation())) {
+            if (!mechanics.getSpawnerBreak().worlds().isAllowedFor(player)
+                || !mechanics.getSpawnerBreak().worlds().isAllowedAt(player, block.getLocation())
+                || !ItemProtection.isPlotWorld(block.getLocation())) {
                 return;
             }
 

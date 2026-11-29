@@ -1,0 +1,14 @@
+# Geprüfte Absicht pro Item; die Testfälle laden die echten YAML-Dateien aus dem Nexo-Checkout.
+items:
+  duengerbeutel: {file: sets/crate_filler.yml, mechanic: growth, policy: outside_farm}
+  wachstumskugel: {file: sets/crate_filler.yml, mechanic: growth, policy: outside_farm}
+  erzpendel: {file: sets/crate_filler.yml, mechanic: block_locator, policy: farm_only}
+  jubi_jade_magnet_talisman: {file: sets/jubi_update.yml, mechanic: magnet, policy: farm_only}
+  bp_talisman_magnet: {file: sets/glut_set.yml, mechanic: magnet, policy: citybuild_plots}
+  jubi_jade_spawner_pickaxe: {file: sets/jubi_update.yml, mechanic: spawnerbreak, policy: citybuild_plots}
+  jubi_jade_hammer: {file: sets/jade_set.yml, mechanic: bedrockbreak, policy: citybuild_plots}
+  tauwetter_stab: {file: weihnachten/2026/staebe_waffen.yml, mechanic: block_transform, policy: citybuild_plots}
+  frost_stab: {file: weihnachten/2026/staebe_waffen.yml, mechanic: block_transform, policy: citybuild_plots}
+  test_magnet_plot: {file: tests/02_inventar_abbau.yml, mechanic: magnet, policy: citybuild_owner}
+  test_magnet_trusted: {file: tests/02_inventar_abbau.yml, mechanic: magnet, policy: citybuild_plots}
+  test_inf_rakete_welt: {file: tests/05_infinite.yml, mechanic: infinite, policy: deny_event_citybuild}

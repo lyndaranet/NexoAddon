@@ -413,7 +413,8 @@ public class ItemConfigUtil {
             boolean disableOnFirstLayer = section.getBoolean("Mechanics.bedrockbreak.disable_on_first_layer", true);
             String soundRaw = section.getString("Mechanics.bedrockbreak.sound", "block.stone.break");
             Sound sound = Registry.SOUNDS.get(soundRaw.contains(":") ? NamespacedKey.fromString(soundRaw) : NamespacedKey.minecraft(soundRaw));
-            mechanic.setBedrockBreak(hardness, probability, durabilityCost, disableOnFirstLayer, sound);
+            mechanic.setBedrockBreak(hardness, probability, durabilityCost, disableOnFirstLayer, sound,
+                loadPlotToolWorlds(section, "Mechanics.bedrockbreak"));
         }
     }
 
@@ -430,7 +431,19 @@ public class ItemConfigUtil {
         if (section.contains("Mechanics.spawnerbreak.probability")) {
             double probability = section.getDouble("Mechanics.spawnerbreak.probability");
             boolean dropExperience = section.getBoolean("Mechanics.spawnerbreak.dropExperience", false);
-            mechanic.setSpawnerBreak(probability, dropExperience);
+            mechanic.setSpawnerBreak(probability, dropExperience,
+                loadPlotToolWorlds(section, "Mechanics.spawnerbreak"));
+        }
+    }
+
+    /** Ungültige Filter sperren nur das betreffende Werkzeug, statt den restlichen Item-Ladevorgang abzubrechen. */
+    private static WorldFilter loadPlotToolWorlds(final ConfigurationSection section, final String path) {
+        try {
+            return WorldFilter.fromSection(section.getConfigurationSection(path));
+        } catch (IllegalArgumentException failure) {
+            NexoAddon.getInstance().getLogger().warning(section.getCurrentPath() + "." + path + ": "
+                + failure.getMessage() + " - world filter blocks this mechanic");
+            return WorldFilter.BLOCKED;
         }
     }
 

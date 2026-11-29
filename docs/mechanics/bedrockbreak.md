@@ -28,6 +28,7 @@ Beginnt ein Spieler mit einem BedrockBreak-Werkzeug in einem PlotSquared-Gebiet 
 | `Mechanics.bedrockbreak.durability_cost` | `int` | `1` | Haltbarkeitsverlust des Werkzeugs pro abgebautem Bedrock-Block |
 | `Mechanics.bedrockbreak.disable_on_first_layer` | `bool` | `true` | Ob die Mechanic auf der untersten Weltebene (Bedrock-Boden) deaktiviert ist |
 | `Mechanics.bedrockbreak.sound` | `String` | `block.stone.break` | Sound-Key, wird geladen, aber im aktuellen Listener nicht abgespielt |
+| `Mechanics.bedrockbreak.worlds` | Abschnitt | `{}` | Gemeinsamer Welt-/Serverfilter (`allow`, `deny`, optional `allow_everywhere`), siehe [Weltfilter](../world_filters.md) |
 
 ## Beispiel
 
@@ -44,7 +45,8 @@ bedrock_bohrer:
 
 ## Hinweise & Besonderheiten
 
-- Funktioniert nur in einem tatsächlichen PlotSquared-Gebiet an der Blockposition, unabhängig vom Weltordnernamen. Owner-/Trusted-Rechte bzw. native Adminrechte werden zusätzlich geprüft.
+- Funktioniert nur in einem tatsächlichen PlotSquared-Gebiet an der Blockposition, unabhängig vom Weltordnernamen. Der Item-Weltfilter und auf Citybuild standardmäßig Owner/Trusted werden für Spieler und Ziel zusätzlich geprüft; native Baurechte bleiben erforderlich.
+- `worlds.allow: [citybuild, citybuild-dev]` bindet das Werkzeug ausdrücklich an diese Server. Ungültige Filter sperren die Mechanic. Der Timer und der verzögerte finale Abbau prüfen Welt und Rechte erneut; `allow_everywhere` hebt die feste Plotgebietsbindung nicht auf.
 - Der Abbaufortschritt wird über abgefangene Digging-Pakete (PacketEvents) simuliert, nicht über den Standard-Vanilla-Abbaumechanismus – die client-seitige Break-Animation wird manuell nachgebildet.
 - Funktioniert nur im Creative-Modus nicht (Spieler im Creative-Modus werden ignoriert).
 - Respektiert Schutz-Plugins über `ProtectionLib` beim finalen Abbau.

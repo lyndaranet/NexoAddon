@@ -87,8 +87,13 @@ Diese Werte werden lokal in `server.yml` eingetragen, nicht aus Verzeichnissen, 
 - Düngerbeutel und Wachstumskugel: `worlds.deny: ['@farmwelt']`.
 - Erzpendel: `worlds.allow: ['@farmwelt']`.
 - Nordlicht-Amulett: keine zusätzliche Weltbeschränkung beworben oder konfiguriert; dessen XP-Magnet bleibt weltweit unter Beachtung des Plotzugriffs nutzbar. Auch hier gilt auf Citybuild standardmäßig nur eigenes/getrustetes Plot.
+- Jade-Spawner-Spitzhacke und Jade-Hammer: `worlds.allow: [citybuild, citybuild-dev]`, zusätzlich zur festen Plotgebietsbindung im Code. Beide Mechanics werten jetzt denselben Welt-/Serverfilter aus; Spieler und Ziel benötigen den Citybuild-Plotzugriff.
+- Tauwetter- und Frost-Stab: `worlds.allow: [citybuild, citybuild-dev]`. Die Beschreibung nennt eigene/getrustete Plots und stimmt damit mit der gemeinsamen Regel überein.
+- Plot-Testmagnete: ausdrücklich Citybuild zugeordnet, die Owner-only-/Trusted-Unterscheidung bleibt absichtlich zum Testen bestehen. Die Weltfilter-Testrakete sperrt `event` sowie `citybuild` und `citybuild-dev`.
 
 BedrockBreak und SpawnerBreak erkennen ein PlotSquared-Gebiet jetzt über dessen tatsächliche Abfrage an der Blockposition, unabhängig von einem festen Namen `Plots`. Die Änderungsrechte bleiben zusätzlich erforderlich.
+
+Der vollständige Bestandsabgleich mit Prüfumfang und Zuordnungstabelle steht in [Item-Weltbindungen](verification/item-world-bindings-2026-11-29.md). Der optionale Integrationstest `ItemWorldBindingsAuditTest` liest die echten Item-YAMLs aus dem benachbarten Checkout. Bei abweichendem Pfad mit `-Dnexo.items.root=<Pfad zum items-Verzeichnis>` ausführen. Ohne Checkout werden nur diese beiden Bestandsprüfungen übersprungen; der Test ungültiger Werkzeugfilter bleibt aktiv.
 
 ## Prüfung und Grenzen
 

@@ -342,6 +342,11 @@ public class Mechanics {
         this.bedrockBreak = new BedrockBreak(hardness, probability, durabilityCost, disableOnFirstLayer, sound);
     }
 
+    public void setBedrockBreak(int hardness, double probability, int durabilityCost, boolean disableOnFirstLayer,
+                                Sound sound, WorldFilter worlds) {
+        this.bedrockBreak = new BedrockBreak(hardness, probability, durabilityCost, disableOnFirstLayer, sound, worlds);
+    }
+
     public void setAura(Particle particle, String type, String formula) {
         this.aura = new Aura(particle, type, formula);
     }
@@ -352,6 +357,10 @@ public class Mechanics {
 
     public void setSpawnerBreak(double probability, boolean dropExperience) {
         this.spawnerBreak = new SpawnerBreak(probability, dropExperience);
+    }
+
+    public void setSpawnerBreak(double probability, boolean dropExperience, WorldFilter worlds) {
+        this.spawnerBreak = new SpawnerBreak(probability, dropExperience, worlds);
     }
 
     public void setDropExperience(double experience) {

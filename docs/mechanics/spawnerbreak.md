@@ -25,6 +25,7 @@ Baut ein Spieler in einem PlotSquared-Gebiet mit einem SpawnerBreak-Werkzeug ein
 |---|---|---|---|
 | `Mechanics.spawnerbreak.probability` | `double` | – | **(Pflicht, aktiviert die Mechanic)** Wahrscheinlichkeit (0.0–1.0), dass beim Abbau ein Spawner-Item gedroppt wird |
 | `Mechanics.spawnerbreak.dropExperience` | `bool` | `false` | Ob beim Abbau die reguläre Spawner-Erfahrung droppt |
+| `Mechanics.spawnerbreak.worlds` | Abschnitt | `{}` | Gemeinsamer Welt-/Serverfilter (`allow`, `deny`, optional `allow_everywhere`), siehe [Weltfilter](../world_filters.md) |
 
 ## Beispiel
 
@@ -39,7 +40,8 @@ spawner_greifer:
 
 ## Hinweise & Besonderheiten
 
-- Funktioniert nur in einem tatsächlichen PlotSquared-Gebiet an der Blockposition, unabhängig vom Weltordnernamen. Owner-/Trusted-Rechte bzw. native Adminrechte werden zusätzlich geprüft.
+- Funktioniert nur in einem tatsächlichen PlotSquared-Gebiet an der Blockposition, unabhängig vom Weltordnernamen. Der Item-Weltfilter und auf Citybuild standardmäßig Owner/Trusted werden für Spieler und Ziel zusätzlich geprüft; native Baurechte bleiben erforderlich.
+- `worlds.allow: [citybuild, citybuild-dev]` bindet das Werkzeug ausdrücklich an diese Server. Ungültige Filter sperren die Mechanic; `allow_everywhere` hebt die feste Plotgebietsbindung nicht auf.
 - Respektiert die tatsächlichen PlotSquared-Rechte und weitere Schutz-Plugins über `ItemProtection` beim Abbau; bereits abgebrochene Abbauten werden ignoriert.
 - Der Mob-Typ des Spawners wird im Item-Namen ("`<EntityType>` Spawner") und in den PersistentData gespeichert; ein unbekannter/fehlender Mob-Typ fällt auf `PIG` zurück.
 - Beim Wiederplatzieren wird der gespeicherte Mob-Typ automatisch auf den neuen Spawner übertragen, unabhängig davon, welches Item konkret die Mechanic ausgelöst hat.
