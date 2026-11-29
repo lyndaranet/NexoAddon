@@ -148,6 +148,7 @@ import zone.vao.nexoAddon.items.mechanics.Unstackable;
 import zone.vao.nexoAddon.items.mechanics.VeinMiner;
 import zone.vao.nexoAddon.items.mechanics.WideHoe;
 import zone.vao.nexoAddon.items.mechanics.WitherSkullMechanic;
+import zone.vao.nexoAddon.items.mechanics.WorldFilter;
 
 @Getter
 public class Mechanics {
@@ -474,9 +475,18 @@ public class Mechanics {
         String particleType, int particleAmount, String soundType, float soundVolume, float soundPitch,
         String activeLore, String inactiveLore, boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
         DropFilter dropFilter, boolean items, boolean experience) {
+        setMagnet(enabled, radius, pullSpeed, particleType, particleAmount, soundType, soundVolume, soundPitch,
+            activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly, dropFilter, items, experience,
+            WorldFilter.NONE);
+    }
+
+    public void setMagnet(boolean enabled, int radius, double pullSpeed,
+        String particleType, int particleAmount, String soundType, float soundVolume, float soundPitch,
+        String activeLore, String inactiveLore, boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
+        DropFilter dropFilter, boolean items, boolean experience, WorldFilter worlds) {
         this.magnet = new Magnet(enabled, radius, pullSpeed, particleType, particleAmount,
             soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly,
-            dropFilter, items, experience);
+            dropFilter, items, experience, worlds);
     }
 
     public void setGrapplingHook(boolean enabled, int maxDistance, double pullSpeed, int cooldown,

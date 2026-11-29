@@ -75,7 +75,7 @@ public record EffectResistanceMechanic(String slot, Map<PotionEffectType, Resist
                 } catch (IllegalArgumentException error) { throw invalid("ignore_causes", "unknown event cause: " + value); }
             }
             IncomingDamageConfig.validateLimits(section);
-            keys(section, "worlds", Set.of("allow", "deny"));
+            keys(section, "worlds", Set.of("allow", "deny", "allow_everywhere"));
             keys(section, "requires", Set.of("job", "min_level", "min_prestige", "message"));
             if (section.contains("conditions") && !section.isConfigurationSection("conditions")) throw invalid("conditions", "must be a section");
             keys(section, "conditions", Set.of("sets"));

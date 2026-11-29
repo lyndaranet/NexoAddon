@@ -61,6 +61,7 @@ import zone.vao.nexoAddon.utils.ItemConfigUtil;
 import zone.vao.nexoAddon.utils.PopulatorsConfigUtil;
 import zone.vao.nexoAddon.utils.RecipesUtil;
 import zone.vao.nexoAddon.utils.SkullUtil;
+import zone.vao.nexoAddon.utils.config.ServerSettings;
 import zone.vao.nexoAddon.utils.handlers.BlockHardnessHandler;
 import zone.vao.nexoAddon.utils.handlers.ParticleEffectManager;
 import zone.vao.nexoAddon.utils.handlers.RecipeManager;
@@ -81,6 +82,7 @@ public final class NexoAddon extends JavaPlugin {
     private Map<String, ItemStack> skulls = new HashMap<>();
     public Map<UUID, BossBarUtil> bossBars = new HashMap<>();
     public FileConfiguration globalConfig;
+    private volatile ServerSettings serverSettings = ServerSettings.UNCONFIGURED;
     public PopulatorsConfigUtil populatorsConfig;
     public List<Ore> ores = new ArrayList<>();
     public final OrePopulator orePopulator = new OrePopulator();
@@ -163,6 +165,7 @@ public final class NexoAddon extends JavaPlugin {
         saveDefaultConfig();
         globalConfig = getConfig();
         isDebug = globalConfig.getBoolean("debug", false);
+        loadServerSettings();
         foliaLib = new FoliaLib(this);
         initializeCommandManager();
         if (Bukkit.getPluginManager().getPlugin("MythicMobs") != null &&
@@ -232,6 +235,7 @@ public final class NexoAddon extends JavaPlugin {
         reloadConfig();
         globalConfig = getConfig();
         isDebug = globalConfig.getBoolean("debug", false);
+        loadServerSettings();
         foliaLib.getScheduler().runNextTick(init -> {
             clearPopulators();
             initializePopulators();
@@ -254,6 +258,18 @@ public final class NexoAddon extends JavaPlugin {
                 }
             }
         }, 10L);
+    }
+
+    private void loadServerSettings() {
+        serverSettings = ServerSettings.UNCONFIGURED;
+        try {
+            final File file = new File(getDataFolder(), "server.yml");
+            if (!file.exists()) saveResource("server.yml", false);
+            serverSettings = ServerSettings.load(file, getLogger());
+        } catch (RuntimeException failure) {
+            getLogger().warning("Cannot initialize NexoAddon/server.yml: " + failure.getMessage()
+                + " - server-bound world groups remain blocked.");
+        }
     }
 
     private void initializeCommandManager() {

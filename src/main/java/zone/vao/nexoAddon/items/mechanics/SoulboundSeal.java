@@ -46,7 +46,7 @@ public final class SoulboundSeal implements SealType, Listener {
             ItemStack drop = drops.next();
             if (SealData.charges(drop, ID) <= 0) continue;
             ItemSealMechanic rules = SealData.rules(SealData.source(drop, ID), ID);
-            if (rules != null && !rules.limits().isAllowed(player.getWorld())) continue;
+            if (rules != null && !rules.limits().isAllowedFor(player)) continue;
             ItemStack copy = drop.clone();
             SealData.consume(copy, ID);
             kept.add(copy);

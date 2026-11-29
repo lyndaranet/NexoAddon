@@ -28,6 +28,19 @@ messages:
     disabled: <red>WideHoe off
 
 debug: false
+# The local identity is configured exclusively in server.yml (server_name).
+# Selectors such as worlds.allow: ['@farmwelt'] check that identity AND the world.
+# An ordinary world name (for example 'world') still matches that exact name only.
+# worlds.allow: [citybuild, citybuild-dev] directly matches those server_name values.
+# Citybuild automatically requires owned/trusted plots; optional exception per mechanic:
+# worlds.allow_everywhere: true. No additional local protection setting is needed.
+world_groups:
+  farmwelt:
+    servers: [farming, farming-dev, customfarmwelt-dev]
+    worlds: [world, world_nether, world_the_end, customfarm]
+  plotwelt:
+    servers: [citybuild, citybuild-dev]
+    worlds: [plotworld, plots]
 crafting_protection:
   enabled: true
   # false: protect only items with Mechanics.crafting_protection.enabled: true.

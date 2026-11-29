@@ -37,7 +37,10 @@ Ein serverweiter Task läuft alle 2 Ticks über alle Onlinespieler und sucht in 
 | `Mechanics.magnet.inactive_lore` | `String` | `"<red>Magnet: AUS"` | Lore-Zeile im inaktiven Zustand (MiniMessage) |
 | `Mechanics.magnet.plot_only` | `bool` | `false` | Spieler und Drops müssen auf eigenen oder erlaubten Trusted-Plots liegen |
 | `Mechanics.magnet.trusted_plots` | `bool` | `true` | Zusätzlich Plots zulassen, auf denen der Spieler Trusted ist, auch ohne `plot_only`; `false` beschränkt beanspruchte Plots auf den Owner |
-| `Mechanics.magnet.wilderness_only` | `bool` | `false` | Magnet wirkt nur außerhalb von PlotSquared-Plots |
+| `Mechanics.magnet.wilderness_only` | `bool` | `false` | Magnet wirkt nur außerhalb von PlotSquared-Gebieten; Straßen und unbeanspruchte Plots sind ebenfalls gesperrt |
+| `Mechanics.magnet.worlds.allow` | `String[]` | `[]` | Erlaubte Weltnamen oder explizite Gruppen wie `'@farmwelt'`; leer bedeutet keine Allowlist |
+| `Mechanics.magnet.worlds.deny` | `String[]` | `[]` | Gesperrte Weltnamen oder Gruppen; Deny hat Vorrang |
+| `Mechanics.magnet.worlds.allow_everywhere` | `bool` | `false` | Ausdrückliche Ausnahme vom Owner-/Trusted-Schutz; Server-/Weltfilter bleiben wirksam |
 
 
 ## Drop-Filter (`drop_filter`, optional)
@@ -84,12 +87,14 @@ magnet_ring:
 
 ## Hinweise & Besonderheiten
 
-- Pro Spieler wird nur ein aktiver Magnet berücksichtigt (das erste passende, aktive Item im Inventar) – mehrere gleichzeitig getragene Magnet-Items stapeln sich nicht.
+- Pro Spieler wird nur der erste eingeschaltete Magnet berücksichtigt, der in der aktuellen Welt und am aktuellen Standort erlaubt ist. Ein gesperrter Jade-Ring blockiert beispielsweise keinen erlaubten Glutpakt-Ring dahinter im Inventar. Mehrere Magnete stapeln sich nicht.
 - Der Task läuft alle 2 Ticks über alle Onlinespieler; ein sehr großer `radius` auf vielen gleichzeitig aktiven Magneten kann Performance kosten.
 - Ohne PlotSquared wirkt `plot_only` nie (kein Plot gefunden); `wilderness_only` wirkt dann überall. Ein installiertes, aber deaktiviertes oder fehlerhaftes PlotSquared sperrt den Magneten.
 - Der Toggle-Status wird direkt im Item (PersistentDataContainer) gespeichert, gilt also pro Item-Stack, nicht global pro Spieler.
-- **Plot-Schutz für Spieler, Drop und Zugstrecke:** Unabhängig von `plot_only` müssen Spielerposition, Item-/Orb-Position und jeder auf der direkten Zugstrecke durchquerte Block erlaubt sein. Auf beanspruchten Plots gelten Owner oder Trusted (standardmäßig `trusted_plots: true`, einschließlich PlotSquareds `trust *`). Ein Besucher ohne Zugriff oder ein Denied-Spieler darf dort nichts anziehen; auch von außen werden keine fremden Drops angezogen. Zusammengeführte Plots samt internen Straßen werden als ein Plot aufgelöst. Straßen, unbeanspruchte Plots und Welten ohne Plots bleiben ohne `plot_only` frei. Fehler verweigern den Zug.
+- **Plot-Schutz für Spieler, Drop und Zugstrecke:** Unabhängig von `plot_only` müssen Spielerposition, Item-/Orb-Position und jeder auf der direkten Zugstrecke durchquerte Block erlaubt sein. Auf beanspruchten Plots gelten Owner oder Trusted (standardmäßig `trusted_plots: true`, einschließlich PlotSquareds `trust *`). Ein Besucher ohne Zugriff oder ein Denied-Spieler darf dort nichts anziehen; auch von außen werden keine fremden Drops angezogen. Zusammengeführte Plots samt internen Straßen werden als ein Plot aufgelöst. Bei `server_name: citybuild` oder `citybuild-*` sind automatisch auch Straßen, unbeanspruchte Plots und Bereiche ohne Plot gesperrt; es ist kein `plot_only` nötig. Auf anderen Servern bleiben diese Bereiche ohne `plot_only` frei. Fehler verweigern den Zug.
+- **Ausnahme:** `worlds.allow_everywhere: true` lässt den Magneten auch auf fremden Plots und Straßen wirken. `worlds.allow`/`deny`, explizite Bereichsoptionen, Drop-Owner und Pickup-Verzögerung gelten weiterhin.
 - Bereits explizit gesetztes `trusted_plots: false` bleibt wirksam. Für Trusted-Zugriff diesen Wert auf `true` setzen oder entfernen.
+- Weltfilter und Plotfilter gelten gemeinsam. Besitzer-/Trusted-Rechte schalten keine gesperrte Welt frei. Fehlerhafte Weltfilter, ungültige Plot-Booleans oder gleichzeitig aktiviertes `plot_only` und `wilderness_only` laden den Magneten nicht. Weltwechsel werden bei jedem Durchlauf neu geprüft.
 - Items mit fremdem Item-Owner (Paper `Item#getOwner`) oder unendlicher Pickup-Verzögerung werden nicht angezogen.
 - Der Magnet setzt nur die Velocity; die Aufnahme macht Vanilla (bzw. PlotSquareds `drop-protection`-Flag).
 
@@ -122,5 +127,22 @@ xp_magnet:
 ```
 
 Vollständige Beispiele: [MAGNET_CONFIG_EXAMPLE.yml](../../src/main/resources/examples/MAGNET_CONFIG_EXAMPLE.yml) (`nordlicht_amulett`, `xp_magnet`).
+
+## Jade und Glutpakt
+
+Die Gruppe `'@farmwelt'` prüft den lokalen `server_name` aus **`NexoAddon/server.yml`** und den Weltordnernamen gemeinsam. So ist `world` bei `server_name: farming` für Jade erlaubt, bei `server_name: lobby` dagegen gesperrt. Glutpakt gibt direkt die Server `citybuild` und `citybuild-dev` frei und erhält die allgemeine Owner-/Trusted-Regel automatisch. Es braucht keine eigenen Plot-Schalter. Ohne gültige lokale Serverkennung bleiben diese Serverfreigaben gesperrt. Installierte Plugins und ein Eintrag in der allgemeinen `config.yml` bestimmen keine Serverkennung. Details: [Weltfilter](../world_filters.md).
+
+```yaml
+# jubi_jade_magnet_talisman.Mechanics.magnet
+wilderness_only: true
+worlds:
+  allow: ['@farmwelt']
+
+# bp_talisman_magnet.Mechanics.magnet
+worlds:
+  allow: [citybuild, citybuild-dev]
+```
+
+Eine reine Lore-Beschreibung begrenzt keine Mechanic. Diese Einschränkungen müssen in den Item-Configs stehen.
 
 Automatisiert geprüft: Config-Default und explizite Einschränkung, Owner/Trusted/`trust *`, Besucher/Denied, fremder Fundort/Spielerstandort/Zwischenplot, zusammengeführte Plotauflösung und fehlendes/deaktiviertes/fehlerhaftes PlotSquared. Die Tests simulieren Bukkit-/PlotSquared-Abfragen; ein Live-Serverlauf mit dem installierten Schutzstack bleibt separat.

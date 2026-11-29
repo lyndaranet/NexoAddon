@@ -47,6 +47,7 @@ import zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic;
 import zone.vao.nexoAddon.items.mechanics.ProjectileMechanic;
 import zone.vao.nexoAddon.items.mechanics.ShapeWaveMechanic;
 import zone.vao.nexoAddon.items.mechanics.TeleportMechanic;
+import zone.vao.nexoAddon.items.mechanics.WorldFilter;
 import zone.vao.nexoAddon.utils.config.BlockLoaders;
 import zone.vao.nexoAddon.utils.config.CombatLoaders;
 import zone.vao.nexoAddon.utils.config.EquipmentSetConfig;
@@ -874,7 +875,19 @@ public class ItemConfigUtil {
         boolean wildernessOnly = section.getBoolean("Mechanics.magnet.wilderness_only", false);
 
         DropFilter dropFilter;
+        final WorldFilter worlds;
         try {
+            for (final String key : List.of("plot_only", "trusted_plots", "wilderness_only")) {
+                final Object value = section.get("Mechanics.magnet." + key);
+                if (value != null && !(value instanceof Boolean)) {
+                    throw new IllegalArgumentException(key + ": expected true or false");
+                }
+            }
+            if (plotOnly && wildernessOnly) {
+                throw new IllegalArgumentException("plot_only and wilderness_only cannot both be true");
+            }
+            worlds = WorldFilter.fromSection(
+                section.getConfigurationSection("Mechanics.magnet"));
             dropFilter = parseDropFilter(section, "Mechanics.magnet.drop_filter");
         } catch (IllegalArgumentException e) {
             NexoAddon.getInstance().getLogger().warning("magnet of '" + section.getName() + "': " + e.getMessage()
@@ -897,7 +910,7 @@ public class ItemConfigUtil {
 
         mechanic.setMagnet(enabled, radius, pullSpeed, particleType, particleAmount,
             soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly,
-            dropFilter, items, experience);
+            dropFilter, items, experience, worlds);
     }
 
     private static void loadGrapplingHookMechanic(ConfigurationSection section, Mechanics mechanic) {

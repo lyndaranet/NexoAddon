@@ -1,0 +1,17 @@
+jubi_jade_magnet_talisman:
+  Mechanics:
+    magnet:
+      enabled: true
+      wilderness_only: true
+      worlds:
+        allow: ['@farmwelt']
+      radius: 8
+      pull_speed: 0.4
+bp_talisman_magnet:
+  Mechanics:
+    magnet:
+      enabled: true
+      worlds:
+        allow: [citybuild, citybuild-dev]
+      radius: 10
+      pull_speed: 0.5

@@ -133,4 +133,19 @@ class ItemProtectionTest {
             assertAll(false);
         }
     }
+
+    @Test void plotWorldDetectionUsesNativeAreaInsteadOfLiteralWorldName() {
+        setupPlot();
+        try (var bukkit = mockStatic(Bukkit.class);
+             var util = mockStatic(com.plotsquared.core.location.Location.class)) {
+            bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
+            util.when(() -> com.plotsquared.core.location.Location.at("plots", 0, 64, 0)).thenReturn(location);
+            assertTrue(ItemProtection.isPlotWorld(at));
+            when(location.getPlotArea()).thenReturn(null);
+            assertFalse(ItemProtection.isPlotWorld(at));
+            when(location.getPlotArea()).thenReturn(area);
+            when(plugins.getPlugin("PlotSquared")).thenReturn(mock(Plugin.class));
+            assertFalse(ItemProtection.isPlotWorld(at));
+        }
+    }
 }

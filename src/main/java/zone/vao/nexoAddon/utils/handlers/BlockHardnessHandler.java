@@ -84,10 +84,6 @@ public class BlockHardnessHandler implements PacketListener {
             return;
         }
 
-        if (!player.getWorld().getName().equalsIgnoreCase("Plots")) {
-            return;
-        }
-
     int hardness = bedrockBreak.hardness();
     double probability = bedrockBreak.probability();
 
@@ -97,7 +93,9 @@ public class BlockHardnessHandler implements PacketListener {
 
             @Override
             public void run() {
-                if (!block.getType().equals(Material.BEDROCK)) {
+                // Plot-/Schutzabfragen laufen im Server-Task, nicht im PacketEvents-Netty-Callback.
+                if (!block.getType().equals(Material.BEDROCK) || !ItemProtection.isPlotWorld(location)
+                    || !ItemProtection.canBreak(player, location)) {
                     stopBreaking(location, digging);
                     return;
                 }

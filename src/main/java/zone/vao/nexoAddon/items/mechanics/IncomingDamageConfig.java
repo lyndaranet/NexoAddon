@@ -121,6 +121,11 @@ public final class IncomingDamageConfig {
             if (section.contains("requires.min_prestige")) integer(section.get("requires.min_prestige"), "requires.min_prestige", 0, Integer.MAX_VALUE);
             if (section.contains("requires.message") && !section.isString("requires.message")) throw invalid("requires.message", "must be text");
         }
+        try {
+            WorldFilter.fromSection(section);
+        } catch (IllegalArgumentException failure) {
+            throw new IllegalArgumentException("." + failure.getMessage(), failure);
+        }
     }
 
     static int cooldown(Object raw) {

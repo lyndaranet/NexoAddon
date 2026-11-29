@@ -10,6 +10,7 @@ import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -25,8 +26,9 @@ public record SpawnerBreak(double probability, boolean dropExperience) {
 
         private static final String SPAWNER_TYPE_KEY = "spawnerType";
 
-        @EventHandler
+        @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
         public static void onBlockBreak(BlockBreakEvent e) {
+            if (e.isCancelled()) return;
             if (TemporaryBlocks.isTemporary(e.getBlock())) return;
             if (e.getBlock().getType() != Material.SPAWNER) {
                 return;
@@ -43,7 +45,7 @@ public record SpawnerBreak(double probability, boolean dropExperience) {
                 return;
             }
 
-            if (!player.getWorld().getName().equalsIgnoreCase("Plots")) {
+            if (!ItemProtection.isPlotWorld(block.getLocation())) {
                 return;
             }
 

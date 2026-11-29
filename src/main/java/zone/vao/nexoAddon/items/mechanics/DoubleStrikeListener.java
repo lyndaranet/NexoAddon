@@ -164,7 +164,7 @@ public final class DoubleStrikeListener implements Listener, ConfirmedMeleeHits.
         var ability = p.ability(); Player owner = p.owner; LivingEntity target = p.target;
         if (!ConfirmedMeleeHits.alive(owner) || p.sources.stream().noneMatch(s -> s.bound().getAsBoolean())
             || !target.isValid() || !owned.test(target) || target.isDead() || target.getHealth() <= 0
-            || owner.getWorld() != target.getWorld() || !p.sources.getFirst().mechanic().limits().isAllowed(target.getWorld())
+            || owner.getWorld() != target.getWorld() || !p.sources.getFirst().mechanic().limits().isAllowedFor(owner)
             || !ability.targets().accepts(owner, target) || !vulnerable.test(target)) return false;
         double reach = distance.applyAsDouble(owner, target);
         return Double.isFinite(reach) && reach <= ability.range() * ability.range() && access.test(owner, target);

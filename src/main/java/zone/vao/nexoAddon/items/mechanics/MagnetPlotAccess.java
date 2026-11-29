@@ -11,17 +11,28 @@ final class MagnetPlotAccess {
     private MagnetPlotAccess() {}
 
     static boolean mayUse(Player player, Location at, boolean plotOnly, boolean trusted, boolean wildernessOnly) {
-        Access access = query(player, at, trusted);
+        return mayUse(player, at, plotOnly, trusted, wildernessOnly, WorldFilter.NONE);
+    }
+
+    static boolean mayUse(Player player, Location at, boolean plotOnly, boolean trusted, boolean wildernessOnly,
+                          WorldFilter worlds) {
+        if (!worlds.isAllowedAt(player, at)) return false;
+        Access access = query(player, at, trusted, worlds.allowEverywhere());
         return access.allowed() && (!plotOnly || access.where() == Where.CLAIMED)
-            && (!wildernessOnly || access.where() != Where.CLAIMED);
+            && (!wildernessOnly || access.where() == Where.NOT_PLOT_WORLD);
     }
 
     static boolean mayPull(Player player, Location from, Location to,
                            boolean plotOnly, boolean trusted, boolean wildernessOnly) {
+        return mayPull(player, from, to, plotOnly, trusted, wildernessOnly, WorldFilter.NONE);
+    }
+
+    static boolean mayPull(Player player, Location from, Location to,
+                           boolean plotOnly, boolean trusted, boolean wildernessOnly, WorldFilter worlds) {
         if (from.getWorld() == null || !from.getWorld().equals(to.getWorld())
             || !from.getWorld().equals(player.getWorld())) return false;
-        if (!mayUse(player, from, plotOnly, trusted, wildernessOnly)
-            || !mayUse(player, to, plotOnly, trusted, wildernessOnly)) return false;
+        if (!mayUse(player, from, plotOnly, trusted, wildernessOnly, worlds)
+            || !mayUse(player, to, plotOnly, trusted, wildernessOnly, worlds)) return false;
         var delta = to.toVector().subtract(from.toVector());
         double distance = delta.length();
         if (!Double.isFinite(distance)) return false;
@@ -40,7 +51,7 @@ final class MagnetPlotAccess {
         while (previous < 1) {
             double crossing = Math.min(1, Math.min(next[0], Math.min(next[1], next[2])));
             Location point = from.clone().add(delta.clone().multiply((previous + crossing) / 2));
-            if (!query(player, point, trusted).allowed()) return false;
+            if (!mayUse(player, point, false, trusted, wildernessOnly, worlds)) return false;
             for (int axis = 0; axis < 3; axis++) {
                 if (next[axis] <= crossing) next[axis] += stride[axis];
             }
@@ -51,7 +62,7 @@ final class MagnetPlotAccess {
 
     private record Access(Where where, boolean allowed) {}
 
-    private static Access query(Player player, Location at, boolean trusted) {
+    private static Access query(Player player, Location at, boolean trusted, boolean allowEverywhere) {
         try {
             if (at.getWorld() == null || !at.getWorld().equals(player.getWorld())) return new Access(null, false);
             var plugin = Bukkit.getPluginManager().getPlugin("PlotSquared");
@@ -59,14 +70,14 @@ final class MagnetPlotAccess {
             if (plugin == null && !Bukkit.getPluginManager().isPluginEnabled("PlotSquared")) {
                 return new Access(Where.NOT_PLOT_WORLD, true);
             }
-            return Plots.query(player, at, trusted);
+            return Plots.query(player, at, trusted, allowEverywhere);
         } catch (RuntimeException | LinkageError failure) {
             return new Access(null, false);
         }
     }
 
     private static final class Plots {
-        static Access query(Player player, Location at, boolean trusted) {
+        static Access query(Player player, Location at, boolean trusted, boolean allowEverywhere) {
             var location = com.plotsquared.core.location.Location.at(
                 at.getWorld().getName(), at.getBlockX(), at.getBlockY(), at.getBlockZ());
             var area = location.getPlotArea();
@@ -76,7 +87,7 @@ final class MagnetPlotAccess {
             if (!plot.hasOwner()) return new Access(Where.UNCLAIMED, true);
             var uuid = player.getUniqueId();
             boolean isTrusted = plot.getTrusted().contains(uuid) || plot.getTrusted().contains(DBFunc.EVERYONE);
-            boolean allowed = !plot.isDenied(uuid) && MagnetPlotRules.mayPull(
+            boolean allowed = allowEverywhere || !plot.isDenied(uuid) && MagnetPlotRules.mayPull(
                 Where.CLAIMED, plot.isOwner(uuid), isTrusted, trusted);
             return new Access(Where.CLAIMED, allowed);
         }

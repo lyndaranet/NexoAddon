@@ -1,11 +1,9 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.items.ItemBuilder;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
@@ -14,6 +12,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -49,7 +48,7 @@ import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
  * <pre>
  * MechanicLimits limits = MechanicLimits.fromSection(itemSection.getConfigurationSection("Mechanics.mein_key"));
  * // im Listener:
- * if (!limits.isAllowed(player.getWorld())) return;
+ * if (!limits.isAllowedFor(player)) return;
  * switch (limits.tryUse(item)) {
  *     case EMPTY -&gt; { return; }                          // keep-Modus, Item ist leer
  *     case LAST_USE, USED, UNLIMITED -&gt; { / * Aktion ausführen * / }
@@ -66,7 +65,7 @@ import zone.vao.nexoAddon.utils.hooks.JobSystemHook;
 public final class MechanicLimits {
 
     /** Kein Limit, keine Weltbeschränkung. */
-    public static final MechanicLimits NONE = new MechanicLimits(null, Set.of(), Set.of(), null);
+    public static final MechanicLimits NONE = new MechanicLimits(null, WorldFilter.NONE, null);
 
     // Feste Namespace-Zeichenkette (nicht von der Plugin-Instanz abhängig) -> auf allen Servern identisch.
     private static final NamespacedKey USES_KEY = new NamespacedKey("nexoaddon", "limits_uses");
@@ -112,16 +111,14 @@ public final class MechanicLimits {
 
     @Nullable
     private final Uses uses;
-    private final Set<String> allow;
-    private final Set<String> deny;
+    private final WorldFilter worlds;
     @Nullable
     private final Requirement requirement;
 
-    private MechanicLimits(@Nullable Uses uses, Set<String> allow, Set<String> deny,
+    private MechanicLimits(@Nullable Uses uses, WorldFilter worlds,
                            @Nullable Requirement requirement) {
         this.uses = uses;
-        this.allow = allow;
-        this.deny = deny;
+        this.worlds = worlds;
         this.requirement = requirement;
     }
 
@@ -140,15 +137,21 @@ public final class MechanicLimits {
             }
         }
 
-        Set<String> allow = lowerCaseSet(section.getStringList("worlds.allow"));
-        Set<String> deny = lowerCaseSet(section.getStringList("worlds.deny"));
+        WorldFilter worlds;
+        try {
+            worlds = WorldFilter.fromSection(section);
+        } catch (IllegalArgumentException failure) {
+            worlds = WorldFilter.BLOCKED;
+            if (NexoAddon.getInstance() != null) NexoAddon.getInstance().getLogger().warning(
+                section.getCurrentPath() + ": " + failure.getMessage() + " - world filter blocks this mechanic");
+        }
 
         Requirement requirement = parseRequirement(section.getConfigurationSection("requires"));
 
-        if (uses == null && allow.isEmpty() && deny.isEmpty() && requirement == null) {
+        if (uses == null && worlds.equals(WorldFilter.NONE) && requirement == null) {
             return NONE;
         }
-        return new MechanicLimits(uses, allow, deny, requirement);
+        return new MechanicLimits(uses, worlds, requirement);
     }
 
     /**
@@ -186,39 +189,28 @@ public final class MechanicLimits {
         }
     }
 
-    private static Set<String> lowerCaseSet(List<String> values) {
-        Set<String> set = new HashSet<>();
-        for (String value : values) {
-            if (value != null && !value.isBlank()) {
-                set.add(value.trim().toLowerCase(Locale.ROOT));
-            }
-        }
-        return Set.copyOf(set);
-    }
-
     // ---------------------------------------------------------------- worlds
 
     /** Leere Listen bedeuten überall erlaubt. {@code deny} hat Vorrang vor {@code allow}. */
     public boolean isAllowed(@Nullable World world) {
-        if (world == null) {
-            return allow.isEmpty();
-        }
-        String name = world.getName().toLowerCase(Locale.ROOT);
-        if (deny.contains(name)) {
-            return false;
-        }
-        return allow.isEmpty() || allow.contains(name);
+        return worlds.isAllowed(world);
+    }
+
+    /** Welt und Plotzugriff am Wirkungsort, ohne Job-Nachricht oder Nutzungsverbrauch. */
+    public boolean isAllowedAt(final Player player, final Location at) {
+        return worlds.isAllowedAt(player, at);
     }
 
     // -------------------------------------------------------------- requires
 
     /**
-     * Welt erlaubt und Job-Voraussetzung ({@code requires}) erfüllt. Ohne {@code requires} gilt nur die Welt.
+     * Welt und Plotzugriff erlaubt und Job-Voraussetzung ({@code requires}) erfüllt.
+     * Citybuild erfordert standardmäßig Owner/Trusted; {@code worlds.allow_everywhere: true} hebt diese Regel auf.
      * Fehlt das JobSystem oder sind die Daten des Spielers nicht geladen, ist die Voraussetzung nicht erfüllt.
      * Ist eine {@code message} konfiguriert, bekommt der Spieler sie (höchstens alle 3 Sekunden).
      */
     public boolean isAllowedFor(Player player) {
-        if (!isAllowed(player.getWorld())) {
+        if (!worlds.isAllowedFor(player)) {
             return false;
         }
         if (requirement == null) {

@@ -1,6 +1,6 @@
 # SpawnerBreak
 
-> Erlaubt das Abbauen von Monster-Spawnern mit einem speziellen Werkzeug, mit konfigurierbarer Drop-Chance – nur in der Welt "Plots".
+> Erlaubt das Abbauen von Monster-Spawnern mit einem speziellen Werkzeug, mit konfigurierbarer Drop-Chance – nur in echten PlotSquared-Gebieten.
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## Was macht sie?
 
-Baut ein Spieler in der Welt "Plots" mit einem SpawnerBreak-Werkzeug einen Vanilla-Spawner ab, erzeugt der Listener mit Wahrscheinlichkeit `probability` ein Spawner-Item, das über eine PersistentDataContainer-Markierung den ursprünglichen Mob-Typ des Spawners speichert. Wird dieses Item später wieder platziert, liest ein zweiter Handler die Markierung aus und stellt den Spawner mit demselben Mob-Typ wieder her. Ist `dropExperience` deaktiviert, wird die reguläre Spawner-XP beim Abbau unterdrückt.
+Baut ein Spieler in einem PlotSquared-Gebiet mit einem SpawnerBreak-Werkzeug einen Vanilla-Spawner ab, erzeugt der Listener mit Wahrscheinlichkeit `probability` ein Spawner-Item, das über eine PersistentDataContainer-Markierung den ursprünglichen Mob-Typ des Spawners speichert. Wird dieses Item später wieder platziert, liest ein zweiter Handler die Markierung aus und stellt den Spawner mit demselben Mob-Typ wieder her. Ist `dropExperience` deaktiviert, wird die reguläre Spawner-XP beim Abbau unterdrückt.
 
 ## Wann einsetzen?
 
@@ -39,7 +39,7 @@ spawner_greifer:
 
 ## Hinweise & Besonderheiten
 
-- Funktioniert **nur in einer Welt namens "Plots"** – dieser Weltname ist im Code fest verdrahtet und nicht konfigurierbar.
-- Respektiert Schutz-Plugins über `ProtectionLib` beim Abbau.
+- Funktioniert nur in einem tatsächlichen PlotSquared-Gebiet an der Blockposition, unabhängig vom Weltordnernamen. Owner-/Trusted-Rechte bzw. native Adminrechte werden zusätzlich geprüft.
+- Respektiert die tatsächlichen PlotSquared-Rechte und weitere Schutz-Plugins über `ItemProtection` beim Abbau; bereits abgebrochene Abbauten werden ignoriert.
 - Der Mob-Typ des Spawners wird im Item-Namen ("`<EntityType>` Spawner") und in den PersistentData gespeichert; ein unbekannter/fehlender Mob-Typ fällt auf `PIG` zurück.
 - Beim Wiederplatzieren wird der gespeicherte Mob-Typ automatisch auf den neuen Spawner übertragen, unabhängig davon, welches Item konkret die Mechanic ausgelöst hat.

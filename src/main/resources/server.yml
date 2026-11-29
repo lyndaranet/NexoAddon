@@ -1,0 +1,6 @@
+# Local identity for this server only. Keep this file separate from shared item/config synchronization.
+# Examples: farming, citybuild, lobby, rifts, winter-quest, customfarmwelt-dev.
+# citybuild / citybuild-* automatically require an owned or trusted plot for mechanics.
+# Optional per-mechanic exception: worlds.allow_everywhere: true (world filters still apply).
+# Empty/invalid: server-bound functions remain blocked. No automatic detection or fallback.
+server_name: ''

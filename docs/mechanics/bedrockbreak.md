@@ -1,6 +1,6 @@
 # BedrockBreak
 
-> Erlaubt das Abbauen von Bedrock mit einem speziellen Werkzeug über eine konfigurierbare Abbauzeit, nur in der Welt "Plots".
+> Erlaubt das Abbauen von Bedrock mit einem speziellen Werkzeug über eine konfigurierbare Abbauzeit, nur in echten PlotSquared-Gebieten.
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## Was macht sie?
 
-Beginnt ein Spieler mit einem BedrockBreak-Werkzeug in der Welt "Plots" einen Bedrock-Block abzubauen, startet die Mechanic einen eigenen Fortschritts-Timer (alle 10 Ticks), der die Vanilla-Abbauanimation manuell an alle Spieler sendet. Nach `hardness` Fortschrittsschritten gilt der Block als fertig abgebaut: Er wird über ein reguläres `BlockBreakEvent` entfernt, mit `probability` als Nexo-Bedrock droppt oder nicht, und dem Werkzeug wird `durability_cost` Haltbarkeit abgezogen (bei Erreichen der maximalen Haltbarkeit wird das Werkzeug entfernt). Ist `disable_on_first_layer` aktiv, funktioniert die Mechanic nicht auf der untersten Weltebene.
+Beginnt ein Spieler mit einem BedrockBreak-Werkzeug in einem PlotSquared-Gebiet einen Bedrock-Block abzubauen, startet die Mechanic einen eigenen Fortschritts-Timer (alle 10 Ticks), der die Vanilla-Abbauanimation manuell an alle Spieler sendet. Nach `hardness` Fortschrittsschritten gilt der Block als fertig abgebaut: Er wird über ein reguläres `BlockBreakEvent` entfernt, mit `probability` als Nexo-Bedrock droppt oder nicht, und dem Werkzeug wird `durability_cost` Haltbarkeit abgezogen (bei Erreichen der maximalen Haltbarkeit wird das Werkzeug entfernt). Ist `disable_on_first_layer` aktiv, funktioniert die Mechanic nicht auf der untersten Weltebene.
 
 ## Wann einsetzen?
 
@@ -44,7 +44,7 @@ bedrock_bohrer:
 
 ## Hinweise & Besonderheiten
 
-- Funktioniert **nur in einer Welt namens "Plots"** – dieser Weltname ist im Code fest verdrahtet und nicht konfigurierbar.
+- Funktioniert nur in einem tatsächlichen PlotSquared-Gebiet an der Blockposition, unabhängig vom Weltordnernamen. Owner-/Trusted-Rechte bzw. native Adminrechte werden zusätzlich geprüft.
 - Der Abbaufortschritt wird über abgefangene Digging-Pakete (PacketEvents) simuliert, nicht über den Standard-Vanilla-Abbaumechanismus – die client-seitige Break-Animation wird manuell nachgebildet.
 - Funktioniert nur im Creative-Modus nicht (Spieler im Creative-Modus werden ignoriert).
 - Respektiert Schutz-Plugins über `ProtectionLib` beim finalen Abbau.

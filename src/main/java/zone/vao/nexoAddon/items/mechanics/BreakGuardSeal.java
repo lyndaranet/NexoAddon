@@ -40,7 +40,7 @@ public final class BreakGuardSeal implements SealType, Listener {
         if (max <= 0) return;
         Player player = event.getPlayer();
         ItemSealMechanic rules = SealData.rules(SealData.source(item, ID), ID);
-        if (rules != null && !rules.limits().isAllowed(player.getWorld())) return;
+        if (rules != null && !rules.limits().isAllowedFor(player)) return;
         int leave = rules == null ? ItemSealMechanic.DEFAULT_LEAVE_DURABILITY : rules.leaveDurability();
         int allowed = limitDamage(max, meta.getDamage(), event.getDamage(), leave);
         if (allowed == event.getDamage()) return;

@@ -212,7 +212,7 @@ public final class BuilderWandListener implements Listener {
         for (Player player : Bukkit.getOnlinePlayers()) {
             ItemStack wand = player.getInventory().getItemInMainHand();
             BuilderWandMechanic cfg = mechanic(wand);
-            if (cfg == null || !cfg.preview() || !cfg.limits().isAllowed(player.getWorld())) continue;
+            if (cfg == null || !cfg.preview() || !cfg.limits().isAllowedFor(player)) continue;
             var hit = aimed(player);
             if (hit == null) continue;
             Block clicked = hit.getHitBlock();

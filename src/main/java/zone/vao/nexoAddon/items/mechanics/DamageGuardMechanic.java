@@ -75,7 +75,7 @@ public record DamageGuardMechanic(String slot, Set<DamageCause> causes, double c
             int cooldown = IncomingDamageConfig.cooldown(section.get("cooldown", 0));
             IncomingDamageConfig.validateLimits(section);
             validateKeys(section, "uses", Set.of("max", "on_empty", "lore"));
-            validateKeys(section, "worlds", Set.of("allow", "deny"));
+            validateKeys(section, "worlds", Set.of("allow", "deny", "allow_everywhere"));
             validateKeys(section, "requires", Set.of("job", "min_level", "min_prestige", "message"));
             if (section.contains("conditions") && !section.isConfigurationSection("conditions")) throw invalid("conditions", "must be a section");
             validateKeys(section, "conditions", Set.of("sets"));

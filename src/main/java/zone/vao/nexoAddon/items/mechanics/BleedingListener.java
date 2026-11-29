@@ -170,7 +170,7 @@ public final class BleedingListener implements Listener, ConfirmedMeleeHits.Inte
             Bleed bleed = entry.getValue(); var ability = bleed.mechanic.ability(); Player owner = bleed.owner;
             if (pool.bleeds.get(entry.getKey()) != bleed) continue;
             if (!owned.test(owner) || !ConfirmedMeleeHits.alive(owner) || sessions.get(owner.getUniqueId()) != bleed.session
-                || owner.getWorld() != target.getWorld() || !bleed.mechanic.limits().isAllowed(target.getWorld())
+                || owner.getWorld() != target.getWorld() || !bleed.mechanic.limits().isAllowedFor(owner)
                 || !ability.targets().accepts(owner, target)) { pool.bleeds.remove(entry.getKey(), bleed); continue; }
             bleed.remaining--;
             if (++bleed.sinceDamage >= ability.intervalTicks()) {

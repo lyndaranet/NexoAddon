@@ -13,6 +13,19 @@ public final class ItemProtection {
     public static boolean canInteract(Player player, Location at) { return allowed(player, at, Action.INTERACT); }
     public static boolean canUse(Player player, Location at) { return allowed(player, at, Action.USE); }
 
+    /** Erkennt ein echtes PlotSquared-Gebiet unabhängig vom Weltordnernamen. */
+    public static boolean isPlotWorld(final Location at) {
+        try {
+            if (at.getWorld() == null) return false;
+            final var plugin = Bukkit.getPluginManager().getPlugin("PlotSquared");
+            if (plugin != null && !plugin.isEnabled()) return false;
+            return (plugin != null || Bukkit.getPluginManager().isPluginEnabled("PlotSquared"))
+                && Plots.isPlotWorld(at);
+        } catch (RuntimeException | LinkageError failure) {
+            return false;
+        }
+    }
+
     private enum Action { BUILD, BREAK, INTERACT, USE }
 
     private static boolean allowed(Player player, Location at, Action action) {
@@ -39,6 +52,11 @@ public final class ItemProtection {
     }
 
     private static final class Plots {
+        static boolean isPlotWorld(final Location at) {
+            return com.plotsquared.core.location.Location.at(at.getWorld().getName(),
+                at.getBlockX(), at.getBlockY(), at.getBlockZ()).getPlotArea() != null;
+        }
+
         static boolean allowed(Player player, Location at, Action action) {
             var location = com.plotsquared.core.location.Location.at(
                 at.getWorld().getName(), at.getBlockX(), at.getBlockY(), at.getBlockZ());
