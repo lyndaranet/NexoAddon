@@ -355,7 +355,8 @@ public final class JobSystemHook {
     // ------------------------------------------------------------------ Helfer
 
     private static Set<String> keysOf(Object job) {
-        return JOB_KEYS.computeIfAbsent(job, j -> Set.of(normalize(((Enum<?>) j).name()), normalize(displayName(j))));
+        return JOB_KEYS.computeIfAbsent(job, j -> Set.copyOf(new java.util.HashSet<>(
+                java.util.List.of(normalize(((Enum<?>) j).name()), normalize(displayName(j))))));
     }
 
     private static String displayName(Object job) {
