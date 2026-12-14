@@ -132,6 +132,32 @@ public final class CombatLoaders {
         }
     }
 
+    public static void loadPiercingStrikeMechanic(final ConfigurationSection item, final Mechanics mechanic) {
+        if (!item.contains("Mechanics.piercing_strike")) return;
+        try {
+            mechanic.setPiercingStrikeMechanic(zone.vao.nexoAddon.items.mechanics.PiercingStrikeMechanic.fromSection(
+                item.getConfigurationSection("Mechanics.piercing_strike")));
+        } catch (final IllegalArgumentException error) {
+            final String reason = String.valueOf(error.getMessage());
+            NexoAddon.getInstance().getLogger().warning("Invalid piercing_strike for item '" + mechanic.getId()
+                + "' at Mechanics.piercing_strike" + (reason.startsWith(".") ? reason : ": " + reason)
+                + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadFishingBoostMechanic(final ConfigurationSection item, final Mechanics mechanic) {
+        if (!item.contains("Mechanics.fishing_boost")) return;
+        try {
+            mechanic.setFishingBoostMechanic(zone.vao.nexoAddon.items.mechanics.FishingBoostMechanic.fromSection(
+                item.getConfigurationSection("Mechanics.fishing_boost")));
+        } catch (final IllegalArgumentException error) {
+            final String reason = String.valueOf(error.getMessage());
+            NexoAddon.getInstance().getLogger().warning("Invalid fishing_boost for item '" + mechanic.getId()
+                + "' at Mechanics.fishing_boost" + (reason.startsWith(".") ? reason : ": " + reason)
+                + " - mechanic not loaded");
+        }
+    }
+
     public static void loadMobWardMechanic(final ConfigurationSection item, final Mechanics mechanic) {
         if (!item.contains("Mechanics.mob_ward")) return;
         try {

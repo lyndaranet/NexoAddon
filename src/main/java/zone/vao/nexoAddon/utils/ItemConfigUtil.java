@@ -249,6 +249,8 @@ public class ItemConfigUtil {
                 CombatLoaders.loadMobWardMechanic(itemSection, mechanic);
                 CombatLoaders.loadFoodRegenMechanic(itemSection, mechanic);
                 CombatLoaders.loadPeriodicBoonMechanic(itemSection, mechanic);
+                CombatLoaders.loadPiercingStrikeMechanic(itemSection, mechanic);
+                CombatLoaders.loadFishingBoostMechanic(itemSection, mechanic);
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadBonusLootMechanic(itemSection, mechanic);
                 CombatLoaders.loadAirSupplyMechanic(itemSection, mechanic);
                 CombatLoaders.loadHitComboMechanic(itemSection, mechanic);
@@ -290,6 +292,7 @@ public class ItemConfigUtil {
         if (NexoAddon.getInstance().getFoodRegen() != null) NexoAddon.getInstance().getFoodRegen().reload(NexoAddon.getInstance().getMechanics().values());
         if (NexoAddon.getInstance().getBonusLoot() != null) NexoAddon.getInstance().getBonusLoot().reload(NexoAddon.getInstance().getMechanics().values());
         if (NexoAddon.getInstance().getPeriodicBoon() != null) NexoAddon.getInstance().getPeriodicBoon().reload(NexoAddon.getInstance().getMechanics().values());
+        if (NexoAddon.getInstance().getPiercingStrike() != null) NexoAddon.getInstance().getPiercingStrike().reload(NexoAddon.getInstance().getMechanics().values());
         if (NexoAddon.getInstance().getAirSupply() != null) NexoAddon.getInstance().getAirSupply().reload(NexoAddon.getInstance().getMechanics().values());
         if (NexoAddon.getInstance().getProjectileReflect() != null) NexoAddon.getInstance().getProjectileReflect().reload();
         if (NexoAddon.getInstance().getLifeSteals() != null) NexoAddon.getInstance().getLifeSteals().reload();

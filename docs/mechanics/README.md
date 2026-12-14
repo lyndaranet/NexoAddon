@@ -72,6 +72,7 @@ Utility-Mechaniken, die den Umgang mit einzelnen Items komfortabler machen.
 | [Bonus Loot](bonus_loot.md) | Chance auf Zusatz-Items aus einem gewichteten Pool beim Abbau gelisteter Blöcke, mit Minutenlimit und Ausschluss platzierter Blöcke. |
 | [Food Regen](food_regen.md) | Füllt in festen Intervallen Hunger (und optional Sättigung) auf, bis zu einem einstellbaren Food-Level, auf Wunsch mit Kampfpause. |
 | [Periodic Boon](periodic_boon.md) | Gibt in festen Abständen zufällige positive Effekte aus einem gewichteten Pool, solange Slot- und Set-Bedingungen erfüllt sind. |
+| [Fishing Boost](fishing_boost.md) | Verkürzt die Wartezeit bis zum Anbiss, solange das Item im konfigurierten Slot liegt; Lure bleibt erhalten. |
 | [Air Supply](air_supply.md) | Vergrößert die maximale Atemluft in Ticks (Kapazität, nicht Verbrauch); stärkste Quelle gewinnt, Anlegen unter Wasser erzeugt keine Luft, kein Ersticken-Schutz. |
 | [Absorption Shield](absorption_shield.md) | Endlicher Schutz mit eigenen Restmengen, nicht additiven Quellen und gemessenem Erfolg; auch als Charged-Ability-Aktion. |
 | [Block Locator](block_locator.md) | Sucht per Rechtsklick budgetiert nach dem nächsten Vanilla- oder exakten Nexo-Zielblock in geladenen Chunks. |
@@ -118,6 +119,7 @@ Einfache, nicht Trigger-basierte Kampf-Ergänzungen.
 | Mechanic | Beschreibung |
 |---|---|
 | [LifeSteal](lifesteal.md) | Heilt aus bestätigtem Gesundheitsverlust; alte Defaults bleiben erhalten, Chance/Cooldown, Zielregeln und gebundene Projektile sind optional. |
+| [Piercing Strike](piercing_strike.md) | Holt einen Teil der gegnerischen Rüstungsabsorption zurück, optional mit verstärktem Krit; beides gedeckelt. |
 | [On Hit](on_hit.md) | Verpasst dem Ziel bei Nahkampftreffern konfigurierte Statuseffekte. |
 | [Damage Guard](damage_guard.md) | Reduziert oder fängt eingehenden Spielerschaden ab; optional mit festen Schutzfenstern, getrennten Auslöser-/Schutzarten, Setbedingungen und persistentem Cooldown. |
 | [Effect Resistance](effect_resistance.md) | Verkürzt oder blockiert neue Potion-Anwendungen über ausgerüstete Items, mit gemeinsamen Setbedingungen und Schutz bestehender Effektquellen. |

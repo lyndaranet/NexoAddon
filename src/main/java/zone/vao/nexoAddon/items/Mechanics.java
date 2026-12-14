@@ -80,10 +80,14 @@ import zone.vao.nexoAddon.items.mechanics.BonusLootMechanic;
 import zone.vao.nexoAddon.items.mechanics.PlacedBlockTracker;
 import zone.vao.nexoAddon.items.mechanics.FoodRegenListener;
 import zone.vao.nexoAddon.items.mechanics.FoodRegenMechanic;
+import zone.vao.nexoAddon.items.mechanics.FishingBoostListener;
+import zone.vao.nexoAddon.items.mechanics.FishingBoostMechanic;
 import zone.vao.nexoAddon.items.mechanics.MobWardListener;
 import zone.vao.nexoAddon.items.mechanics.MobWardMechanic;
 import zone.vao.nexoAddon.items.mechanics.PeriodicBoonListener;
 import zone.vao.nexoAddon.items.mechanics.PeriodicBoonMechanic;
+import zone.vao.nexoAddon.items.mechanics.PiercingStrikeListener;
+import zone.vao.nexoAddon.items.mechanics.PiercingStrikeMechanic;
 import zone.vao.nexoAddon.items.mechanics.IncomingDamageListener;
 import zone.vao.nexoAddon.items.mechanics.Infested;
 import zone.vao.nexoAddon.items.mechanics.InfiniteBucketListener;
@@ -239,6 +243,8 @@ public class Mechanics {
     private FoodRegenMechanic foodRegenMechanic;
     private BonusLootMechanic bonusLootMechanic;
     private PeriodicBoonMechanic periodicBoonMechanic;
+    private PiercingStrikeMechanic piercingStrikeMechanic;
+    private FishingBoostMechanic fishingBoostMechanic;
     private AirSupplyMechanic airSupplyMechanic;
     private HitComboMechanic hitComboMechanic;
     private BleedingMechanic bleedingMechanic;
@@ -314,6 +320,8 @@ public class Mechanics {
     public void setBonusLootMechanic(final BonusLootMechanic mechanic) { this.bonusLootMechanic = mechanic; }
 
     public void setPeriodicBoonMechanic(final PeriodicBoonMechanic mechanic) { this.periodicBoonMechanic = mechanic; }
+    public void setPiercingStrikeMechanic(final PiercingStrikeMechanic mechanic) { this.piercingStrikeMechanic = mechanic; }
+    public void setFishingBoostMechanic(final FishingBoostMechanic mechanic) { this.fishingBoostMechanic = mechanic; }
 
     public void setAirSupplyMechanic(AirSupplyMechanic mechanic) { this.airSupplyMechanic = mechanic; }
 
@@ -953,6 +961,10 @@ public class Mechanics {
         final var periodicBoon = new PeriodicBoonListener();
         plugin.setPeriodicBoon(periodicBoon);
         registerListener(periodicBoon, plugin);
+        final var piercingStrike = new PiercingStrikeListener(meleeHits);
+        plugin.setPiercingStrike(piercingStrike);
+        registerListener(piercingStrike, plugin);
+        registerListener(new FishingBoostListener(), plugin);
         registerListener(new TotemMechanic.TotemMechanicListener(), plugin);
         registerListener(new GrowthMechanic.GrowthMechanicListener(), plugin);
         registerListener(new ModeSwitchMechanic.ModeSwitchMechanicListener(), plugin);
