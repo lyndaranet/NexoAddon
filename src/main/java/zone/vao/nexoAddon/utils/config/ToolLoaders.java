@@ -44,6 +44,25 @@ public final class ToolLoaders {
         }
     }
 
+    public static void loadBonusLootMechanic(final ConfigurationSection item, final Mechanics mechanic) {
+        if (!item.contains("Mechanics.bonus_loot")) return;
+        try {
+            mechanic.setBonusLootMechanic(zone.vao.nexoAddon.items.mechanics.BonusLootMechanic.fromSection(
+                item.getConfigurationSection("Mechanics.bonus_loot"),
+                key -> {
+                    final var tag = org.bukkit.Bukkit.getTag(org.bukkit.Tag.REGISTRY_BLOCKS, key, org.bukkit.Material.class);
+                    return tag == null ? null : tag.getValues();
+                },
+                org.bukkit.Material::isBlock,
+                zone.vao.nexoAddon.items.mechanics.InventoryTransformMechanic.ItemRef::parse));
+        } catch (final IllegalArgumentException error) {
+            final String reason = String.valueOf(error.getMessage());
+            NexoAddon.getInstance().getLogger().warning("Invalid bonus_loot for item '" + mechanic.getId()
+                + "' at Mechanics.bonus_loot" + (reason.startsWith(".") ? reason : ": " + reason)
+                + " - mechanic not loaded");
+        }
+    }
+
     public static void loadItemSealMechanic(ConfigurationSection item, Mechanics mechanic) {
         load(item, "item_seal", () -> {
             rejectWith(item, "item_seal", List.of("repair"));

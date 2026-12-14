@@ -106,6 +106,44 @@ public final class CombatLoaders {
         }
     }
 
+    public static void loadFoodRegenMechanic(final ConfigurationSection item, final Mechanics mechanic) {
+        if (!item.contains("Mechanics.food_regen")) return;
+        try {
+            mechanic.setFoodRegenMechanic(zone.vao.nexoAddon.items.mechanics.FoodRegenMechanic.fromSection(
+                item.getConfigurationSection("Mechanics.food_regen")));
+        } catch (final IllegalArgumentException error) {
+            final String reason = String.valueOf(error.getMessage());
+            NexoAddon.getInstance().getLogger().warning("Invalid food_regen for item '" + mechanic.getId()
+                + "' at Mechanics.food_regen" + (reason.startsWith(".") ? reason : ": " + reason)
+                + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadPeriodicBoonMechanic(final ConfigurationSection item, final Mechanics mechanic) {
+        if (!item.contains("Mechanics.periodic_boon")) return;
+        try {
+            mechanic.setPeriodicBoonMechanic(zone.vao.nexoAddon.items.mechanics.PeriodicBoonMechanic.fromSection(
+                item.getConfigurationSection("Mechanics.periodic_boon"), ConfigParsers::resolvePotionEffectType));
+        } catch (final IllegalArgumentException error) {
+            final String reason = String.valueOf(error.getMessage());
+            NexoAddon.getInstance().getLogger().warning("Invalid periodic_boon for item '" + mechanic.getId()
+                + "' at Mechanics.periodic_boon" + (reason.startsWith(".") ? reason : ": " + reason)
+                + " - mechanic not loaded");
+        }
+    }
+
+    public static void loadMobWardMechanic(final ConfigurationSection item, final Mechanics mechanic) {
+        if (!item.contains("Mechanics.mob_ward")) return;
+        try {
+            final var section = item.getConfigurationSection("Mechanics.mob_ward");
+            if (section == null) throw new IllegalArgumentException("expected section");
+            mechanic.setMobWardMechanic(zone.vao.nexoAddon.items.mechanics.MobWardMechanic.fromSection(section));
+        } catch (final IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid mob_ward for item '" + mechanic.getId()
+                + "' at Mechanics.mob_ward: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
     public static void loadAirSupplyMechanic(ConfigurationSection item, Mechanics mechanic) {
         if (!item.contains("Mechanics.air_supply")) return;
         try {

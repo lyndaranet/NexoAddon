@@ -120,6 +120,12 @@ public final class NexoAddon extends JavaPlugin {
     @Setter
     private zone.vao.nexoAddon.items.mechanics.HungerEfficiencyListener hungerEfficiency;
     @Setter
+    private zone.vao.nexoAddon.items.mechanics.FoodRegenListener foodRegen;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.BonusLootListener bonusLoot;
+    @Setter
+    private zone.vao.nexoAddon.items.mechanics.PeriodicBoonListener periodicBoon;
+    @Setter
     private zone.vao.nexoAddon.items.mechanics.AirSupplyListener airSupply;
     @Setter
     private zone.vao.nexoAddon.items.mechanics.HitComboListener hitCombos;
@@ -189,6 +195,8 @@ public final class NexoAddon extends JavaPlugin {
         if (damageGuard != null) damageGuard.close();
         if (passiveEffects != null) passiveEffects.close();
         if (materialCounter != null) materialCounter.close();
+        if (foodRegen != null) foodRegen.close();
+        if (periodicBoon != null) periodicBoon.close();
         if (lowHealthTriggers != null) lowHealthTriggers.close();
         if (reactiveEffects != null) reactiveEffects.close();
         if (retaliationPulses != null) retaliationPulses.close();

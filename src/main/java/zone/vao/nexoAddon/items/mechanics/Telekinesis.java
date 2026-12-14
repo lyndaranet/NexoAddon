@@ -62,6 +62,11 @@ public record Telekinesis(boolean enabled, List<Material> materials, List<String
         return filter == null || items.stream().anyMatch(item -> filter.allows(item.getItemStack()));
     }
 
+    /** Die für diesen Abbau vorgemerkte Telekinesis, ohne sie einzulösen; {@code null} = normale Drops. */
+    static Telekinesis pending(Player player, Block block) {
+        return PENDING.peek(BreakKey.of(player, block));
+    }
+
     public static boolean hasTelekinesis(String toolId) {
         if (toolId == null) {
             return false;

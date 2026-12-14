@@ -75,6 +75,15 @@ import zone.vao.nexoAddon.items.mechanics.HitComboListener;
 import zone.vao.nexoAddon.items.mechanics.HitComboMechanic;
 import zone.vao.nexoAddon.items.mechanics.HungerEfficiencyListener;
 import zone.vao.nexoAddon.items.mechanics.HungerEfficiencyMechanic;
+import zone.vao.nexoAddon.items.mechanics.BonusLootListener;
+import zone.vao.nexoAddon.items.mechanics.BonusLootMechanic;
+import zone.vao.nexoAddon.items.mechanics.PlacedBlockTracker;
+import zone.vao.nexoAddon.items.mechanics.FoodRegenListener;
+import zone.vao.nexoAddon.items.mechanics.FoodRegenMechanic;
+import zone.vao.nexoAddon.items.mechanics.MobWardListener;
+import zone.vao.nexoAddon.items.mechanics.MobWardMechanic;
+import zone.vao.nexoAddon.items.mechanics.PeriodicBoonListener;
+import zone.vao.nexoAddon.items.mechanics.PeriodicBoonMechanic;
 import zone.vao.nexoAddon.items.mechanics.IncomingDamageListener;
 import zone.vao.nexoAddon.items.mechanics.Infested;
 import zone.vao.nexoAddon.items.mechanics.InfiniteBucketListener;
@@ -226,6 +235,10 @@ public class Mechanics {
     private ProjectileReflectMechanic projectileReflectMechanic;
     private CombatRecoveryMechanic combatRecoveryMechanic;
     private HungerEfficiencyMechanic hungerEfficiencyMechanic;
+    private MobWardMechanic mobWardMechanic;
+    private FoodRegenMechanic foodRegenMechanic;
+    private BonusLootMechanic bonusLootMechanic;
+    private PeriodicBoonMechanic periodicBoonMechanic;
     private AirSupplyMechanic airSupplyMechanic;
     private HitComboMechanic hitComboMechanic;
     private BleedingMechanic bleedingMechanic;
@@ -293,6 +306,14 @@ public class Mechanics {
     public void setDoubleStrikeMechanic(DoubleStrikeMechanic mechanic) { this.doubleStrikeMechanic = mechanic; }
 
     public void setHungerEfficiencyMechanic(HungerEfficiencyMechanic mechanic) { this.hungerEfficiencyMechanic = mechanic; }
+
+    public void setMobWardMechanic(final MobWardMechanic mechanic) { this.mobWardMechanic = mechanic; }
+
+    public void setFoodRegenMechanic(final FoodRegenMechanic mechanic) { this.foodRegenMechanic = mechanic; }
+
+    public void setBonusLootMechanic(final BonusLootMechanic mechanic) { this.bonusLootMechanic = mechanic; }
+
+    public void setPeriodicBoonMechanic(final PeriodicBoonMechanic mechanic) { this.periodicBoonMechanic = mechanic; }
 
     public void setAirSupplyMechanic(AirSupplyMechanic mechanic) { this.airSupplyMechanic = mechanic; }
 
@@ -916,9 +937,22 @@ public class Mechanics {
         var hunger = new HungerEfficiencyListener();
         plugin.setHungerEfficiency(hunger);
         registerListener(hunger, plugin);
+        final var foodRegen = new FoodRegenListener();
+        plugin.setFoodRegen(foodRegen);
+        registerListener(foodRegen, plugin);
+        final var placedBlocks = new PlacedBlockTracker();
+        registerListener(placedBlocks, plugin);
+        final var bonusLoot = new BonusLootListener(placedBlocks);
+        plugin.setBonusLoot(bonusLoot);
+        registerListener(bonusLoot, plugin);
+        bonusLoot.reload(plugin.getMechanics().values());
         var airSupply = new AirSupplyListener();
         plugin.setAirSupply(airSupply);
         registerListener(airSupply, plugin);
+        registerListener(new MobWardListener(), plugin);
+        final var periodicBoon = new PeriodicBoonListener();
+        plugin.setPeriodicBoon(periodicBoon);
+        registerListener(periodicBoon, plugin);
         registerListener(new TotemMechanic.TotemMechanicListener(), plugin);
         registerListener(new GrowthMechanic.GrowthMechanicListener(), plugin);
         registerListener(new ModeSwitchMechanic.ModeSwitchMechanicListener(), plugin);

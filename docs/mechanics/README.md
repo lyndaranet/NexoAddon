@@ -68,6 +68,10 @@ Utility-Mechaniken, die den Umgang mit einzelnen Items komfortabler machen.
 | [Projectile Reflect](projectile_reflect.md) | Kurzes Schild-Parierfenster für einen frontalen Vanilla-Pfeil; kontrollierter Rückflug mit erneuter Schutzprüfung und persistentem Erfolgscooldown. |
 | [Combat Recovery](combat_recovery.md) | Heilt nach bestätigtem Kampf schrittweise mit Wartezeit, endlichem Heilbudget und Laufzeit; neuer Schaden unterbricht die Erholung. |
 | [Hunger Efficiency](hunger_efficiency.md) | Reduziert den Erschöpfungszuwachs prozentual, global und je Ursache (z. B. Sprinten, Sprintspringen); füllt Nahrung und Sättigung nie auf. |
+| [Mob Ward](mob_ward.md) | Schützt den Träger vor ausgewählten Mobs (Phantome spawnen nicht, kein Anvisieren, kein Schaden). |
+| [Bonus Loot](bonus_loot.md) | Chance auf Zusatz-Items aus einem gewichteten Pool beim Abbau gelisteter Blöcke, mit Minutenlimit und Ausschluss platzierter Blöcke. |
+| [Food Regen](food_regen.md) | Füllt in festen Intervallen Hunger (und optional Sättigung) auf, bis zu einem einstellbaren Food-Level, auf Wunsch mit Kampfpause. |
+| [Periodic Boon](periodic_boon.md) | Gibt in festen Abständen zufällige positive Effekte aus einem gewichteten Pool, solange Slot- und Set-Bedingungen erfüllt sind. |
 | [Air Supply](air_supply.md) | Vergrößert die maximale Atemluft in Ticks (Kapazität, nicht Verbrauch); stärkste Quelle gewinnt, Anlegen unter Wasser erzeugt keine Luft, kein Ersticken-Schutz. |
 | [Absorption Shield](absorption_shield.md) | Endlicher Schutz mit eigenen Restmengen, nicht additiven Quellen und gemessenem Erfolg; auch als Charged-Ability-Aktion. |
 | [Block Locator](block_locator.md) | Sucht per Rechtsklick budgetiert nach dem nächsten Vanilla- oder exakten Nexo-Zielblock in geladenen Chunks. |

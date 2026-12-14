@@ -246,6 +246,10 @@ public class ItemConfigUtil {
                 CombatLoaders.loadProjectileReflectMechanic(itemSection, mechanic);
                 CombatLoaders.loadCombatRecoveryMechanic(itemSection, mechanic);
                 CombatLoaders.loadHungerEfficiencyMechanic(itemSection, mechanic);
+                CombatLoaders.loadMobWardMechanic(itemSection, mechanic);
+                CombatLoaders.loadFoodRegenMechanic(itemSection, mechanic);
+                CombatLoaders.loadPeriodicBoonMechanic(itemSection, mechanic);
+                zone.vao.nexoAddon.utils.config.ToolLoaders.loadBonusLootMechanic(itemSection, mechanic);
                 CombatLoaders.loadAirSupplyMechanic(itemSection, mechanic);
                 CombatLoaders.loadHitComboMechanic(itemSection, mechanic);
                 CombatLoaders.loadBleedingMechanic(itemSection, mechanic);
@@ -283,6 +287,9 @@ public class ItemConfigUtil {
             NexoAddon.getInstance().getMechanics().values(), message -> NexoAddon.getInstance().getLogger().warning(message));
         if (NexoAddon.getInstance().getRetaliationPulses() != null) NexoAddon.getInstance().getRetaliationPulses().reload();
         if (NexoAddon.getInstance().getHungerEfficiency() != null) NexoAddon.getInstance().getHungerEfficiency().reload(NexoAddon.getInstance().getMechanics().values());
+        if (NexoAddon.getInstance().getFoodRegen() != null) NexoAddon.getInstance().getFoodRegen().reload(NexoAddon.getInstance().getMechanics().values());
+        if (NexoAddon.getInstance().getBonusLoot() != null) NexoAddon.getInstance().getBonusLoot().reload(NexoAddon.getInstance().getMechanics().values());
+        if (NexoAddon.getInstance().getPeriodicBoon() != null) NexoAddon.getInstance().getPeriodicBoon().reload(NexoAddon.getInstance().getMechanics().values());
         if (NexoAddon.getInstance().getAirSupply() != null) NexoAddon.getInstance().getAirSupply().reload(NexoAddon.getInstance().getMechanics().values());
         if (NexoAddon.getInstance().getProjectileReflect() != null) NexoAddon.getInstance().getProjectileReflect().reload();
         if (NexoAddon.getInstance().getLifeSteals() != null) NexoAddon.getInstance().getLifeSteals().reload();
