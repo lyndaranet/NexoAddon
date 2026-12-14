@@ -177,6 +177,13 @@ class PiercingStrikeTest {
     }
 
     @Test
+    void confirmationIsOnlyRequestedForHolders() {
+        assertNull(listener.capture(player, target, hit(10)));
+        equip(EquipmentSlot.HAND, "spear", parse("armor_ignore_percent", 30));
+        org.junit.jupiter.api.Assertions.assertNotNull(listener.capture(player, target, hit(10)));
+    }
+
+    @Test
     void creativeAndOtherSlotsChangeNothing() {
         equip(EquipmentSlot.OFF_HAND, "spear", parse("armor_ignore_percent", 30));
         final var offhand = hit(10);

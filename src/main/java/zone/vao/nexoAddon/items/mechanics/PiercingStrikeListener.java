@@ -2,11 +2,12 @@ package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
 import java.util.function.Function;
@@ -44,8 +45,8 @@ public final class PiercingStrikeListener implements Listener, ConfirmedMeleeHit
     private record Strike(PiercingStrikeMechanic mechanic, boolean critical) {
     }
 
-    private final Map<EntityDamageEvent, Strike> pending = new WeakHashMap<>();
-    private final Map<Pair, Integer> cooldowns = new HashMap<>();
+    private final Map<EntityDamageEvent, Strike> pending = Collections.synchronizedMap(new WeakHashMap<>());
+    private final Map<Pair, Integer> cooldowns = new ConcurrentHashMap<>();
     private final Function<ItemStack, String> ids;
     private final Function<String, PiercingStrikeMechanic> mechanics;
     private final Function<String, Set<String>> memberships;
@@ -112,7 +113,8 @@ public final class PiercingStrikeListener implements Listener, ConfirmedMeleeHit
     @Override
     public Object capture(final Player attacker, final LivingEntity target, final EntityDamageEvent event) {
         // Die Quelle wählt erst onDamage (HIGH); hier wird nur die Bestätigung angefordert.
-        return active ? Boolean.TRUE : null;
+        return active && EquipmentSetEvaluator.snapshot(attacker, ids).values().stream()
+            .anyMatch(id -> id != null && mechanics.apply(id) != null) ? Boolean.TRUE : null;
     }
 
     @Override
