@@ -231,11 +231,22 @@ public final class InventoryLoaders {
         ConfigurationSection base = section.getConfigurationSection("Mechanics.container_sort");
         if (base == null) return;
         ContainerSortPlanner.Mode mode;
+        ContainerSortPlanner.Mode then;
+        ContainerSortMechanic.SortTarget target;
+        ContainerSortMechanic.InventoryTrigger trigger;
         try {
-            mode = ContainerSortPlanner.Mode.valueOf(base.getString("mode", "type").toUpperCase(Locale.ROOT));
+            mode = containerSortEnum(ContainerSortPlanner.Mode.class, base, "mode", "type", "type, amount or category");
+            then = containerSortEnum(ContainerSortPlanner.Mode.class, base, "then", "type", "type or amount");
+            if (then == ContainerSortPlanner.Mode.CATEGORY) {
+                throw new IllegalArgumentException("then: expected type or amount");
+            }
+            target = containerSortEnum(ContainerSortMechanic.SortTarget.class, base, "target", "container",
+                "container, inventory or both");
+            trigger = containerSortEnum(ContainerSortMechanic.InventoryTrigger.class, base, "inventory_trigger",
+                "shift_right_click_air", "right_click_air, shift_right_click_air or shift_left_click_air");
         } catch (IllegalArgumentException e) {
-            NexoAddon.getInstance().getLogger().warning("Invalid container_sort.mode for '" + section.getName()
-                + "' (expected type or amount) - mechanic not loaded");
+            NexoAddon.getInstance().getLogger().warning("Invalid container_sort of '" + section.getName() + "': "
+                + e.getMessage() + " - mechanic not loaded");
             return;
         }
         Map<String, String> messages = new HashMap<>();
@@ -243,9 +254,20 @@ public final class InventoryLoaders {
             if (base.isString("messages." + key)) messages.put(key, base.getString("messages." + key));
         }
         String permission = base.getString("permission");
-        mechanic.setContainerSortMechanic(new ContainerSortMechanic(mode,
+        mechanic.setContainerSortMechanic(new ContainerSortMechanic(mode, then, target, trigger,
             parseCooldownSeconds(base, "cooldown", 0), permission == null || permission.isBlank() ? null : permission,
             resolveSound(base.getString("sound"), "container_sort"), Map.copyOf(messages), MechanicLimits.fromSection(base)));
+    }
+
+    private static <E extends Enum<E>> E containerSortEnum(Class<E> type, ConfigurationSection base, String key,
+                                                           String fallback, String expected) {
+        Object raw = base.get(key);
+        String text = raw == null ? fallback : raw.toString().trim();
+        try {
+            return Enum.valueOf(type, text.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(key + ": invalid value '" + raw + "' (expected " + expected + ")");
+        }
     }
 
     public static void loadPortableInventoryMechanic(ConfigurationSection section, Mechanics mechanic) {

@@ -15,6 +15,10 @@ INSERT INTO `language_messages` (`language_key`, `message_key`, `message_value`)
 ('en', 'nexoaddon.container_sort.empty', '<red>No uses remaining.'),
 ('de', 'nexoaddon.container_sort.cooldown', '<red>Noch <bold>{0}s</bold> Cooldown!'),
 ('en', 'nexoaddon.container_sort.cooldown', '<red>Cooldown: <bold>{0}s</bold> remaining!'),
+('de', 'nexoaddon.container_sort.inventory_success', '<green>Inventar sortiert.'),
+('en', 'nexoaddon.container_sort.inventory_success', '<green>Inventory sorted.'),
+('de', 'nexoaddon.container_sort.inventory_unchanged', '<gray>Dein Inventar ist bereits sortiert.'),
+('en', 'nexoaddon.container_sort.inventory_unchanged', '<gray>Your inventory is already sorted.'),
 -- block_locator
 ('de', 'nexoaddon.block_locator.searching', '<gray>Suche läuft (Radius {0})...'),
 ('en', 'nexoaddon.block_locator.searching', '<gray>Searching (radius {0})...'),

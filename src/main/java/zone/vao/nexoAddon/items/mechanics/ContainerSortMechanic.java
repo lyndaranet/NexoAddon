@@ -4,6 +4,7 @@ import com.nexomc.nexo.api.NexoItems;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
@@ -29,9 +30,34 @@ import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.utils.ContainerAccess;
 import zone.vao.nexoAddon.utils.Messages;
 
-/** Right-click a physical chest/barrel. No item is ever recreated from Material or a Nexo builder. */
-public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldownSeconds, String permission,
+/**
+ * Right-click a physical chest/barrel and/or sort the own inventory (slots 9-35 only: never hotbar, armor, offhand or
+ * cursor). No item is ever recreated from Material or a Nexo builder.
+ */
+public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, ContainerSortPlanner.Mode then, SortTarget target,
+                                   InventoryTrigger inventoryTrigger, int cooldownSeconds, String permission,
                                    Sound sound, Map<String, String> messages, MechanicLimits limits) {
+    /** What the item sorts. {@code CONTAINER} keeps the behavior of items that do not configure a target. */
+    public enum SortTarget { CONTAINER, INVENTORY, BOTH }
+
+    /** Click that sorts the own inventory. Right-click on a container is already taken by the container sort. */
+    public enum InventoryTrigger {
+        RIGHT_CLICK_AIR, SHIFT_RIGHT_CLICK_AIR, SHIFT_LEFT_CLICK_AIR;
+
+        boolean matches(Action action, boolean sneaking) {
+            return switch (this) {
+                case RIGHT_CLICK_AIR -> action == Action.RIGHT_CLICK_AIR;
+                case SHIFT_RIGHT_CLICK_AIR -> action == Action.RIGHT_CLICK_AIR && sneaking;
+                case SHIFT_LEFT_CLICK_AIR -> action == Action.LEFT_CLICK_AIR && sneaking;
+            };
+        }
+    }
+
+    /** First storage slot of the main inventory; 0-8 is the hotbar. */
+    static final int MAIN_FROM = 9;
+    /** End (exclusive) of the main inventory; storage contents have 36 slots. */
+    static final int MAIN_TO = 36;
+
     static final ContainerSortPlanner.Stacks<ItemStack> STACKS = new ContainerSortPlanner.Stacks<>() {
         public boolean empty(ItemStack stack) {
             return stack == null || stack.getType().isAir() || stack.getAmount() <= 0;
@@ -46,6 +72,9 @@ public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldown
             ItemStack copy = stack.clone();
             copy.setAmount(amount);
             return copy;
+        }
+        public int category(ItemStack stack) {
+            return NexoAddon.getInstance().getItemCategories().rank(stack.getType(), NexoItems.idFromItem(stack));
         }
     };
 
@@ -81,6 +110,70 @@ public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldown
         }
     }
 
+    /** Where a sort happens: the resolved container or the player's own inventory. */
+    private interface Source {
+        List<ItemStack> snapshot();
+        Optional<List<ItemStack>> plan(List<ItemStack> before, ContainerSortMechanic mechanic);
+        boolean authorized(Player player);
+        /** Re-resolves and re-authorizes right before the commit; false aborts without any change. */
+        boolean stillValid(Player player);
+        boolean commit(List<ItemStack> before, List<ItemStack> after);
+        String successKey();
+        String unchangedKey();
+    }
+
+    private static final class ContainerSource implements Source {
+        private final Block clicked;
+        private final Target target;
+        private Target current;
+
+        ContainerSource(Block clicked, Target target) {
+            this.clicked = clicked;
+            this.target = target;
+        }
+
+        public List<ItemStack> snapshot() { return ContainerSortMechanicListener.snapshot(target.inventory()); }
+        public Optional<List<ItemStack>> plan(List<ItemStack> before, ContainerSortMechanic mechanic) {
+            return ContainerSortPlanner.plan(before, STACKS, mechanic.mode(), mechanic.then(),
+                target.inventory().getMaxStackSize());
+        }
+        public boolean authorized(Player player) { return ContainerAccess.mayModify(player, target.blocks()); }
+        public boolean stillValid(Player player) {
+            current = Target.resolve(clicked);
+            return target.sameTarget(current) && ContainerAccess.mayModify(player, current.blocks());
+        }
+        public boolean commit(List<ItemStack> before, List<ItemStack> after) {
+            return ContainerSortPlanner.commitIfUnchanged(before, after, STACKS,
+                () -> ContainerSortMechanicListener.snapshot(current.inventory()),
+                contents -> current.inventory().setStorageContents(contents.toArray(ItemStack[]::new)));
+        }
+        public String successKey() { return "success"; }
+        public String unchangedKey() { return "unchanged"; }
+    }
+
+    /** Own inventory: only slots 9-35 are planned and written; hotbar, armor, offhand and cursor are never read. */
+    private static final class InventorySource implements Source {
+        private final Player player;
+
+        InventorySource(Player player) { this.player = player; }
+
+        public List<ItemStack> snapshot() { return ContainerSortMechanicListener.snapshot(player.getInventory()); }
+        public Optional<List<ItemStack>> plan(List<ItemStack> before, ContainerSortMechanic mechanic) {
+            return ContainerSortPlanner.planRange(before, MAIN_FROM, MAIN_TO, STACKS, mechanic.mode(), mechanic.then(),
+                player.getInventory().getMaxStackSize());
+        }
+        public boolean authorized(Player ignored) { return true; }
+        public boolean stillValid(Player ignored) { return player.isOnline(); }
+        public boolean commit(List<ItemStack> before, List<ItemStack> after) {
+            return ContainerSortPlanner.commitIfUnchanged(before, after, STACKS,
+                () -> ContainerSortMechanicListener.snapshot(player.getInventory()), contents -> {
+                    for (int slot = MAIN_FROM; slot < MAIN_TO; slot++) player.getInventory().setItem(slot, contents.get(slot));
+                });
+        }
+        public String successKey() { return "inventory_success"; }
+        public String unchangedKey() { return "inventory_unchanged"; }
+    }
+
     public static class ContainerSortMechanicListener implements Listener {
         private record CooldownKey(UUID player, String itemId) {}
         private final Map<CooldownKey, Long> cooldowns = new ConcurrentHashMap<>();
@@ -88,18 +181,36 @@ public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldown
 
         @EventHandler(priority = EventPriority.HIGHEST)
         public void onInteract(PlayerInteractEvent event) {
-            if (event.getHand() != EquipmentSlot.HAND || event.getAction() != Action.RIGHT_CLICK_BLOCK
-                || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) return;
+            if (event.getHand() != EquipmentSlot.HAND) return;
+            Action action = event.getAction();
+            boolean block = action == Action.RIGHT_CLICK_BLOCK;
+            if (!block && action != Action.RIGHT_CLICK_AIR && action != Action.LEFT_CLICK_AIR) return;
+            // Air clicks are often pre-cancelled by Bukkit: only an explicit item-use denial counts.
+            if (event.useItemInHand() == Event.Result.DENY
+                || (block && event.useInteractedBlock() == Event.Result.DENY)) return;
             Player player = event.getPlayer();
             ItemStack held = player.getInventory().getItemInMainHand();
             String itemId = NexoItems.idFromItem(held);
             Mechanics mechanics = itemId == null ? null : NexoAddon.getInstance().getMechanics().get(itemId);
             ContainerSortMechanic mechanic = mechanics == null ? null : mechanics.getContainerSortMechanic();
             if (mechanic == null) return;
-            Target target = Target.resolve(event.getClickedBlock());
-            if (target == null) return;
 
+            Source source;
+            if (block) {
+                if (mechanic.target() == SortTarget.INVENTORY) return;
+                Target target = Target.resolve(event.getClickedBlock());
+                if (target == null) return;
+                source = new ContainerSource(event.getClickedBlock(), target);
+            } else {
+                if (mechanic.target() == SortTarget.CONTAINER
+                    || !mechanic.inventoryTrigger().matches(action, player.isSneaking())) return;
+                source = new InventorySource(player);
+            }
             event.setCancelled(true); // also suppress vanilla opening/placement/consumption on no-op or rejection
+            run(player, held, itemId, mechanic, source);
+        }
+
+        private void run(Player player, ItemStack held, String itemId, ContainerSortMechanic mechanic, Source source) {
             UUID uuid = player.getUniqueId();
             int tick = Bukkit.getCurrentTick();
             Integer previous = handledTick.put(uuid, tick);
@@ -120,7 +231,7 @@ public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldown
                 mechanic.message(player, "empty");
                 return;
             }
-            if (!ContainerAccess.mayModify(player, target.blocks())) {
+            if (!source.authorized(player)) {
                 mechanic.message(player, "denied");
                 return;
             }
@@ -128,39 +239,36 @@ public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, int cooldown
             // Independent clones: getStorageContents() alone does not detach mutable ItemStacks.
             int heldSlot = player.getInventory().getHeldItemSlot();
             ItemStack originalHeld = held.clone();
-            List<ItemStack> before = snapshot(target.inventory());
-            var planned = ContainerSortPlanner.plan(before, STACKS, mechanic.mode(), target.inventory().getMaxStackSize());
+            List<ItemStack> before = source.snapshot();
+            var planned = source.plan(before, mechanic);
             if (planned.isEmpty()) {
                 mechanic.message(player, "changed");
                 return;
             }
             List<ItemStack> after = planned.get();
             if (ContainerSortPlanner.matches(before, after, STACKS)) {
-                mechanic.message(player, "unchanged");
+                mechanic.message(player, source.unchangedKey());
                 return;
             }
             ItemStack usedHeld = originalHeld.clone();
             if (mechanic.limits().tryUse(usedHeld) == MechanicLimits.UseResult.EMPTY) return;
 
             // Re-resolve physical blocks, then authorize again. No yielding/asynchronous work in this handler.
-            Target current = Target.resolve(event.getClickedBlock());
-            if (!target.sameTarget(current) || !ContainerAccess.mayModify(player, current.blocks())) {
+            if (!source.stillValid(player)) {
                 mechanic.message(player, "denied");
                 return;
             }
-            // Last operations before setContents are exact comparisons. On conflict, discard the entire plan/use.
+            // Last operations before the write are exact comparisons. On conflict, discard the entire plan/use.
             if (player.getInventory().getHeldItemSlot() != heldSlot
                 || !originalHeld.equals(player.getInventory().getItemInMainHand())
-                || !ContainerSortPlanner.commitIfUnchanged(before, after, STACKS,
-                    () -> snapshot(current.inventory()),
-                    contents -> current.inventory().setStorageContents(contents.toArray(ItemStack[]::new)))) {
+                || !source.commit(before, after)) {
                 mechanic.message(player, "changed");
                 return;
             }
             if (mechanic.limits().hasUses()) player.getInventory().setItemInMainHand(usedHeld);
             if (mechanic.cooldownSeconds() > 0) cooldowns.put(key, System.currentTimeMillis());
             if (mechanic.sound() != null) player.playSound(player.getLocation(), mechanic.sound(), 1, 1);
-            mechanic.message(player, "success");
+            mechanic.message(player, source.successKey());
         }
 
         @EventHandler
