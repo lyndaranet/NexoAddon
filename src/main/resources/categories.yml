@@ -13,61 +13,82 @@
 # Regeln:
 #   - Ein Nexo-Item wird nur über seine ID eingeordnet, nie über sein Trägermaterial.
 #   - Überschneidung: genaue Einträge schlagen Muster, Muster schlagen Tags; sonst gewinnt die kleinere order.
+#     Jedes Material landet dadurch in genau einer Kategorie.
 #   - Ein ungültiger Eintrag (unbekanntes Material/Tag/Nexo-ID, Muster ohne Treffer) verhindert, dass diese
 #     Kategorie geladen wird; die Konsole nennt den Pfad. Die übrigen Kategorien laden weiter.
 #   - "other" sammelt alles ohne Kategorie und steht standardmäßig ganz hinten. Hier nur name/order setzen.
 #   - Nexo-Muster und -IDs werden beim Laden gegen die geladenen Nexo-Items geprüft.
+#   - Die Datei wird nur beim ersten Start nach plugins/NexoAddon/ kopiert; Änderungen dort von Hand übernehmen.
 categories:
-  tools:
-    name: "Werkzeuge"
+  tools_weapons:
+    name: "Werkzeug und Waffen"
     order: 10
-    entries: ["*_PICKAXE", "*_AXE", "*_SHOVEL", "*_HOE", FISHING_ROD, SHEARS, FLINT_AND_STEEL, BRUSH, SPYGLASS, COMPASS, CLOCK]
-  weapons:
-    name: "Waffen"
-    order: 20
-    entries: ["*_SWORD", BOW, CROSSBOW, TRIDENT, MACE, SHIELD, ARROW, SPECTRAL_ARROW, "tag:arrows"]
+    entries: ["*_PICKAXE", "*_AXE", "*_SHOVEL", "*_HOE", "*_SWORD", "*_SPEAR", BOW, CROSSBOW, TRIDENT, MACE, SHIELD, ARROW,
+      SPECTRAL_ARROW, "tag:arrows", FISHING_ROD, SHEARS, FLINT_AND_STEEL, BRUSH, SPYGLASS, COMPASS, CLOCK]
   armor:
     name: "Rüstung"
+    order: 20
+    entries: ["*_HELMET", "*_CHESTPLATE", "*_LEGGINGS", "*_BOOTS", "*_HORSE_ARMOR", "*_NAUTILUS_ARMOR", WOLF_ARMOR, ELYTRA]
+  mob_drops:
+    name: "Monster-Drops"
     order: 30
-    entries: ["*_HELMET", "*_CHESTPLATE", "*_LEGGINGS", "*_BOOTS", ELYTRA, TURTLE_HELMET]
-  food:
-    name: "Nahrung"
+    entries: [ROTTEN_FLESH, BONE, STRING, SPIDER_EYE, FERMENTED_SPIDER_EYE, GUNPOWDER, ENDER_PEARL, ENDER_EYE, BLAZE_ROD,
+      BLAZE_POWDER, MAGMA_CREAM, SLIME_BALL, GHAST_TEAR, PHANTOM_MEMBRANE, PRISMARINE_SHARD, PRISMARINE_CRYSTALS,
+      SHULKER_SHELL, NAUTILUS_SHELL, NETHER_STAR, BREEZE_ROD, WIND_CHARGE, TOTEM_OF_UNDYING, CREAKING_HEART,
+      SKELETON_SKULL, WITHER_SKELETON_SKULL, ZOMBIE_HEAD, CREEPER_HEAD, PIGLIN_HEAD, DRAGON_HEAD]
+  animal_products:
+    name: "Tierprodukte"
     order: 40
-    entries: [APPLE, GOLDEN_APPLE, BREAD, COOKED_BEEF, COOKED_PORKCHOP, COOKED_CHICKEN, COOKED_MUTTON, COOKED_RABBIT,
-      COOKED_COD, COOKED_SALMON, BAKED_POTATO, CARROT, GOLDEN_CARROT, MELON_SLICE, SWEET_BERRIES, GLOW_BERRIES,
-      PUMPKIN_PIE, COOKIE, CAKE, DRIED_KELP, "*_STEW", "*_SOUP"]
+    entries: [LEATHER, FEATHER, RABBIT_HIDE, RABBIT_FOOT, EGG, TURTLE_EGG, SNIFFER_EGG, TURTLE_SCUTE,
+      ARMADILLO_SCUTE, INK_SAC, GLOW_INK_SAC, HONEYCOMB, HONEY_BOTTLE, MILK_BUCKET, BEEF, PORKCHOP, CHICKEN, MUTTON,
+      RABBIT, COD, SALMON, TROPICAL_FISH, PUFFERFISH]
   ores:
-    name: "Erze und Rohstoffe"
+    name: "Erze und Barren"
     order: 50
     entries: ["tag:coal_ores", "tag:iron_ores", "tag:gold_ores", "tag:diamond_ores", "tag:emerald_ores",
-      "tag:lapis_ores", "tag:redstone_ores", "tag:copper_ores", COAL, CHARCOAL, RAW_IRON, RAW_GOLD, RAW_COPPER,
-      IRON_INGOT, GOLD_INGOT, COPPER_INGOT, NETHERITE_INGOT, DIAMOND, EMERALD, LAPIS_LAZULI, REDSTONE, QUARTZ,
-      AMETHYST_SHARD, NETHERITE_SCRAP]
-  wood:
-    name: "Holz"
-    order: 60
-    entries: ["tag:logs", "tag:planks", "tag:wooden_slabs", "tag:wooden_stairs", "tag:wooden_doors",
-      "tag:wooden_fences", "STICK"]
+      "tag:lapis_ores", "tag:redstone_ores", "tag:copper_ores", NETHER_QUARTZ_ORE, ANCIENT_DEBRIS, "*_ORE", "*_INGOT",
+      "*_NUGGET", "RAW_*", COAL, CHARCOAL, DIAMOND, EMERALD, LAPIS_LAZULI, QUARTZ, AMETHYST_SHARD, NETHERITE_SCRAP,
+      COAL_BLOCK, IRON_BLOCK, GOLD_BLOCK, COPPER_BLOCK, DIAMOND_BLOCK, EMERALD_BLOCK, LAPIS_BLOCK, NETHERITE_BLOCK,
+      QUARTZ_BLOCK, AMETHYST_BLOCK]
   stone:
     name: "Stein"
+    order: 60
+    entries: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, CALCITE, BASALT,
+      SMOOTH_BASALT, BLACKSTONE, NETHERRACK, END_STONE, OBSIDIAN, CRYING_OBSIDIAN, "tag:base_stone_overworld",
+      "tag:base_stone_nether", "tag:stone_crafting_materials", "STONE_*", "SMOOTH_STONE*", "POLISHED_*",
+      "MOSSY_COBBLESTONE*", "COBBLESTONE_*", "COBBLED_DEEPSLATE_*", "DEEPSLATE_*", "BLACKSTONE_*",
+      CHISELED_DEEPSLATE, CHISELED_POLISHED_BLACKSTONE]
+  sand_gravel:
+    name: "Sand und Kies"
     order: 70
-    entries: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, CALCITE,
-      "tag:stone_bricks", "*_BRICKS", "tag:stone_crafting_materials"]
-  blocks:
-    name: "Baublöcke"
+    entries: [GRAVEL, SUSPICIOUS_GRAVEL, SUSPICIOUS_SAND, "tag:sand", "*SANDSTONE*"]
+  wood:
+    name: "Holz"
     order: 80
-    entries: ["tag:wool", "tag:terracotta", "tag:slabs", "tag:stairs", "tag:walls", "tag:sand",
-      "*_CONCRETE", "*_CONCRETE_POWDER", "*_GLAZED_TERRACOTTA", "tag:beds", "tag:candles"]
+    entries: ["tag:logs", "tag:planks", "tag:wooden_slabs", "tag:wooden_stairs", "tag:wooden_doors",
+      "tag:wooden_fences", "tag:wooden_trapdoors", "tag:wooden_buttons", "tag:wooden_pressure_plates", "tag:fence_gates",
+      "tag:signs", "tag:hanging_signs", STICK, BOWL, "*_SHELF", "BAMBOO_*"]
+  plants_food:
+    name: "Pflanzen und Nahrung"
+    order: 90
+    entries: ["tag:saplings", "tag:flowers", "*_MUSHROOM", "*_FUNGUS", "*_ROOTS", FERN, LARGE_FERN, SHORT_GRASS,
+      TALL_GRASS, DEAD_BUSH, SEAGRASS, COCOA_BEANS, NETHER_WART, "tag:leaves", "tag:crops", "*_SEEDS", WHEAT, POTATO, BEETROOT, CARROT,
+      SUGAR_CANE, SUGAR, KELP, BAMBOO, CACTUS, VINE, LILY_PAD, MOSS_BLOCK, BONE_MEAL, APPLE, GOLDEN_APPLE,
+      ENCHANTED_GOLDEN_APPLE, BREAD, "COOKED_*", BAKED_POTATO, POISONOUS_POTATO, GOLDEN_CARROT, MELON, MELON_SLICE,
+      PUMPKIN, SWEET_BERRIES, GLOW_BERRIES, CHORUS_FRUIT, PUMPKIN_PIE, COOKIE, CAKE, DRIED_KELP, "*_STEW",
+      BEETROOT_SOUP]
   redstone:
     name: "Redstone und Transport"
-    order: 90
-    entries: [REDSTONE_TORCH, REPEATER, COMPARATOR, OBSERVER, PISTON, STICKY_PISTON, HOPPER, DROPPER, DISPENSER,
-      LEVER, "tag:buttons", "tag:pressure_plates", RAIL, POWERED_RAIL, DETECTOR_RAIL, ACTIVATOR_RAIL, MINECART,
-      "*_BOAT", "*_CHEST_BOAT"]
-  farming:
-    name: "Farmen und Natur"
     order: 100
-    entries: ["tag:saplings", "tag:flowers", "tag:leaves", WHEAT_SEEDS, BEETROOT_SEEDS, PUMPKIN_SEEDS, MELON_SEEDS,
-      WHEAT, POTATO, BEETROOT, BONE_MEAL, DIRT, GRASS_BLOCK, PODZOL, MYCELIUM, "tag:crops"]
+    entries: [REDSTONE, REDSTONE_BLOCK, REDSTONE_LAMP, REDSTONE_TORCH, REPEATER, COMPARATOR, OBSERVER, PISTON,
+      STICKY_PISTON, HOPPER, DROPPER, DISPENSER, LEVER, TNT, TARGET, DAYLIGHT_DETECTOR, TRIPWIRE_HOOK, "tag:buttons",
+      "tag:pressure_plates", RAIL, POWERED_RAIL, DETECTOR_RAIL, ACTIVATOR_RAIL, MINECART, "*_BOAT", "*_CHEST_BOAT",
+      "*_RAFT"]
+  blocks:
+    name: "Baublöcke"
+    order: 110
+    entries: ["tag:wool", "tag:terracotta", "tag:slabs", "tag:stairs", "tag:walls", BRICKS, "*_BRICKS", "*_CONCRETE",
+      "*_CONCRETE_POWDER", "*_GLAZED_TERRACOTTA", "*GLASS", "*_GLASS_PANE", "tag:beds", "tag:candles", DIRT,
+      COARSE_DIRT, ROOTED_DIRT, GRASS_BLOCK, PODZOL, MYCELIUM, MUD, CLAY]
   other:
     name: "Sonstiges"
