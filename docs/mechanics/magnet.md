@@ -7,7 +7,7 @@
 | **Config-Key** | `Mechanics.magnet` |
 | **Gilt für** | Item (beliebiger Inventarplatz – ein aktiver Magnet pro Spieler) |
 | **Listener-Klasse** | `Magnet.MagnetListener` |
-| **Toggle/Sneak-Verhalten** | Rechtsklick (Luft oder Block) mit dem Item in der Hand schaltet AN/AUS um; Status wird im Item (PersistentDataContainer) und in der Lore gespeichert |
+| **Toggle/Sneak-Verhalten** | Rechtsklick (Luft oder Block) mit dem Item in der Hand schaltet AN/AUS um; Status wird im Item (PersistentDataContainer) und in der Lore gespeichert. Ausnahme: Shift + Rechtsklick auf einem Item, das zusätzlich `item_storage` mit `open_trigger: shift_right_click` trägt, schaltet nicht um (das Lager öffnet sich) |
 
 ## Was macht sie?
 
@@ -154,5 +154,5 @@ Automatisiert geprüft: Config-Default und explizite Einschränkung, Owner/Trust
 - Vor der Aufnahme gelten unverändert: Drop-Filter, Plot-/Weltregeln, Item-Besitzer. **Items in ihrer Pickup-Verzögerung** werden nicht direkt genommen, sondern wie bei `pull` herangezogen. Bei jeder Aufnahme wird `EntityPickupItemEvent` ausgelöst; ein Abbruch durch ein anderes Plugin lässt das Item liegen.
 - `direct`: `inventory.addItem`; was nicht passt, bleibt mit verringerter Menge am Boden (kein Zug).
 - `storage`: Die passenden Speicher-Items werden pro Durchlauf einmal gesucht (Menge 1, Welt/Permission/Filter des Speichers erlauben es). Der Rest, der nicht passt, wird normal herangezogen. Speicher-Items selbst (und Behälter mit Speicher-Items) werden nie eingelegt.
-- **Rechtsklick-Konflikt:** Der Magnet schaltet bei **jedem** Rechtsklick mit dem Item in der Hand um. Dasselbe Item sollte deshalb nicht zusätzlich `item_storage` mit `open_trigger: right_click` tragen; getrennte Items oder `shift_right_click` verwenden.
+- **Rechtsklick-Konflikt:** Der Magnet schaltet bei jedem Rechtsklick mit dem Item in der Hand um, außer bei Shift + Rechtsklick auf einem Item mit `item_storage` und `open_trigger: shift_right_click` (dort öffnet sich nur das Lager). Dasselbe Item sollte deshalb nicht `item_storage` mit `open_trigger: right_click` tragen; Beispiel mit beiden Mechanics: `bubbels_schleim` in `!nexo_files/items/community/`.
 - Beispiele: [MAGNET_CONFIG_EXAMPLE.yml](../../src/main/resources/examples/MAGNET_CONFIG_EXAMPLE.yml) (`direkt_magnet`, `speicher_magnet`).

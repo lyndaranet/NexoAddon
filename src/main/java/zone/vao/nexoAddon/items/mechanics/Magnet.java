@@ -32,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.items.storage.ItemStorage;
+import zone.vao.nexoAddon.items.storage.ItemStorageMechanic;
 
 public record Magnet(boolean enabled, int radius, double pullSpeed,
                      String particleType, int particleAmount,
@@ -166,7 +167,7 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
             ItemStack item = player.getInventory().getItemInMainHand();
             String itemId = NexoItems.idFromItem(item);
 
-            if (!hasMagnet(itemId)) {
+            if (!hasMagnet(itemId) || opensStorageInstead(player, item)) {
                 return;
             }
 
@@ -177,6 +178,13 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
             setActive(item, nowActive, magnet);
             // ItemStack-Referenz im Inventar aktualisieren
             player.getInventory().setItemInMainHand(item);
+        }
+
+        /** Shift + Rechtsklick öffnet das Lager desselben Items (item_storage) und schaltet den Magneten nicht um. */
+        static boolean opensStorageInstead(final Player player, final ItemStack item) {
+            final ItemStorageMechanic storage = ItemStorage.mechanicOf(item);
+            return player.isSneaking() && storage != null
+                && storage.openTrigger() == ItemStorageMechanic.Trigger.SHIFT_RIGHT_CLICK;
         }
 
         public static void startMagnetTask() {
