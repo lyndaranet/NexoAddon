@@ -270,6 +270,9 @@ public final class InventoryLoaders {
                 s -> ConfigParsers.parseDropFilter(s, "filter")));
             // Without its own id a storage item could stack and be duplicated.
             if (mechanic.getUniqueId() == null) mechanic.setUniqueId(true);
+            // A stack shares one id, so a split stack would duplicate the content: never stackable.
+            final var builder = com.nexomc.nexo.api.NexoItems.itemFromId(section.getName());
+            if (builder != null) builder.maxStackSize(1).regenerateItem();
         } catch (IllegalArgumentException e) {
             NexoAddon.getInstance().getLogger().warning("Invalid item_storage of '" + section.getName() + "': "
                 + e.getMessage() + " - mechanic not loaded");

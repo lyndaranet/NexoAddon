@@ -96,11 +96,14 @@ public final class ItemStorage {
 
     // ------------------------------------------------------------- Erkennung
 
+    /** Nexo-ID eines Items; in Tests ersetzbar, weil Nexo ohne Server nicht initialisierbar ist. */
+    static java.util.function.Function<ItemStack, @Nullable String> ids = NexoItems::idFromItem;
+
     public static @Nullable ItemStorageMechanic mechanicOf(final @Nullable ItemStack stack) {
-        if (stack == null || stack.getType().isAir()) {
+        if (stack == null || stack.isEmpty()) {
             return null;
         }
-        final String id = NexoItems.idFromItem(stack);
+        final String id = ids.apply(stack);
         final Mechanics mechanics = id == null ? null : NexoAddon.getInstance().getMechanics().get(id);
         return mechanics == null ? null : mechanics.getItemStorageMechanic();
     }
@@ -111,7 +114,7 @@ public final class ItemStorage {
 
     /** Ein Speicher-Item selbst oder ein Shulker/Bündel, das eines enthält (kein Verschachteln). */
     public static boolean holdsStorageItem(final @Nullable ItemStack stack) {
-        if (stack == null || stack.getType().isAir()) {
+        if (stack == null || stack.isEmpty()) {
             return false;
         }
         if (isStorageItem(stack)) {
@@ -134,7 +137,7 @@ public final class ItemStorage {
 
     /** Darf der Stack in diesen Speicher: kein Speicher-Item (auch nicht verpackt) und der Filter erlaubt ihn. */
     public static boolean acceptable(final @Nullable ItemStorageMechanic mechanic, final @Nullable ItemStack stack) {
-        if (stack == null || stack.getType().isAir()) {
+        if (stack == null || stack.isEmpty()) {
             return true;
         }
         return !holdsStorageItem(stack) && (mechanic == null || DropFilter.allows(mechanic.filter(), stack));
@@ -144,7 +147,10 @@ public final class ItemStorage {
 
     /** Fügt in das erste passende Speicher-Item des Spielers ein; der Rest ({@code null} = alles) bleibt beim Aufrufer. */
     public @Nullable ItemStack insert(final Player player, final ItemStack stack) {
-        return targets(player).insert(stack);
+        final Targets targets = targets(player);
+        final ItemStack rest = targets.insert(stack);
+        targets.flush();
+        return rest;
     }
 
     /** Sucht die Speicher-Items erst beim ersten Einfügen, damit ein Magnet-Durchlauf ohne Drops nichts kostet. */
@@ -160,6 +166,11 @@ public final class ItemStorage {
             this.player = player;
         }
 
+        /** Schreibt alles Eingefügte sofort in die Items zurück; am Ende jedes Durchlaufs aufrufen. */
+        public void flush() {
+            if (candidates != null) ItemStorage.this.flush(player);
+        }
+
         /** Gibt es überhaupt ein Speicher-Item, das einsammeln darf. */
         public boolean available() {
             return !candidates().isEmpty();
@@ -167,7 +178,7 @@ public final class ItemStorage {
 
         /** @return der Rest, der nicht (mehr) passte, oder {@code null}, wenn alles aufgenommen wurde */
         public @Nullable ItemStack insert(final ItemStack stack) {
-            if (stack.getType().isAir() || stack.getAmount() <= 0) {
+            if (stack.isEmpty() || stack.getAmount() <= 0) {
                 return null;
             }
             if (holdsStorageItem(stack)) {
@@ -193,10 +204,12 @@ public final class ItemStorage {
         private List<State> candidates() {
             if (candidates == null) {
                 candidates = new ArrayList<>();
-                for (final ItemStack stack : player.getInventory().getContents()) {
+                final ItemStack[] contents = player.getInventory().getContents();
+                for (final ItemStack stack : contents) {
                     final ItemStorageMechanic mechanic = mechanicOf(stack);
-                    if (mechanic == null || stack.getAmount() != 1 || !mayInsert(player, mechanic)) {
-                        continue;
+                    if (mechanic == null || stack.getAmount() != 1 || !mayInsert(player, mechanic)
+                        || occurrences(contents, player.getItemOnCursor(), UniqueId.of(stack)) != 1) {
+                        continue; // a duplicated id could be written back into the wrong item
                     }
                     final State state = stateFor(player, stack, mechanic);
                     if (state != null) candidates.add(state);
@@ -204,6 +217,17 @@ public final class ItemStorage {
             }
             return candidates;
         }
+    }
+
+    private static int occurrences(final ItemStack[] contents, final ItemStack cursor, final @Nullable UUID id) {
+        if (id == null) {
+            return 0;
+        }
+        int count = id.equals(UniqueId.of(cursor)) ? 1 : 0;
+        for (final ItemStack stack : contents) {
+            if (stack != null && id.equals(UniqueId.of(stack))) count++;
+        }
+        return count;
     }
 
     /** Welt und Recht gelten auch für das stille Einfügen; {@code requires} und Meldungen bleiben dem Öffnen. */
@@ -227,7 +251,7 @@ public final class ItemStorage {
             return OpenResult.INVALID;
         }
         final UUID itemId = UniqueId.ensure(held);
-        if (itemId == null) {
+        if (itemId == null || locate(player, itemId) == null) {
             return OpenResult.INVALID;
         }
         if (!mechanic.limits().isAllowedFor(player)
@@ -417,17 +441,20 @@ public final class ItemStorage {
     }
 
     private @Nullable Located locate(final Player player, final UUID itemId) {
+        // Ambiguous (the id exists twice, e.g. a split stack or a creative clone): never guess which one to write.
         final ItemStack[] contents = player.getInventory().getContents();
+        Located found = null;
         for (int slot = 0; slot < contents.length; slot++) {
             if (contents[slot] != null && itemId.equals(UniqueId.of(contents[slot])) && isStorageItem(contents[slot])) {
-                return new Located(slot, contents[slot]);
+                if (found != null) return null;
+                found = new Located(slot, contents[slot]);
             }
         }
         final ItemStack cursor = player.getItemOnCursor();
         if (itemId.equals(UniqueId.of(cursor)) && isStorageItem(cursor)) {
-            return new Located(-1, cursor);
+            return found != null ? null : new Located(-1, cursor);
         }
-        return null;
+        return found;
     }
 
     private boolean writeInto(final ItemStack stack, final State state) {

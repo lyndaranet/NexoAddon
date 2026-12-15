@@ -57,6 +57,8 @@ test_biomfinder:
 
 ## Messung (Paper 26.1.2-74, Welt mit Seed, Koordinaten um 20 000, 0 geladene Chunks)
 
+Zusätzlich zur Zahl der geladenen Chunks wurde mit einem `ChunkLoadEvent`-Zähler geprüft: bei allen Raster-Läufen 0 Events.
+
 | Methode | Kosten | Chunks geladen |
 |---|---|---|
 | `World#getBiome(x,y,z)` | 9–12 µs je Punkt | 0 |

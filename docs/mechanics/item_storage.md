@@ -53,6 +53,7 @@ test_erzbeutel:
 **Dupe-Schutz**
 - Pro Item-UUID höchstens eine offene Ansicht; ein zweiter Öffner erhält „gerade geöffnet“.
 - Solange eine Ansicht offen ist, kann **kein** Speicher-Item bewegt werden: gesperrt sind alle Klicktypen (Shift, Zahlentaste, Nebenhand-Tausch, Doppelklick, Drop, Drag) mit einem Speicher-Item als Ziel, Quelle, Cursor, Hotbar- oder Nebenhand-Item.
+- Das Item wird beim Laden auf Stapelgröße 1 gesetzt (ein gemeinsamer Stack würde sich beim Teilen duplizieren). Existiert dieselbe UUID trotzdem zweimal (Kreativ-Klon, andere Plugins), werden **beide** Items nicht geöffnet und nicht befüllt.
 - Keine Verschachtelung: Speicher-Items sowie Shulker/Bündel, die eines enthalten, werden nicht hineingelegt.
 - Verlässt das Item den Slot (Wegwerfen, Tod, Wegnehmen durch andere Mechanics), schließt die Ansicht. Der Inhalt wird bei Schließen, Wegwerfen, Tod, Quit und `onDisable` ins Item zurückgeschrieben; beim Tod auch in die Drop-Kopie.
 - Der Zustand im Speicher existiert nur zwischen einer Änderung und dem Zurückschreiben im nächsten Tick (höchstens ein PDC-Schreibvorgang je Tick und Spieler) und wird danach verworfen, sodass kein veralteter Stand ein verschobenes Item überschreibt. Kein Idle-Task.

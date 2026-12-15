@@ -285,6 +285,8 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
                 pulledAny = true;
             }
 
+            if (storage != null) storage.flush();
+
             if (pulledAny && magnet.soundType() != null && !magnet.soundType().isEmpty()) {
                 try {
                     Sound sound = Sound.valueOf(magnet.soundType().toUpperCase());

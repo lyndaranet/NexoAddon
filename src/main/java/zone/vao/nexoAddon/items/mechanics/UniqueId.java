@@ -24,7 +24,7 @@ public record UniqueId(boolean enabled) {
 
     /** Die UUID des Items oder {@code null}, wenn es keine (gültige) trägt. */
     public static UUID of(ItemStack item) {
-        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return null;
+        if (item == null || item.isEmpty() || !item.hasItemMeta()) return null;
         String raw = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
         if (raw == null) return null;
         try {
