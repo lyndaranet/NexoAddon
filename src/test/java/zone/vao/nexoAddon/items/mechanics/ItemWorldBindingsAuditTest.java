@@ -263,6 +263,11 @@ class ItemWorldBindingsAuditTest {
                 assertNotNull(mechanics.getGrowthMechanic(), id);
                 return mechanics.getGrowthMechanic().limits()::isAllowedFor;
             }
+            case "biome_locator" -> {
+                BlockLoaders.loadBiomeLocatorMechanic(item, mechanics);
+                assertNotNull(mechanics.getBiomeLocatorMechanic(), id);
+                return mechanics.getBiomeLocatorMechanic().limits()::isAllowedFor;
+            }
             case "block_locator" -> {
                 BlockLoaders.loadBlockLocatorMechanic(item, mechanics);
                 assertNotNull(mechanics.getBlockLocatorMechanic(), id);

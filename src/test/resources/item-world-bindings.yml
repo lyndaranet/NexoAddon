@@ -12,3 +12,4 @@ items:
   test_magnet_plot: {file: tests/02_inventar_abbau.yml, mechanic: magnet, policy: citybuild_owner}
   test_magnet_trusted: {file: tests/02_inventar_abbau.yml, mechanic: magnet, policy: citybuild_plots}
   test_inf_rakete_welt: {file: tests/05_infinite.yml, mechanic: infinite, policy: deny_event_citybuild}
+  saschkos_biomfinder: {file: community/saschkos_biomfinder.yml, mechanic: biome_locator, policy: farm_only}
