@@ -189,6 +189,7 @@ public class ItemConfigUtil {
                 loadUnstackableMechanic(itemSection, mechanic);
                 loadBlockAuraMechanic(itemSection, mechanic);
                 loadSignalMechanic(itemSection, mechanic);
+                loadFurnitureAbilityTrigger(itemSection, mechanic);
                 loadRememberMechanic(itemSection, mechanic);
                 loadEnchantifyMechanic(itemSection, mechanic);
                 loadAutoCatchMechanic(itemSection, mechanic);
@@ -641,6 +642,20 @@ public class ItemConfigUtil {
             double channel = section.getDouble("Mechanics.furniture.signal.channel");
             String role = section.getString("Mechanics.furniture.signal.role");
             mechanic.setSignal(radius, channel, role);
+        }
+    }
+
+    private static void loadFurnitureAbilityTrigger(ConfigurationSection section, Mechanics mechanic) {
+        ConfigurationSection base = section.getConfigurationSection("Mechanics.furniture.ability_trigger");
+        if (base == null) {
+            return;
+        }
+        try {
+            mechanic.setFurnitureAbilityTrigger(zone.vao.nexoAddon.items.furniture.FurnitureAbilityTrigger
+                .fromSection(base, trigger -> parseBeam(trigger, "beam.")));
+        } catch (IllegalArgumentException e) {
+            NexoAddon.getInstance().getLogger().warning("furniture.ability_trigger of '" + section.getName() + "': "
+                + e.getMessage() + " - mechanic not loaded");
         }
     }
 

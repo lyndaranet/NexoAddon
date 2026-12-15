@@ -187,6 +187,7 @@ public class Mechanics {
     private Unstackable unstackable;
     private BlockAura blockAura;
     private Signal signal;
+    private zone.vao.nexoAddon.items.furniture.FurnitureAbilityTrigger furnitureAbilityTrigger;
     private Remember remember;
     private Enchantify enchantify;
     private AutoCatch autoCatch;
@@ -430,6 +431,10 @@ public class Mechanics {
         double deltaX, double deltaY, double deltaZ, double speed, boolean force) {
         this.blockAura = new BlockAura(particle, xOffset, yOffset, zOffset, amount, deltaX, deltaY, deltaZ, speed,
             force);
+    }
+
+    public void setFurnitureAbilityTrigger(zone.vao.nexoAddon.items.furniture.FurnitureAbilityTrigger trigger) {
+        this.furnitureAbilityTrigger = trigger;
     }
 
     public void setSignal(int radius, double channel, String role) {
@@ -820,6 +825,7 @@ public class Mechanics {
         registerListener(new Unstackable.UnstackableListener(), plugin);
 
         registerListener(new Signal.SignalListener(), plugin);
+        registerListener(new zone.vao.nexoAddon.items.furniture.FurnitureAbilityListener(), plugin);
         registerListener(new VeinMiner.VeinMinerListener(), plugin);
         registerListener(new SandSmelt.SandSmeltListener(), plugin);
         registerListener(new InfiniteUseListener(), plugin);

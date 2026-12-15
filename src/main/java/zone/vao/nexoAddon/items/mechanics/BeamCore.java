@@ -35,6 +35,11 @@ public final class BeamCore {
         public static final Limits UNLIMITED = new Limits(Double.MAX_VALUE, Integer.MAX_VALUE, false);
     }
 
+    /** Die Bedingungen des Beams (Sneaken, Leben, Permission) für den Spieler. */
+    public static boolean conditionsMet(final Player player, final BeamMechanic mechanic) {
+        return AbilityActions.conditionsMet(player, mechanic.conditions());
+    }
+
     /** Spielt Sound und Selbst-Aktionen ab und schießt den Strahl vom {@code start} in {@code direction}. */
     public static void execute(final Player player, final BeamMechanic mechanic, final Location start,
                                final Vector direction, final Limits limits) {
