@@ -247,6 +247,7 @@ public class ItemConfigUtil {
                 zone.vao.nexoAddon.utils.config.ToolLoaders.loadMeasureMechanic(itemSection, mechanic);
                 InventoryLoaders.loadInventoryTransformMechanic(itemSection, mechanic);
                 InventoryLoaders.loadContainerSortMechanic(itemSection, mechanic);
+                InventoryLoaders.loadItemStorageMechanic(itemSection, mechanic);
                 InventoryLoaders.loadMaterialCounterMechanic(itemSection, mechanic);
                 InventoryLoaders.loadDurabilityRegenMechanic(itemSection, mechanic);
                 CombatLoaders.loadEventTriggerMechanic(itemSection, mechanic);
@@ -924,7 +925,9 @@ public class ItemConfigUtil {
 
         DropFilter dropFilter;
         final WorldFilter worlds;
+        final zone.vao.nexoAddon.items.mechanics.Magnet.Collect collect;
         try {
+            collect = zone.vao.nexoAddon.items.mechanics.Magnet.Collect.parse(section.get("Mechanics.magnet.collect"));
             for (final String key : List.of("plot_only", "trusted_plots", "wilderness_only")) {
                 final Object value = section.get("Mechanics.magnet." + key);
                 if (value != null && !(value instanceof Boolean)) {
@@ -958,7 +961,7 @@ public class ItemConfigUtil {
 
         mechanic.setMagnet(enabled, radius, pullSpeed, particleType, particleAmount,
             soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly,
-            dropFilter, items, experience, worlds);
+            dropFilter, items, experience, worlds, collect);
     }
 
     private static void loadGrapplingHookMechanic(ConfigurationSection section, Mechanics mechanic) {

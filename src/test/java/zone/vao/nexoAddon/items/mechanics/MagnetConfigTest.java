@@ -31,7 +31,7 @@ class MagnetConfigTest {
         loader.invoke(null, config, mechanics);
         verify(mechanics).setMagnet(anyBoolean(), anyInt(), anyDouble(), anyString(), anyInt(), anyString(),
             anyFloat(), anyFloat(), anyString(), anyString(), anyBoolean(), eq(expected), anyBoolean(),
-            isNull(), anyBoolean(), anyBoolean(), any(WorldFilter.class));
+            isNull(), anyBoolean(), anyBoolean(), any(WorldFilter.class), any(Magnet.Collect.class));
     }
 
     @Test void trustedPlotsAreEnabledByDefaultForItemsAndXp() throws Exception {

@@ -232,6 +232,7 @@ public class Mechanics {
     private TemporaryBlocksMechanic temporaryBlocksMechanic;
     private InventoryTransformMechanic inventoryTransformMechanic;
     private ContainerSortMechanic containerSortMechanic;
+    private zone.vao.nexoAddon.items.storage.ItemStorageMechanic itemStorageMechanic;
     private MaterialCounterMechanic materialCounterMechanic;
     private ChargedAbilityMechanic chargedAbilityMechanic;
     private LowHealthTriggerMechanic lowHealthTriggerMechanic;
@@ -527,9 +528,18 @@ public class Mechanics {
         String particleType, int particleAmount, String soundType, float soundVolume, float soundPitch,
         String activeLore, String inactiveLore, boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
         DropFilter dropFilter, boolean items, boolean experience, WorldFilter worlds) {
+        setMagnet(enabled, radius, pullSpeed, particleType, particleAmount, soundType, soundVolume, soundPitch,
+            activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly, dropFilter, items, experience, worlds,
+            Magnet.Collect.PULL);
+    }
+
+    public void setMagnet(boolean enabled, int radius, double pullSpeed,
+        String particleType, int particleAmount, String soundType, float soundVolume, float soundPitch,
+        String activeLore, String inactiveLore, boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
+        DropFilter dropFilter, boolean items, boolean experience, WorldFilter worlds, Magnet.Collect collect) {
         this.magnet = new Magnet(enabled, radius, pullSpeed, particleType, particleAmount,
             soundType, soundVolume, soundPitch, activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly,
-            dropFilter, items, experience, worlds);
+            dropFilter, items, experience, worlds, collect);
     }
 
     public void setGrapplingHook(boolean enabled, int maxDistance, double pullSpeed, int cooldown,
@@ -715,6 +725,10 @@ public class Mechanics {
 
     public void setContainerSortMechanic(ContainerSortMechanic mechanic) {
         this.containerSortMechanic = mechanic;
+    }
+
+    public void setItemStorageMechanic(zone.vao.nexoAddon.items.storage.ItemStorageMechanic mechanic) {
+        this.itemStorageMechanic = mechanic;
     }
 
     public void setMobPullMechanic(MobPullMechanic mechanic) {
@@ -905,6 +919,7 @@ public class Mechanics {
         for (SealType sealType : SealTypes.all()) registerListener(sealType.listener(), plugin);
         registerListener(new InventoryTransformMechanic.InventoryTransformMechanicListener(), plugin);
         registerListener(new ContainerSortMechanic.ContainerSortMechanicListener(), plugin);
+        registerListener(new zone.vao.nexoAddon.items.storage.ItemStorageListener(), plugin);
         registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);
         registerListener(new EventTriggerMechanic.EventTriggerMechanicListener(), plugin);
         DamageGuardListener damageGuard = new DamageGuardListener();

@@ -22,6 +22,30 @@ public record UniqueId(boolean enabled) {
 
     static NamespacedKey key = new NamespacedKey(NexoAddon.getInstance(), "unique_id");
 
+    /** Die UUID des Items oder {@code null}, wenn es keine (gültige) trägt. */
+    public static UUID of(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return null;
+        String raw = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.STRING);
+        if (raw == null) return null;
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** Die UUID des Items; fehlt sie, wird sie sofort vergeben (der Stack wird direkt verändert). */
+    public static UUID ensure(ItemStack item) {
+        UUID present = of(item);
+        if (present != null) return present;
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return null;
+        UUID created = UUID.randomUUID();
+        meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, created.toString());
+        item.setItemMeta(meta);
+        return created;
+    }
+
     public static boolean isUniqueIdTool(String toolId) {
         if (toolId == null) return false;
         Mechanics mechanics = NexoAddon.getInstance().getMechanics().get(toolId);

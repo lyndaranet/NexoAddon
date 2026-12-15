@@ -26,6 +26,17 @@ INSERT INTO `language_messages` (`language_key`, `message_key`, `message_value`)
 ('en', 'nexoaddon.furniture_ability.denied', '<red>You cannot use this here.'),
 ('de', 'nexoaddon.furniture_ability.conditions', '<red>Du kannst das gerade nicht benutzen.'),
 ('en', 'nexoaddon.furniture_ability.conditions', '<red>You cannot use this right now.'),
+-- item_storage
+('de', 'nexoaddon.item_storage.busy', '<red>Dieser Speicher ist gerade geöffnet.'),
+('en', 'nexoaddon.item_storage.busy', '<red>This storage is already open.'),
+('de', 'nexoaddon.item_storage.denied', '<red>Das darfst du hier nicht benutzen.'),
+('en', 'nexoaddon.item_storage.denied', '<red>You cannot use this here.'),
+('de', 'nexoaddon.item_storage.empty', '<red>Dieser Speicher hat keine Nutzungen mehr.'),
+('en', 'nexoaddon.item_storage.empty', '<red>This storage has no uses left.'),
+('de', 'nexoaddon.item_storage.invalid_item', '<red>Der Speicher lässt sich nur einzeln öffnen.'),
+('en', 'nexoaddon.item_storage.invalid_item', '<red>A storage can only be opened one at a time.'),
+('de', 'nexoaddon.item_storage.unreadable', '<red>Der Inhalt dieses Speichers ist nicht lesbar und bleibt unangetastet. Melde das dem Team.'),
+('en', 'nexoaddon.item_storage.unreadable', '<red>This storage's content cannot be read and is left untouched. Please tell the team.'),
 -- block_locator
 ('de', 'nexoaddon.block_locator.searching', '<gray>Suche läuft (Radius {0})...'),
 ('en', 'nexoaddon.block_locator.searching', '<gray>Searching (radius {0})...'),

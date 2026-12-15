@@ -95,6 +95,9 @@ public final class NexoAddon extends JavaPlugin {
     private boolean packeteventsLoaded = false;
     private boolean mythicMobsLoaded = false;
     private TemporaryBlocks temporaryBlocks;
+    private final zone.vao.nexoAddon.items.storage.ItemStorage itemStorage =
+        new zone.vao.nexoAddon.items.storage.ItemStorage((player, task) ->
+            getFoliaLib().getScheduler().runAtEntityLater(player, task, () -> { }, 1L));
     @Setter
     private zone.vao.nexoAddon.items.categories.ItemCategories itemCategories =
         zone.vao.nexoAddon.items.categories.ItemCategories.EMPTY;
@@ -196,6 +199,7 @@ public final class NexoAddon extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        itemStorage.close();
         if (extraJumps != null) extraJumps.close();
         if (damageGuard != null) damageGuard.close();
         if (passiveEffects != null) passiveEffects.close();

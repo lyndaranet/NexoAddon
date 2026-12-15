@@ -58,7 +58,7 @@ public record ContainerSortMechanic(ContainerSortPlanner.Mode mode, ContainerSor
     /** End (exclusive) of the main inventory; storage contents have 36 slots. */
     static final int MAIN_TO = 36;
 
-    static final ContainerSortPlanner.Stacks<ItemStack> STACKS = new ContainerSortPlanner.Stacks<>() {
+    public static final ContainerSortPlanner.Stacks<ItemStack> STACKS = new ContainerSortPlanner.Stacks<>() {
         public boolean empty(ItemStack stack) {
             return stack == null || stack.getType().isAir() || stack.getAmount() <= 0;
         }

@@ -259,6 +259,23 @@ public final class InventoryLoaders {
             resolveSound(base.getString("sound"), "container_sort"), Map.copyOf(messages), MechanicLimits.fromSection(base)));
     }
 
+    public static void loadItemStorageMechanic(ConfigurationSection section, Mechanics mechanic) {
+        ConfigurationSection base = section.getConfigurationSection("Mechanics.item_storage");
+        if (base == null) return;
+        try {
+            if (section.contains("Mechanics.uniqueid.enabled") && !section.getBoolean("Mechanics.uniqueid.enabled")) {
+                throw new IllegalArgumentException("uniqueid.enabled: item_storage needs unique ids, it must not be false");
+            }
+            mechanic.setItemStorageMechanic(zone.vao.nexoAddon.items.storage.ItemStorageMechanic.fromSection(base,
+                s -> ConfigParsers.parseDropFilter(s, "filter")));
+            // Without its own id a storage item could stack and be duplicated.
+            if (mechanic.getUniqueId() == null) mechanic.setUniqueId(true);
+        } catch (IllegalArgumentException e) {
+            NexoAddon.getInstance().getLogger().warning("Invalid item_storage of '" + section.getName() + "': "
+                + e.getMessage() + " - mechanic not loaded");
+        }
+    }
+
     private static <E extends Enum<E>> E containerSortEnum(Class<E> type, ConfigurationSection base, String key,
                                                            String fallback, String expected) {
         Object raw = base.get(key);

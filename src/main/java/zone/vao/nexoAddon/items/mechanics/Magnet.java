@@ -31,13 +31,48 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
+import zone.vao.nexoAddon.items.storage.ItemStorage;
 
 public record Magnet(boolean enabled, int radius, double pullSpeed,
                      String particleType, int particleAmount,
                      String soundType, float soundVolume, float soundPitch,
                      String activeLore, String inactiveLore,
                      boolean plotOnly, boolean trustedPlots, boolean wildernessOnly,
-                     @Nullable DropFilter dropFilter, boolean items, boolean experience, WorldFilter worlds) {
+                     @Nullable DropFilter dropFilter, boolean items, boolean experience, WorldFilter worlds,
+                     Collect collect) {
+
+    /** Wie aufgesammelte Items zum Spieler kommen. */
+    public enum Collect {
+        /** Das Item fliegt zum Spieler und wird vanilla aufgenommen (bisheriges Verhalten). */
+        PULL,
+        /** Das Item geht sofort ins Inventar; was nicht passt, bleibt liegen. */
+        DIRECT,
+        /** Das Item geht in das erste passende Speicher-Item; der Rest wird normal herangezogen. */
+        STORAGE;
+
+        /** @throws IllegalArgumentException wenn der Wert unbekannt ist ({@code null} = Standard {@link #PULL}) */
+        public static Collect parse(@Nullable final Object raw) {
+            if (raw == null) {
+                return PULL;
+            }
+            try {
+                return valueOf(raw.toString().trim().toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("collect: invalid value '" + raw + "' (expected pull, direct or storage)");
+            }
+        }
+    }
+
+    public Magnet(final boolean enabled, final int radius, final double pullSpeed,
+                  final String particleType, final int particleAmount, final String soundType,
+                  final float soundVolume, final float soundPitch, final String activeLore, final String inactiveLore,
+                  final boolean plotOnly, final boolean trustedPlots, final boolean wildernessOnly,
+                  @Nullable final DropFilter dropFilter, final boolean items, final boolean experience,
+                  final WorldFilter worlds) {
+        this(enabled, radius, pullSpeed, particleType, particleAmount, soundType, soundVolume, soundPitch,
+            activeLore, inactiveLore, plotOnly, trustedPlots, wildernessOnly, dropFilter, items, experience, worlds,
+            Collect.PULL);
+    }
 
     public Magnet(final boolean enabled, final int radius, final double pullSpeed,
                   final String particleType, final int particleAmount, final String soundType,
@@ -185,6 +220,7 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
             );
 
             boolean pulledAny = false;
+            ItemStorage.Targets storage = null;
             for (Entity entity : nearby) {
                 Entity item;
                 if (entity.getType() == EntityType.ITEM && magnet.items()) {
@@ -200,6 +236,17 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
                     // Drop-Filter: abgewiesene Items bleiben unberührt am Boden (kein Zug, keine Effekte)
                     if (!DropFilter.allows(magnet.dropFilter(), dropped.getItemStack())) {
                         continue;
+                    }
+                    // Items still in their pickup delay are only pulled (vanilla takes them afterwards).
+                    if (magnet.collect() != Collect.PULL && dropped.getPickupDelay() <= 0
+                        && MagnetPlotAccess.mayPull(player, dropped.getLocation(), player.getLocation(),
+                            magnet.plotOnly(), magnet.trustedPlots(), magnet.wildernessOnly(), magnet.worlds())) {
+                        if (storage == null) storage = NexoAddon.getInstance().getItemStorage().targets(player);
+                        final CollectResult result = collect(player, dropped, magnet.collect(), storage);
+                        if (result != CollectResult.PULL) {
+                            pulledAny |= result == CollectResult.TAKEN;
+                            continue;
+                        }
                     }
                 } else if (entity.getType() == EntityType.EXPERIENCE_ORB && magnet.experience()) {
                     item = entity; // XP-Orbs: kein Besitzer, kein Drop-Filter; nur Plot-Schutz und Radius
@@ -246,6 +293,46 @@ public record Magnet(boolean enabled, int radius, double pullSpeed,
                 } catch (IllegalArgumentException ignored) {
                 }
             }
+        }
+
+        private enum CollectResult { TAKEN, LEFT, PULL }
+
+        /**
+         * Nimmt das Item (teilweise) direkt auf. {@code TAKEN}: etwas wurde aufgenommen und der Rest liegt wieder
+         * an Ort und Stelle; {@code LEFT}: nichts passte oder ein anderes Plugin hat die Aufnahme abgelehnt;
+         * {@code PULL}: der Rest soll wie bei {@code collect: pull} herangezogen werden (nur Speicher-Modus).
+         */
+        private static CollectResult collect(final Player player, final Item dropped, final Collect mode,
+                                             final ItemStorage.Targets storage) {
+            if (!dropped.isValid()) {
+                return CollectResult.LEFT;
+            }
+            if (mode == Collect.STORAGE && !storage.available()) {
+                return CollectResult.PULL;
+            }
+            final ItemStack stack = dropped.getItemStack();
+            final int before = stack.getAmount();
+            if (!new org.bukkit.event.entity.EntityPickupItemEvent(player, dropped, 0).callEvent()) {
+                return CollectResult.LEFT;
+            }
+            final ItemStack rest;
+            if (mode == Collect.DIRECT) {
+                final var left = player.getInventory().addItem(stack);
+                rest = left.isEmpty() ? null : left.get(0);
+            } else {
+                rest = storage.insert(stack);
+            }
+            final int taken = before - (rest == null ? 0 : rest.getAmount());
+            if (taken <= 0) {
+                return mode == Collect.STORAGE ? CollectResult.PULL : CollectResult.LEFT;
+            }
+            player.playPickupItemAnimation(dropped, taken);
+            if (rest == null) {
+                dropped.remove();
+            } else {
+                dropped.setItemStack(rest);
+            }
+            return rest == null || mode == Collect.DIRECT ? CollectResult.TAKEN : CollectResult.PULL;
         }
 
         private static boolean mayUse(final Player player, final Magnet magnet) {
