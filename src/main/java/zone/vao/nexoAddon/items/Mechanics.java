@@ -599,6 +599,10 @@ public class Mechanics {
             destinationParticles, trailParticle, soundOrigin, soundDestination);
     }
 
+    public void setBeamMechanic(BeamMechanic beamMechanic) {
+        this.beamMechanic = beamMechanic;
+    }
+
     public void setBeamMechanic(String trigger, int cooldownSeconds, double range, double width, double height,
         boolean pierce, boolean pierceBlocks, double damage, double knockback,
         List<AreaAbilityMechanic.AbilityEffect> effects, List<String> commands,

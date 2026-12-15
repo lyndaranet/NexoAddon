@@ -96,6 +96,9 @@ public final class NexoAddon extends JavaPlugin {
     private boolean mythicMobsLoaded = false;
     private TemporaryBlocks temporaryBlocks;
     @Setter
+    private zone.vao.nexoAddon.items.categories.ItemCategories itemCategories =
+        zone.vao.nexoAddon.items.categories.ItemCategories.EMPTY;
+    @Setter
     private zone.vao.nexoAddon.items.mechanics.PassiveEffectMechanic.PassiveEffectMechanicListener passiveEffects;
     @Setter
     private zone.vao.nexoAddon.items.mechanics.MaterialCounterListener materialCounter;

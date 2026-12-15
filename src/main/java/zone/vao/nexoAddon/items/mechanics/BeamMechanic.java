@@ -1,10 +1,7 @@
 package zone.vao.nexoAddon.items.mechanics;
 
 import com.nexomc.nexo.api.NexoItems;
-import zone.vao.nexoAddon.utils.ItemProtection;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -19,7 +16,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
@@ -40,8 +36,6 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
     public static final String TRIGGER_SHIFT_RIGHT_CLICK = "shift_right_click";
     public static final String TRIGGER_LEFT_CLICK = "left_click";
     public static final String TRIGGER_ON_HIT = "on_hit";
-
-    private static final double STEP_SIZE = 0.25;
 
     public record BeamSegment(int fromPct, int toPct, Particle particle, int count) {
     }
@@ -126,95 +120,12 @@ public record BeamMechanic(String trigger, int cooldownSeconds, double range, do
                 return;
             }
 
-            if (mechanic.sound() != null) {
-                player.playSound(player.getLocation(), mechanic.sound(), 1.0f, 1.0f);
-            }
-
-            // Self actions, once per use.
-            AbilityActions.applyEffects(player, mechanic.selfEffects());
-            if (mechanic.selfDamage() > 0) {
-                player.damage(mechanic.selfDamage());
-            }
-
-            fireBeam(player, mechanic, start);
+            BeamCore.execute(player, mechanic, start, player.getEyeLocation().getDirection(),
+                BeamCore.Limits.UNLIMITED);
 
             if (mechanic.cooldownSeconds() > 0) {
                 cooldowns.start(playerId, itemId, now);
             }
-        }
-
-        private static void fireBeam(Player player, BeamMechanic mechanic, Location start) {
-            Vector dir = player.getEyeLocation().getDirection().normalize();
-            double halfWidth = mechanic.width() / 2;
-            double halfHeight = mechanic.height() / 2;
-            Set<UUID> hitEntities = new HashSet<>();
-            int steps = (int) (mechanic.range() / STEP_SIZE);
-
-            outer:
-            for (int i = 0; i <= steps; i++) {
-                double traveled = i * STEP_SIZE;
-                Location pos = start.clone().add(dir.clone().multiply(traveled));
-
-                if (pos.getBlock().getType().isSolid() && !mechanic.pierceBlocks()) {
-                    break;
-                }
-
-                double progress = mechanic.range() <= 0 ? 0 : traveled / mechanic.range();
-                BeamSegment segment = getSegmentForProgress(mechanic.beamSegments(), progress);
-                if (segment != null) {
-                    pos.getWorld().spawnParticle(segment.particle(), pos, segment.count(), 0.0, 0.0, 0.0, 0.0);
-                }
-
-                for (LivingEntity entity : pos.getWorld()
-                    .getNearbyLivingEntities(pos, halfWidth, halfHeight, halfWidth)) {
-                    if (entity.getUniqueId().equals(player.getUniqueId())) {
-                        continue;
-                    }
-                    if (!hitEntities.add(entity.getUniqueId())) {
-                        continue;
-                    }
-                    applyHit(player, entity, mechanic, dir);
-                    if (!mechanic.pierce()) {
-                        break outer;
-                    }
-                }
-            }
-        }
-
-        // --- Hit handling ----------------------------------------------------
-
-        private static void applyHit(Player player, LivingEntity entity, BeamMechanic mechanic, Vector dir) {
-            if (mechanic.damage() > 0) {
-                if (!ItemProtection.canInteract(player, entity.getLocation())) {
-                    return;
-                }
-                entity.damage(mechanic.damage(), player);
-            }
-            if (mechanic.knockback() > 0) {
-                entity.setVelocity(entity.getVelocity().add(dir.clone().multiply(mechanic.knockback())));
-            }
-            AbilityActions.applyEffects(entity, mechanic.effects());
-            AbilityActions.runCommands(player, entity, mechanic.commands());
-            if (mechanic.hitParticle() != null) {
-                entity.getWorld().spawnParticle(mechanic.hitParticle(),
-                    entity.getLocation().add(0, entity.getHeight() / 2, 0), 10, 0.3, 0.3, 0.3, 0.0);
-            }
-            if (mechanic.soundHit() != null) {
-                entity.getWorld().playSound(entity.getLocation(), mechanic.soundHit(), 1.0f, 1.0f);
-            }
-        }
-
-        @Nullable
-        private static BeamSegment getSegmentForProgress(List<BeamSegment> segments, double progress) {
-            if (segments.isEmpty()) {
-                return null;
-            }
-            for (BeamSegment segment : segments) {
-                if (progress >= segment.fromPct() / 100.0 && progress <= segment.toPct() / 100.0) {
-                    return segment;
-                }
-            }
-            return segments.get(0);
         }
 
         // --- Shared helpers --------------------------------------------------

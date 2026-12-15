@@ -1,0 +1,73 @@
+# Item-Kategorien für container_sort (mode: category) und weitere Mechanics.
+#
+# Jede Kategorie hat:
+#   name:    Anzeigename (optional, Standard = Schlüssel)
+#   order:   Sortierposition, kleinere zuerst (optional, Standard = Position in dieser Datei * 10)
+#   entries: Liste aus
+#              DIAMOND_PICKAXE      genaues Vanilla-Item (auch minecraft:diamond_pickaxe)
+#              *_PICKAXE            Muster mit * gegen alle Vanilla-Items
+#              tag:logs             Bukkit-/Minecraft-Item- oder Block-Tag
+#              nexo:ruby_sword      genaue Nexo-ID
+#              nexo:ruby_*          Muster gegen alle bekannten Nexo-IDs
+#
+# Regeln:
+#   - Ein Nexo-Item wird nur über seine ID eingeordnet, nie über sein Trägermaterial.
+#   - Überschneidung: genaue Einträge schlagen Muster, Muster schlagen Tags; sonst gewinnt die kleinere order.
+#   - Ein ungültiger Eintrag (unbekanntes Material/Tag/Nexo-ID, Muster ohne Treffer) verhindert, dass diese
+#     Kategorie geladen wird; die Konsole nennt den Pfad. Die übrigen Kategorien laden weiter.
+#   - "other" sammelt alles ohne Kategorie und steht standardmäßig ganz hinten. Hier nur name/order setzen.
+#   - Nexo-Muster und -IDs werden beim Laden gegen die geladenen Nexo-Items geprüft.
+categories:
+  tools:
+    name: "Werkzeuge"
+    order: 10
+    entries: ["*_PICKAXE", "*_AXE", "*_SHOVEL", "*_HOE", FISHING_ROD, SHEARS, FLINT_AND_STEEL, BRUSH, SPYGLASS, COMPASS, CLOCK]
+  weapons:
+    name: "Waffen"
+    order: 20
+    entries: ["*_SWORD", BOW, CROSSBOW, TRIDENT, MACE, SHIELD, ARROW, SPECTRAL_ARROW, "tag:arrows"]
+  armor:
+    name: "Rüstung"
+    order: 30
+    entries: ["*_HELMET", "*_CHESTPLATE", "*_LEGGINGS", "*_BOOTS", ELYTRA, TURTLE_HELMET]
+  food:
+    name: "Nahrung"
+    order: 40
+    entries: [APPLE, GOLDEN_APPLE, BREAD, COOKED_BEEF, COOKED_PORKCHOP, COOKED_CHICKEN, COOKED_MUTTON, COOKED_RABBIT,
+      COOKED_COD, COOKED_SALMON, BAKED_POTATO, CARROT, GOLDEN_CARROT, MELON_SLICE, SWEET_BERRIES, GLOW_BERRIES,
+      PUMPKIN_PIE, COOKIE, CAKE, DRIED_KELP, "*_STEW", "*_SOUP"]
+  ores:
+    name: "Erze und Rohstoffe"
+    order: 50
+    entries: ["tag:coal_ores", "tag:iron_ores", "tag:gold_ores", "tag:diamond_ores", "tag:emerald_ores",
+      "tag:lapis_ores", "tag:redstone_ores", "tag:copper_ores", COAL, CHARCOAL, RAW_IRON, RAW_GOLD, RAW_COPPER,
+      IRON_INGOT, GOLD_INGOT, COPPER_INGOT, NETHERITE_INGOT, DIAMOND, EMERALD, LAPIS_LAZULI, REDSTONE, QUARTZ,
+      AMETHYST_SHARD, NETHERITE_SCRAP]
+  wood:
+    name: "Holz"
+    order: 60
+    entries: ["tag:logs", "tag:planks", "tag:wooden_slabs", "tag:wooden_stairs", "tag:wooden_doors",
+      "tag:wooden_fences", "STICK"]
+  stone:
+    name: "Stein"
+    order: 70
+    entries: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, CALCITE,
+      "tag:stone_bricks", "*_BRICKS", "tag:stone_crafting_materials"]
+  blocks:
+    name: "Baublöcke"
+    order: 80
+    entries: ["tag:wool", "tag:terracotta", "tag:slabs", "tag:stairs", "tag:walls", "tag:sand",
+      "*_CONCRETE", "*_CONCRETE_POWDER", "*_GLAZED_TERRACOTTA", "tag:beds", "tag:candles"]
+  redstone:
+    name: "Redstone und Transport"
+    order: 90
+    entries: [REDSTONE_TORCH, REPEATER, COMPARATOR, OBSERVER, PISTON, STICKY_PISTON, HOPPER, DROPPER, DISPENSER,
+      LEVER, "tag:buttons", "tag:pressure_plates", RAIL, POWERED_RAIL, DETECTOR_RAIL, ACTIVATOR_RAIL, MINECART,
+      "*_BOAT", "*_CHEST_BOAT"]
+  farming:
+    name: "Farmen und Natur"
+    order: 100
+    entries: ["tag:saplings", "tag:flowers", "tag:leaves", WHEAT_SEEDS, BEETROOT_SEEDS, PUMPKIN_SEEDS, MELON_SEEDS,
+      WHEAT, POTATO, BEETROOT, BONE_MEAL, DIRT, GRASS_BLOCK, PODZOL, MYCELIUM, "tag:crops"]
+  other:
+    name: "Sonstiges"

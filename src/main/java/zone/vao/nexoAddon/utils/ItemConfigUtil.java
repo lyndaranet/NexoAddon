@@ -139,9 +139,19 @@ public class ItemConfigUtil {
     }
 
 
+    /** Lädt {@code categories.yml} (Standarddatei wird bei Bedarf angelegt), bevor Mechanics sie nutzen. */
+    private static void loadItemCategories() {
+        final NexoAddon plugin = NexoAddon.getInstance();
+        final File file = new File(plugin.getDataFolder(), "categories.yml");
+        if (!file.exists()) plugin.saveResource("categories.yml", false);
+        plugin.setItemCategories(zone.vao.nexoAddon.items.categories.ItemCategories.load(file,
+            message -> plugin.getLogger().warning(message)));
+    }
+
     public static void loadMechanics() {
         if (NexoAddon.getInstance().getExtraJumps() != null) NexoAddon.getInstance().getExtraJumps().reload();
         NexoAddon.getInstance().getMechanics().clear();
+        loadItemCategories();
 
         for (File itemFile : getItemFiles()) {
             YamlConfiguration config = YamlConfiguration.loadConfiguration(itemFile);
@@ -1362,8 +1372,11 @@ public class ItemConfigUtil {
         if (!section.contains("Mechanics.beam")) {
             return;
         }
+        mechanic.setBeamMechanic(parseBeam(section, "Mechanics.beam."));
+    }
 
-        String base = "Mechanics.beam.";
+    /** Liest einen Beam-Block ab {@code base} (mit abschließendem Punkt); auch vom Furniture-Trigger genutzt. */
+    public static BeamMechanic parseBeam(ConfigurationSection section, String base) {
         String trigger = section.getString(base + "trigger", "right_click").toLowerCase();
         int cooldownSeconds = parseCooldownSeconds(section, base + "cooldown", 0);
         double range = section.getDouble(base + "range", 10.0);
@@ -1392,7 +1405,7 @@ public class ItemConfigUtil {
         Sound sound = resolveSound(section.getString(base + "sound"), "beam");
         Sound soundHit = resolveSound(section.getString(base + "sound_hit"), "beam");
 
-        mechanic.setBeamMechanic(trigger, cooldownSeconds, range, width, height, pierce, pierceBlocks, damage,
+        return new BeamMechanic(trigger, cooldownSeconds, range, width, height, pierce, pierceBlocks, damage,
             knockback, effects, commands, selfEffects, selfDamage, conditions, beamSegments, hitParticle, sound,
             soundHit);
     }
