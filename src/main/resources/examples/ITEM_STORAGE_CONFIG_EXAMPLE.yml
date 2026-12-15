@@ -1,0 +1,43 @@
+# In eine Nexo-Itemdatei kopieren. Rechtsklick öffnet den Speicher; der Inhalt liegt im Item selbst (PDC).
+# Das Item wird automatisch einzigartig (uniqueid) und ist nie stapelbar.
+
+test_beutel:
+  itemname: "<gold>Beutel"
+  material: LEATHER
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    item_storage:
+      slots: 27                  # Vielfaches von 9, 9 bis 54 (Default 27)
+      title: "<dark_gray>Beutel"
+      open_trigger: right_click  # oder shift_right_click
+      permission: lyndara.item_storage
+
+test_erzbeutel:
+  itemname: "<aqua>Erzbeutel"
+  material: PAPER
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    item_storage:
+      slots: 54
+      title: "<dark_gray>Erzbeutel"
+      open_trigger: shift_right_click
+      filter:                    # wie drop_filter: nur diese Items dürfen hinein
+        mode: allowlist
+        items: [COAL, IRON_INGOT, GOLD_INGOT, DIAMOND, EMERALD, COPPER_INGOT]
+      uses:                      # on_empty MUSS keep sein, sonst würde der Inhalt zerstört
+        max: 100
+        on_empty: keep
+        lore: "<gray>Öffnungen: <white>{uses}/{max}"
+      worlds:
+        deny: [event]
+
+# Zusammen mit dem Magneten: collect: storage legt eingesammelte Items direkt in den ersten passenden Speicher.
+test_magnet_beutel:
+  itemname: "<green>Sammelmagnet"
+  material: HEART_OF_THE_SEA
+  Mechanics:
+    magnet:
+      radius: 6
+      collect: storage

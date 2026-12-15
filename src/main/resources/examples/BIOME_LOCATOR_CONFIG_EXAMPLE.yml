@@ -1,0 +1,28 @@
+# In eine Nexo-Itemdatei kopieren.
+# Rechtsklick: im Modus "search" öffnet sich die Biom-Auswahl, im Modus "scan" startet sofort der Scan.
+# Shift + Rechtsklick wechselt den Modus (steht im Item, überlebt Relog).
+# Es werden nie Chunks geladen; die Arbeit ist pro Tick durch positions_per_tick und max_ms_per_tick begrenzt.
+
+test_biomfinder:
+  itemname: "<green>Biomfinder"
+  material: COMPASS
+  Components:
+    max_stack_size: 1
+  Mechanics:
+    biome_locator:
+      modes: [search, scan]      # Default: beide; Reihenfolge = Umschaltreihenfolge
+      radius: 2000               # Blöcke, hart bis 10000
+      step: 64                   # Rasterabstand, 8-1024; radius/step darf höchstens 160000 Punkte ergeben
+      cooldown: 30               # Sekunden, 0-86400; startet mit der Suche
+      positions_per_tick: 256    # 1-4096
+      max_ms_per_tick: 2         # 1-10
+      compass: true              # Kompass zeigt auf das Ergebnis
+      biomes:
+        allow: [plains, desert, cherry_grove, "mypack:glacier"]   # leer = alle; Datapack-Biome mit Namespace
+        deny: [the_void]
+      uses:
+        max: 20
+        on_empty: keep
+        lore: "<gray>Nutzungen: <white>{uses}/{max}"
+      worlds:
+        deny: [event]

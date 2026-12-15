@@ -40,6 +40,7 @@ Ein serverweiter Task läuft alle 2 Ticks über alle Onlinespieler und sucht in 
 | `Mechanics.magnet.wilderness_only` | `bool` | `false` | Magnet wirkt nur außerhalb von PlotSquared-Gebieten; Straßen und unbeanspruchte Plots sind ebenfalls gesperrt |
 | `Mechanics.magnet.worlds.allow` | `String[]` | `[]` | Erlaubte Weltnamen oder explizite Gruppen wie `'@farmwelt'`; leer bedeutet keine Allowlist |
 | `Mechanics.magnet.worlds.deny` | `String[]` | `[]` | Gesperrte Weltnamen oder Gruppen; Deny hat Vorrang |
+| `Mechanics.magnet.collect` | `String` | `pull` | `pull`: Items fliegen heran, Vanilla nimmt auf (bisheriges Verhalten). `direct`: sofort ins Inventar. `storage`: in das erste passende [`item_storage`](item_storage.md)-Item. Ungültiger Wert lädt den Magneten nicht |
 | `Mechanics.magnet.worlds.allow_everywhere` | `bool` | `false` | Ausdrückliche Ausnahme vom Owner-/Trusted-Schutz; Server-/Weltfilter bleiben wirksam |
 
 
@@ -96,7 +97,7 @@ magnet_ring:
 - Bereits explizit gesetztes `trusted_plots: false` bleibt wirksam. Für Trusted-Zugriff diesen Wert auf `true` setzen oder entfernen.
 - Weltfilter und Plotfilter gelten gemeinsam. Besitzer-/Trusted-Rechte schalten keine gesperrte Welt frei. Fehlerhafte Weltfilter, ungültige Plot-Booleans oder gleichzeitig aktiviertes `plot_only` und `wilderness_only` laden den Magneten nicht. Weltwechsel werden bei jedem Durchlauf neu geprüft.
 - Items mit fremdem Item-Owner (Paper `Item#getOwner`) oder unendlicher Pickup-Verzögerung werden nicht angezogen.
-- Der Magnet setzt nur die Velocity; die Aufnahme macht Vanilla (bzw. PlotSquareds `drop-protection`-Flag).
+- Bei `collect: pull` setzt der Magnet nur die Velocity; die Aufnahme macht Vanilla (bzw. PlotSquareds `drop-protection`-Flag). Mit `direct`/`storage` siehe Abschnitt „Aufnahme (`collect`)“.
 
 ## Erfahrung (XP-Orbs) und reiner XP-Magnet
 
@@ -146,3 +147,12 @@ worlds:
 Eine reine Lore-Beschreibung begrenzt keine Mechanic. Diese Einschränkungen müssen in den Item-Configs stehen.
 
 Automatisiert geprüft: Config-Default und explizite Einschränkung, Owner/Trusted/`trust *`, Besucher/Denied, fremder Fundort/Spielerstandort/Zwischenplot, zusammengeführte Plotauflösung und fehlendes/deaktiviertes/fehlerhaftes PlotSquared. Die Tests simulieren Bukkit-/PlotSquared-Abfragen; ein Live-Serverlauf mit dem installierten Schutzstack bleibt separat.
+
+## Aufnahme (`collect`)
+
+- `direct` und `storage` gelten **nur für Items**, XP-Orbs werden weiter gezogen. Es bleibt bei dem einen Magneten pro Spieler und dem einen vorhandenen 2-Tick-Task.
+- Vor der Aufnahme gelten unverändert: Drop-Filter, Plot-/Weltregeln, Item-Besitzer. **Items in ihrer Pickup-Verzögerung** werden nicht direkt genommen, sondern wie bei `pull` herangezogen. Bei jeder Aufnahme wird `EntityPickupItemEvent` ausgelöst; ein Abbruch durch ein anderes Plugin lässt das Item liegen.
+- `direct`: `inventory.addItem`; was nicht passt, bleibt mit verringerter Menge am Boden (kein Zug).
+- `storage`: Die passenden Speicher-Items werden pro Durchlauf einmal gesucht (Menge 1, Welt/Permission/Filter des Speichers erlauben es). Der Rest, der nicht passt, wird normal herangezogen. Speicher-Items selbst (und Behälter mit Speicher-Items) werden nie eingelegt.
+- **Rechtsklick-Konflikt:** Der Magnet schaltet bei **jedem** Rechtsklick mit dem Item in der Hand um. Dasselbe Item sollte deshalb nicht zusätzlich `item_storage` mit `open_trigger: right_click` tragen; getrennte Items oder `shift_right_click` verwenden.
+- Beispiele: [MAGNET_CONFIG_EXAMPLE.yml](../../src/main/resources/examples/MAGNET_CONFIG_EXAMPLE.yml) (`direkt_magnet`, `speicher_magnet`).

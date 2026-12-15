@@ -58,7 +58,11 @@ Utility-Mechaniken, die den Umgang mit einzelnen Items komfortabler machen.
 | [Repair](repair.md) | Repariert ein Item, wenn ein Reparatur-Item per Linksklick darauf abgelegt wird. |
 | [Mob Pull](mob_pull.md) | Zieht per Rechtsklick genau einen anvisierten Mob heran; mit begrenztem Impuls und Schutzprüfung über den Zugweg. |
 | [Infinite](infinite.md) | Raketen, Wasserhahn, Knochenmehl, Nahrung/Getränke und Würfe beliebig oft, mit Cooldown und optionalen Nutzungen. |
-| [Container Sort](container_sort.md) | Sortiert Truhen, Doppelkisten und Fässer per Rechtsklick unter Beachtung der Containerrechte. |
+| [Container Sort](container_sort.md) | Sortiert Truhen, Doppelkisten und Fässer sowie das eigene Inventar (Slots 9–35) nach Typ, Menge oder Kategorie unter Beachtung der Containerrechte. |
+| [Item-Kategorien](item_categories.md) | Gemeinsames Register `categories.yml`, das Items (Vanilla und Nexo) Kategorien zuordnet; Grundlage für `container_sort: category`. |
+| [Item Storage](item_storage.md) | Item mit eigenem Inventar im PDC (Beutel/Rucksack), dupe-sicher, mit Filter; vom Magneten befüllbar. |
+| [Biome Locator](biome_locator.md) | Sucht ein gewähltes Biom oder scannt alle Biome im Umkreis, budgetiert pro Tick und ohne Chunks zu laden. |
+| [Furniture Ability Trigger](furniture_ability_trigger.md) | Ein Nexo-Furniture löst bei Klick einen Strahl aus (Cooldown je Spieler und Instanz, Obergrenzen für Reichweite/Partikel). |
 | [Material Counter](material_counter.md) | Zeigt Materialmengen im konfigurierten Inventarbereich an; festes Vanilla-/Nexo-Ziel oder aktuelles Haupthandmaterial. |
 | [Charged Ability](charged_ability.md) | Lädt eine Fähigkeit durch gültigen Abbau/Treffer/Schaden auf und löst bestätigte Buffs mit persistentem Spieler-Cooldown aus. |
 | [Low Health Trigger](low_health_trigger.md) | Einmalige Aktion bei bestätigtem Lebensverlust über die Schwelle, mit persistenter Erholungssperre und Cooldown. |
@@ -104,7 +108,7 @@ Drei ähnlich benannte, aber unterschiedliche Mechaniken – Abgrenzung siehe je
 |---|---|
 | [Dash](dash.md) | Einfacher Sprint-Dash per Rechtsklick mit Cooldown, Partikeln und Sound. |
 | [Extra Jump](extra_jump.md) | Endliche Luftsprünge per Doppeldruck, Budget erst nach bestätigter Landung und ohne temporäre Flugrechte. |
-| [Magnet](magnet.md) | Zieht lose Items automatisch zum Spieler. |
+| [Magnet](magnet.md) | Zieht lose Items automatisch zum Spieler oder legt sie mit `collect` direkt ins Inventar bzw. in einen Item-Speicher. |
 | [Grappling Hook](grappling_hook.md) | Enterhaken zieht den Spieler mit Partikel-Seil zum anvisierten Block. |
 | [Spiderman](spiderman.md) | Wandklettern per Schleichen + Netz-Schwung per Rechtsklick. |
 

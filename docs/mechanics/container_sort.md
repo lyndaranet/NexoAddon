@@ -1,12 +1,15 @@
 # Container Sort
 
-`Mechanics.container_sort` sortiert per Rechtsklick mit einem Nexo-Item in der **Haupthand** die angeklickte Truhe, Redstone-Truhe, Doppelkiste oder das Fass. Die Blockinteraktion wird dabei unterdrückt. Nebenhand-Events werden ignoriert; zusätzliche Events im selben Tick werden pro Spieler entprellt.
+`Mechanics.container_sort` sortiert per Rechtsklick mit einem Nexo-Item in der **Haupthand** die angeklickte Truhe, Redstone-Truhe, Doppelkiste oder das Fass (`target: container`, Default), das eigene Inventar (`target: inventory`) oder beides (`both`). Die Blockinteraktion wird dabei unterdrückt. Nebenhand-Events werden ignoriert; zusätzliche Events im selben Tick werden pro Spieler entprellt.
 
 ## Schema
 
 | Key unter `Mechanics.container_sort` | Default | Bedeutung |
 |---|---|---|
-| `mode` | `type` | `type`: Materialname alphabetisch, danach exakte, case-sensitive Nexo-ID (Vanilla zuerst). `amount`: Stackmenge absteigend **nach** Zusammenlegen, bei Gleichstand nach Typ. Ungültiger Modus lädt die Mechanic nicht und erzeugt eine Warnung. |
+| `mode` | `type` | `type`: Materialname alphabetisch, danach exakte, case-sensitive Nexo-ID (Vanilla zuerst). `amount`: Stackmenge absteigend **nach** Zusammenlegen, bei Gleichstand nach Typ. `category`: nach der Kategorie aus [`categories.yml`](item_categories.md), unbekannte Items in `other` am Ende. Ungültiger Modus lädt die Mechanic nicht und erzeugt eine Warnung. |
+| `then` | `type` | Sortierung **innerhalb** einer Kategorie bei `mode: category`: `type` oder `amount`. |
+| `target` | `container` | `container`: Rechtsklick auf Behälter. `inventory`: Rechtsklick in die Luft sortiert **nur die Slots 9–35** des Spielers (Hotbar, Rüstung, Nebenhand bleiben unberührt). `both`: beides. |
+| `inventory_trigger` | `shift_right_click_air` | Auslöser für das eigene Inventar: `right_click_air`, `shift_right_click_air` oder `shift_left_click_air`. |
 | `cooldown` | `0` | Bestehender Zeitparser: Zahl in Sekunden oder z. B. `2s`, `5min`. Pro Spieler und auslösender Nexo-ID. |
 | `permission` | keine | Zusätzliche Permission für das Werkzeug. Ersetzt keine Containerrechte. |
 | `sound` | keiner | Bukkit-Sound bei tatsächlicher Änderung. |
@@ -15,6 +18,7 @@
 | `messages.denied` | Language / deutscher Fallback | Fehlende Permission oder verweigerte/fehlgeschlagene Zugriffsprüfung. |
 | `messages.changed` | Language / deutscher Fallback | Konflikt mit dem Ausgangszustand bzw. nicht ausführbarer Plan. |
 | `messages.empty` | Language / deutscher Fallback | Keine Nutzungen verfügbar. |
+| `messages.inventory_success` / `inventory_unchanged` | Language / deutscher Fallback | Meldungen für das eigene Inventar. |
 | `messages.cooldown` | Language / deutscher Fallback | Restzeit; `{0}` = aufgerundete Sekunden. |
 | `uses`, `worlds`, `requires` | unbegrenzt / keine Einschränkung | Unveränderte [MechanicLimits](../_limits.md), einschließlich Job-/Level-/Prestige-Voraussetzungen. |
 
@@ -104,3 +108,10 @@ Die Tests ersetzen keinen Bukkit-/Plugin-Integrationstest: echte Item-Komponente
 5. **Locks:** Vanilla-Lock mit/ohne Schlüssel muss immer ablehnen. LWC privat/öffentlich/Passwort und LockettePro Eigentümer/Nutzer/Fremder sowie API-Ausfall prüfen. Andere eingesetzte Lock-/Shop-Plugins benötigen gegebenenfalls einen weiteren Adapter.
 6. **Daten und Abrechnung:** Echte Nexo-Items mit gleichem Trägermaterial, reparierte/umbenannte/verzauberte Items, PDC, individuelle UUIDs und Stacklimit-Komponenten vorher/nachher vergleichen. Erste Änderung kostet genau eine Nutzung; wiederholter sortierter Klick, Cooldown, fehlender Job/Welt/Permission und `uses: 0` kosten nichts. Letzte Nutzung mit `keep`, `destroy`, `consume` prüfen.
 7. **Konflikt/Events:** Hopper, zweiter Spieler, Pluginänderung während einer Zugriffsabfrage, Wechsel des gehaltenen Slots, Umbau einer Doppelkiste, beide Hände und schnelle Klicks; bei Konflikt keine Übernahme/Nutzung. Auf Folia zusätzlich regionale Ausführung an Chunk-/Regiongrenzen testen.
+
+## Kategorie-Modus und eigenes Inventar
+
+- `mode: category` ordnet nach dem Rang der Kategorie (`ItemCategories.rank`, O(1)); der Rang wird je Stack einmal berechnet, nicht pro Vergleich. Ein Nexo-Item wird nur über seine ID eingeordnet, nie über das Trägermaterial.
+- Das eigene Inventar wird mit denselben Regeln geplant, aber nur auf den Slots 9–35. Der Plan prüft, dass die Gesamtmenge je Item erhalten bleibt; bei Abweichung wird abgebrochen und nichts geschrieben. „Bereits sortiert“ verbraucht keine Nutzung und startet keinen Cooldown.
+- Im Luft-Klick-Modus wird das Event nach erkanntem Auslöser abgebrochen (kein Platzieren, kein Essen). Rechtsklick-Konflikt: `right_click_air` kollidiert mit Items, die ebenfalls auf Rechtsklick reagieren (Magnet-Umschalter, Timber, VeinMiner, BigMining); der Default `shift_right_click_air` vermeidet das.
+- Beispiel: [`CONTAINER_SORT_CONFIG_EXAMPLE.yml`](../../src/main/resources/examples/CONTAINER_SORT_CONFIG_EXAMPLE.yml) (`test_container_sort_category`).

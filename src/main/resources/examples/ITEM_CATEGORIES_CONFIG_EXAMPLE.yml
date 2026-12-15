@@ -1,0 +1,15 @@
+# Gehört in plugins/NexoAddon/categories.yml (wird beim ersten Start aus dem Plugin kopiert).
+# Reihenfolge der Kategorien = Reihenfolge der Sortierung, außer `order` ist gesetzt.
+# Eintrag-Arten: exakter Name (STONE), Muster (*_SWORD, nexo:ruby_*), Tag (tag:logs).
+# Genauer schlägt allgemeiner: exakt > Muster > Tag. Ein ungültiger Eintrag lädt nur diese Kategorie nicht (Warnung im Log).
+
+categories:
+  werkzeug:
+    name: "Werkzeug"
+    entries: ["*_PICKAXE", "*_AXE", "*_SHOVEL", "*_HOE", "nexo:ruby_*"]
+  edelsteine:
+    order: 5
+    name: "Edelsteine"
+    entries: [DIAMOND, EMERALD, "nexo:ruby"]
+  other:                      # darf nur name/order setzen; ohne order immer zuletzt
+    name: "Sonstiges"

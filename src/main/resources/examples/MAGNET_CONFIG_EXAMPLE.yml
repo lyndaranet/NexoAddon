@@ -142,3 +142,19 @@ xp_magnet:
       experience: true
       active_lore: "<green>⚡ XP-Magnet: <bold>AN</bold>"
       inactive_lore: "<red>⚡ XP-Magnet: <bold>AUS</bold>"
+
+# --- collect: Wie Items zum Spieler kommen ---
+# pull (Default): fliegen heran, Vanilla nimmt sie auf. direct: sofort ins Inventar (Rest bleibt liegen).
+# storage: in das erste passende item_storage-Item im Inventar, der Rest wird normal herangezogen.
+# Items in ihrer Pickup-Verzögerung und Items fremder Besitzer werden nie direkt genommen.
+direkt_magnet:
+  Mechanics:
+    magnet:
+      radius: 6
+      collect: direct
+
+speicher_magnet:
+  Mechanics:
+    magnet:
+      radius: 6
+      collect: storage

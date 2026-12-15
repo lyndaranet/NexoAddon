@@ -33,3 +33,17 @@ test_container_sort_amount:
       #   min_level: 20
       #   min_prestige: 0
       #   message: "<red>Gräber Level <level> nötig."
+
+# --- Kategorie-Modus und eigenes Inventar ---
+# mode: category sortiert nach der Kategorienliste (plugins/NexoAddon/categories.yml), then: type|amount ordnet innerhalb.
+# target: container (Default) | inventory | both. inventory sortiert nur die Slots 9-35 (Hotbar, Rüstung, Nebenhand bleiben).
+test_container_sort_category:
+  material: STICK
+  itemname: "<aqua>Sortierstab: Kategorie"
+  Mechanics:
+    container_sort:
+      mode: category
+      then: amount
+      target: both
+      inventory_trigger: shift_right_click_air   # right_click_air | shift_right_click_air | shift_left_click_air
+      cooldown: 3s
