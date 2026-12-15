@@ -248,6 +248,7 @@ public class ItemConfigUtil {
                 InventoryLoaders.loadInventoryTransformMechanic(itemSection, mechanic);
                 InventoryLoaders.loadContainerSortMechanic(itemSection, mechanic);
                 InventoryLoaders.loadItemStorageMechanic(itemSection, mechanic);
+                BlockLoaders.loadBiomeLocatorMechanic(itemSection, mechanic);
                 InventoryLoaders.loadMaterialCounterMechanic(itemSection, mechanic);
                 InventoryLoaders.loadDurabilityRegenMechanic(itemSection, mechanic);
                 CombatLoaders.loadEventTriggerMechanic(itemSection, mechanic);

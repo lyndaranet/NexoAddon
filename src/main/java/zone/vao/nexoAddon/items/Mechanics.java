@@ -233,6 +233,7 @@ public class Mechanics {
     private InventoryTransformMechanic inventoryTransformMechanic;
     private ContainerSortMechanic containerSortMechanic;
     private zone.vao.nexoAddon.items.storage.ItemStorageMechanic itemStorageMechanic;
+    private zone.vao.nexoAddon.items.biomes.BiomeLocatorMechanic biomeLocatorMechanic;
     private MaterialCounterMechanic materialCounterMechanic;
     private ChargedAbilityMechanic chargedAbilityMechanic;
     private LowHealthTriggerMechanic lowHealthTriggerMechanic;
@@ -727,6 +728,10 @@ public class Mechanics {
         this.containerSortMechanic = mechanic;
     }
 
+    public void setBiomeLocatorMechanic(zone.vao.nexoAddon.items.biomes.BiomeLocatorMechanic mechanic) {
+        this.biomeLocatorMechanic = mechanic;
+    }
+
     public void setItemStorageMechanic(zone.vao.nexoAddon.items.storage.ItemStorageMechanic mechanic) {
         this.itemStorageMechanic = mechanic;
     }
@@ -920,6 +925,7 @@ public class Mechanics {
         registerListener(new InventoryTransformMechanic.InventoryTransformMechanicListener(), plugin);
         registerListener(new ContainerSortMechanic.ContainerSortMechanicListener(), plugin);
         registerListener(new zone.vao.nexoAddon.items.storage.ItemStorageListener(), plugin);
+        registerListener(new zone.vao.nexoAddon.items.biomes.BiomeLocatorListener(), plugin);
         registerListener(new DurabilityRegenMechanic.DurabilityRegenMechanicListener(), plugin);
         registerListener(new EventTriggerMechanic.EventTriggerMechanicListener(), plugin);
         DamageGuardListener damageGuard = new DamageGuardListener();

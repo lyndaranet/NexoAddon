@@ -198,6 +198,21 @@ public final class BlockLoaders {
         }
     }
 
+    public static void loadBiomeLocatorMechanic(ConfigurationSection section, Mechanics mechanic) {
+        if (!section.contains("Mechanics.biome_locator")) return;
+        try {
+            ConfigurationSection base = section.getConfigurationSection("Mechanics.biome_locator");
+            if (base == null) throw new IllegalArgumentException("biome_locator must be a section");
+            mechanic.setBiomeLocatorMechanic(zone.vao.nexoAddon.items.biomes.BiomeLocatorMechanic.fromSection(base, key -> {
+                org.bukkit.NamespacedKey parsed = org.bukkit.NamespacedKey.fromString(key);
+                return parsed != null && org.bukkit.Registry.BIOME.get(parsed) != null;
+            }));
+        } catch (IllegalArgumentException error) {
+            NexoAddon.getInstance().getLogger().warning("Invalid biome_locator for item '" + section.getName()
+                + "' at Mechanics.biome_locator: " + error.getMessage() + " - mechanic not loaded");
+        }
+    }
+
     public static void loadGrowthMechanic(ConfigurationSection section, Mechanics mechanic) {
         if (!section.contains("Mechanics.growth")) {
             return;
