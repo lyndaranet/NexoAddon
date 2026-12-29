@@ -56,6 +56,8 @@ INSERT INTO `language_messages` (`language_key`, `message_key`, `message_value`)
 ('en', 'nexoaddon.biome_locator.no_biomes', '<red>There is no biome here that this item may find.'),
 ('de', 'nexoaddon.biome_locator.mode_changed', '<yellow>Modus: <white>{0}'),
 ('en', 'nexoaddon.biome_locator.mode_changed', '<yellow>Mode: <white>{0}'),
+('de', 'nexoaddon.biome_locator.denied', '<red>Das funktioniert in dieser Welt nicht.'),
+('en', 'nexoaddon.biome_locator.denied', '<red>This does not work in this world.'),
 ('de', 'nexoaddon.biome_locator.mode_search', 'Suche'),
 ('en', 'nexoaddon.biome_locator.mode_search', 'Search'),
 ('de', 'nexoaddon.biome_locator.mode_scan', 'Scan'),

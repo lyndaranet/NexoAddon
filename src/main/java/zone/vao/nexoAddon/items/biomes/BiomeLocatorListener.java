@@ -231,7 +231,11 @@ public final class BiomeLocatorListener implements Listener {
     enum Start { STARTED, BUSY, DENIED, EMPTY, COOLDOWN, NOTHING }
 
     private void activate(final Player player, final String itemId, final BiomeLocatorMechanic mechanic) {
-        if (active.containsKey(player.getUniqueId()) || !mechanic.limits().isAllowedFor(player)) return;
+        if (active.containsKey(player.getUniqueId())) return;
+        if (!mechanic.limits().isAllowedFor(player)) {
+            access.message(player, "denied");
+            return;
+        }
         final ItemStack held = player.getInventory().getItemInMainHand();
         if (mechanic.limits().hasUses() && mechanic.limits().getUses(held) <= 0) {
             access.message(player, "empty");
@@ -396,7 +400,7 @@ public final class BiomeLocatorListener implements Listener {
         announce(player, mechanic, hit, false);
     }
 
-    /** Zeigt Richtung und Entfernung als einmalige Actionbar; die Nutzung wird nur beim Suchergebnis abgezogen. */
+    /** Zeigt Richtung und Entfernung im Chat (bleibt nachlesbar); die Nutzung wird nur beim Suchergebnis abgezogen. */
     private void announce(final Player player, final BiomeLocatorMechanic mechanic, final BiomeScan.Hit hit,
                           final boolean charge) {
         ItemStack used = null;
@@ -408,7 +412,7 @@ public final class BiomeLocatorListener implements Listener {
         final double dx = hit.x() + 0.5 - current.getX();
         final double dz = hit.z() + 0.5 - current.getZ();
         final String direction = access.direction(player, dx, dz);
-        final boolean shown = access.message(player, "found", access.biomeName(player, hit.biome()), direction,
+        final boolean shown = access.chat(player, "found", access.biomeName(player, hit.biome()), direction,
             String.format(Locale.ROOT, "%.0f", Math.sqrt(dx * dx + dz * dz)), hit.x() + " " + hit.z());
         if (shown && used != null && mechanic.limits().hasUses()) {
             player.getInventory().setItemInMainHand(used);

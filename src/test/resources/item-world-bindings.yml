@@ -5,11 +5,32 @@ items:
   erzpendel: {file: sets/crate_filler.yml, mechanic: block_locator, policy: farm_only}
   jubi_jade_magnet_talisman: {file: sets/jubi_update.yml, mechanic: magnet, policy: farm_only}
   bp_talisman_magnet: {file: sets/glut_set.yml, mechanic: magnet, policy: citybuild_plots}
+  diamant_ring_anziehung: {file: blacksmith/special_items.yml, mechanic: magnet, policy: citybuild_plots}
   jubi_jade_spawner_pickaxe: {file: sets/jubi_update.yml, mechanic: spawnerbreak, policy: citybuild_plots}
   jubi_jade_hammer: {file: sets/jade_set.yml, mechanic: bedrockbreak, policy: citybuild_plots}
-  tauwetter_stab: {file: weihnachten/2026/staebe_waffen.yml, mechanic: block_transform, policy: citybuild_plots}
-  frost_stab: {file: weihnachten/2026/staebe_waffen.yml, mechanic: block_transform, policy: citybuild_plots}
+  tauwetter_stab: {file: events/weihnachten/2026/staebe_waffen.yml, mechanic: block_transform, policy: citybuild_plots}
+  frost_stab: {file: events/weihnachten/2026/staebe_waffen.yml, mechanic: block_transform, policy: citybuild_plots}
   test_magnet_plot: {file: tests/02_inventar_abbau.yml, mechanic: magnet, policy: citybuild_owner}
   test_magnet_trusted: {file: tests/02_inventar_abbau.yml, mechanic: magnet, policy: citybuild_plots}
   test_inf_rakete_welt: {file: tests/05_infinite.yml, mechanic: infinite, policy: deny_event_citybuild}
-  saschkos_biomfinder: {file: community/team_items_silvester_2026.yml, mechanic: biome_locator, policy: farm_only}
+  federfall_talisman: {file: sets/crate_filler.yml, mechanic: damage_guard, policy: everywhere}
+  materialblick: {file: sets/crate_filler.yml, mechanic: material_counter, policy: everywhere}
+  meisterreparatur: {file: sets/crate_filler.yml, mechanic: repair, policy: everywhere}
+  reparaturkit: {file: sets/crate_filler.yml, mechanic: repair, policy: everywhere}
+  taschenwerkbank: {file: sets/crate_filler.yml, mechanic: portable_inventory, policy: everywhere}
+  zweites_leben: {file: sets/crate_filler.yml, mechanic: totem, policy: everywhere}
+  frostwacht_stiefel: {file: sets/frostgeschmiedet_set.yml, mechanic: damage_guard, policy: everywhere}
+  polarlicht_schwingen: {file: sets/frostgeschmiedet_set.yml, mechanic: damage_guard, policy: everywhere}
+  jubi_cooked_meat: {file: sets/jubi_update.yml, mechanic: infinite_food, policy: everywhere}
+  jubi_scarab: {file: sets/jubi_update.yml, mechanic: infinite_food, policy: everywhere}
+  jubi_repair_dust_small: {file: sets/jubi_update.yml, mechanic: repair, policy: everywhere}
+  jubi_repair_dust_medium: {file: sets/jubi_update.yml, mechanic: repair, policy: everywhere}
+  jubi_repair_dust_large: {file: sets/jubi_update.yml, mechanic: repair, policy: everywhere}
+  jubi_repair_dust_ultimate: {file: sets/jubi_update.yml, mechanic: repair, policy: everywhere}
+  kerzenlicht_spitzhacke: {file: events/weihnachten/2026/werkzeuge.yml, mechanic: durability_regen, policy: everywhere}
+  lebkuchenmann: {file: events/weihnachten/2026/talismane.yml, mechanic: totem, policy: everywhere}
+  phantom_talisman: {file: blacksmith/talismans.yml, mechanic: mob_ward, policy: everywhere}
+  herz_von_lyndara: {file: events/silvester/team_items_silvester_2026.yml, mechanic: low_health_trigger, policy: everywhere}
+  stressys_gluecksbringer: {file: events/silvester/team_items_silvester_2026.yml, mechanic: periodic_boon, policy: everywhere}
+  drachen_ring: {file: events/silvester/team_items_silvester_2026.yml, mechanic: retaliation_pulse, policy: everywhere}
+  saschkos_biomfinder: {file: events/silvester/team_items_silvester_2026.yml, mechanic: biome_locator, policy: farm_only}

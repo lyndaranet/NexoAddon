@@ -11,7 +11,7 @@
 
 ## Was macht sie?
 
-Im Modus `search` öffnet Rechtsklick eine seitenweise Biom-Auswahl (nur Biome, die die Welt erzeugen kann und die `biomes.allow/deny` erlauben); Linksklick auf ein Biom startet die Suche. Im Modus `scan` startet Rechtsklick sofort einen Scan und zeigt danach pro gefundenem Biom den nächsten Treffer in einer schreibgeschützten Liste (Linksklick auf einen Eintrag zeigt Richtung, Entfernung, XZ). Das Ergebnis der Suche erscheint **einmalig** in der Actionbar mit Himmelsrichtung, Entfernung und XZ; mit `compass: true` zeigt der Kompass des Spielers auf den Treffer.
+Im Modus `search` öffnet Rechtsklick eine seitenweise Biom-Auswahl (nur Biome, die die Welt erzeugen kann und die `biomes.allow/deny` erlauben); Linksklick auf ein Biom startet die Suche. Im Modus `scan` startet Rechtsklick sofort einen Scan und zeigt danach pro gefundenem Biom den nächsten Treffer in einer schreibgeschützten Liste (Linksklick auf einen Eintrag zeigt Richtung, Entfernung, XZ). Außerhalb der erlaubten Welten kommt die Meldung `biome_locator.denied`. Das Ergebnis der Suche erscheint **einmalig** im Chat mit Himmelsrichtung, Entfernung und XZ; mit `compass: true` zeigt der Kompass des Spielers auf den Treffer.
 
 Technik: Das Biom wird auf einem Raster (`step`) in Ringen von innen nach außen abgetastet, in Scheiben auf dem Scheduler des Spielers (höchstens `positions_per_tick` Punkte und `max_ms_per_tick` Millisekunden je Tick). Die Suche endet, sobald kein näherer Punkt mehr möglich ist. Es wird nie ein Chunk geladen oder erzeugt. Abgetastet wird auf der Höhe des Spielers (3D-Biome); Höhenunterschied zum Ziel wird deshalb nicht angezeigt.
 

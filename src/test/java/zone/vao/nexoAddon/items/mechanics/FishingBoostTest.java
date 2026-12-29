@@ -28,6 +28,10 @@ import org.bukkit.inventory.PlayerInventory;
 import org.junit.jupiter.api.Test;
 
 class FishingBoostTest {
+    static {
+        var ignored = IncomingDamageListenerTest.EFFECT;
+    }
+
 
     private static FishingBoostMechanic parse(final Object... pairs) {
         final var yaml = new YamlConfiguration();

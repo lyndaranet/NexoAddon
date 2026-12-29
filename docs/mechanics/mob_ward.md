@@ -37,10 +37,15 @@ phantom_talisman:
     mob_ward:
       slot: offhand
       mobs: [PHANTOM]
+      worlds:
+        allow_everywhere: true
 ```
 
 ## Hinweise & Besonderheiten
 
+- **Citybuild:** Auf `citybuild`-Servern wirkt die Mechanic nur auf Plots, auf denen der Spieler Owner oder Trusted ist;
+  `worlds.allow_everywhere: true` hebt das auf ([Plotzugriff](../plot_access.md)).
+- **Mitspieler:** Phantome, die für andere Spieler in der Nähe spawnen, bleiben sichtbar, greifen den Träger aber nicht an.
 - **Schlaflosigkeit:** Der Zähler wird nicht zurückgesetzt. Wer das Item nach mehreren Nächten ohne Schlaf ablegt,
   bekommt wieder ganz normal Phantome.
 - **Nur Schutz, kein Verbot:** Der Träger kann geschützte Mobs weiterhin angreifen, ohne dass sie ihn treffen. Bei

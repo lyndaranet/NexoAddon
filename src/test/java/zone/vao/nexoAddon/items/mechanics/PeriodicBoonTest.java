@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -19,10 +20,12 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -203,6 +206,8 @@ class PeriodicBoonTest {
 
     @Test
     void messageAndSoundOnlyForAcceptedEffects() {
+        // Sound liest beim Initialisieren die Registry; ohne Stub hinge der Test an der Reihenfolge der Testklassen.
+        doAnswer(call -> mock(Sound.class)).when(Registry.SOUNDS).getOrThrow(any(Key.class));
         final var sound = mock(Sound.class);
         final var parsed = parse("interval_seconds", 30, "message", "Boon: {effect}");
         equip(EquipmentSlot.HAND, "a", new PeriodicBoonMechanic(parsed.slot(), parsed.intervalSeconds(),

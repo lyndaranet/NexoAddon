@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -37,12 +38,15 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
+import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.Test;
 import zone.vao.nexoAddon.NexoAddon;
 import zone.vao.nexoAddon.items.Mechanics;
 import zone.vao.nexoAddon.utils.ItemConfigUtil;
 import zone.vao.nexoAddon.utils.config.BlockLoaders;
+import zone.vao.nexoAddon.utils.config.CombatLoaders;
 import zone.vao.nexoAddon.utils.config.InfiniteLoaders;
+import zone.vao.nexoAddon.utils.config.InventoryLoaders;
 import zone.vao.nexoAddon.utils.config.ServerSettings;
 
 /** Optionaler Integrationstest gegen die echten Itemdateien, ohne einen Minecraft-Server zu starten. */
@@ -108,6 +112,11 @@ class ItemWorldBindingsAuditTest {
         final Path root = itemsRoot();
         final var registry = IncomingDamageListenerTest.EFFECT;
         doAnswer(call -> mock(Sound.class)).when(Registry.SOUNDS).getOrThrow(any(net.kyori.adventure.key.Key.class));
+        // InventoryType (portable_inventory) liest beim Laden die Menü-Registry.
+        doAnswer(call -> mock(org.bukkit.inventory.MenuType.Typed.class))
+            .when(Registry.MENU).getOrThrow(any(net.kyori.adventure.key.Key.class));
+        doAnswer(call -> effect(call.<NamespacedKey>getArgument(0).getKey()))
+            .when(Registry.EFFECT).get(any(NamespacedKey.class));
         final Sound sound = mock(Sound.class);
         when(Registry.SOUNDS.get(any(NamespacedKey.class))).thenReturn(sound);
         final org.bukkit.UnsafeValues unsafe = mock(org.bukkit.UnsafeValues.class);
@@ -169,6 +178,11 @@ class ItemWorldBindingsAuditTest {
                 final Predicate<Player> allowed = load(yaml.getConfigurationSection(id), id,
                     manifest.getString(id + ".mechanic"));
                 final String policy = manifest.getString(id + ".policy");
+                // Mockito merkt sich jeden Aufruf; ohne Leeren wächst die Laufzeit quadratisch mit der Liste.
+                clearInvocations(addon, player, world, plugins, plots, area, plot, location);
+                nexo.clearInvocations();
+                bukkit.clearInvocations();
+                positions.clearInvocations();
                 for (final String server : Set.of("citybuild", "citybuild-dev", "farming", "farming-dev",
                     "customfarmwelt-dev", "lobby", "rifts", "winter-quest")) {
                     when(addon.getServerSettings()).thenReturn(new ServerSettings(server));
@@ -193,11 +207,22 @@ class ItemWorldBindingsAuditTest {
         }
     }
 
+    /** Die Loader prüfen die Effektkategorie; unbekannte Namen bleiben wie auf dem Server unauflösbar. */
+    private static PotionEffectType effect(final String name) {
+        final boolean harmful = Set.of("slowness", "weakness").contains(name);
+        if (!harmful && !Set.of("regeneration", "absorption", "speed", "haste", "jump_boost").contains(name)) return null;
+        final PotionEffectType type = mock(PotionEffectType.class);
+        when(type.getEffectCategory()).thenReturn(
+            harmful ? PotionEffectType.Category.HARMFUL : PotionEffectType.Category.BENEFICIAL);
+        return type;
+    }
+
     private boolean expected(final String policy, final String server, final String world,
                              final String access, final boolean plotWorld) {
         final boolean plotAllowed = plotWorld && (access.equals("owner") || access.equals("trusted"));
         final boolean farm = FARMING.contains(server) && Set.of("world", "world_nether", "world_the_end", "customfarm").contains(world);
         return switch (policy) {
+            case "everywhere" -> true;
             case "farm_only" -> farm;
             case "outside_farm" -> !farm && (!CITYBUILD.contains(server) || plotAllowed);
             case "citybuild_plots" -> plotAllowed;
@@ -273,10 +298,66 @@ class ItemWorldBindingsAuditTest {
                 assertNotNull(mechanics.getBlockLocatorMechanic(), id);
                 return mechanics.getBlockLocatorMechanic().limits()::isAllowedFor;
             }
-            case "infinite" -> {
+            case "infinite", "infinite_food" -> {
                 InfiniteLoaders.loadInfiniteMechanic(item, mechanics);
                 assertNotNull(mechanics.getInfiniteMechanic(), id);
                 return mechanics.getInfiniteMechanic().limits()::isAllowedFor;
+            }
+            case "damage_guard" -> {
+                CombatLoaders.loadDamageGuardMechanic(item, mechanics);
+                assertNotNull(mechanics.getDamageGuardMechanic(), id);
+                return mechanics.getDamageGuardMechanic().limits()::isAllowedFor;
+            }
+            case "mob_ward" -> {
+                CombatLoaders.loadMobWardMechanic(item, mechanics);
+                assertNotNull(mechanics.getMobWardMechanic(), id);
+                return mechanics.getMobWardMechanic().limits()::isAllowedFor;
+            }
+            case "low_health_trigger" -> {
+                CombatLoaders.loadLowHealthTriggerMechanic(item, mechanics);
+                assertNotNull(mechanics.getLowHealthTriggerMechanic(), id);
+                return mechanics.getLowHealthTriggerMechanic().limits()::isAllowedFor;
+            }
+            case "periodic_boon" -> {
+                CombatLoaders.loadPeriodicBoonMechanic(item, mechanics);
+                assertNotNull(mechanics.getPeriodicBoonMechanic(), id);
+                return mechanics.getPeriodicBoonMechanic().limits()::isAllowedFor;
+            }
+            case "retaliation_pulse" -> {
+                CombatLoaders.loadRetaliationPulseMechanic(item, mechanics);
+                assertNotNull(mechanics.getRetaliationPulseMechanic(), id);
+                return mechanics.getRetaliationPulseMechanic().limits()::isAllowedFor;
+            }
+            case "totem" -> {
+                CombatLoaders.loadTotemMechanic(item, mechanics);
+                assertNotNull(mechanics.getTotemMechanic(), id);
+                return mechanics.getTotemMechanic().limits()::isAllowedFor;
+            }
+            case "material_counter" -> {
+                InventoryLoaders.loadMaterialCounterMechanic(item, mechanics);
+                assertNotNull(mechanics.getMaterialCounterMechanic(), id);
+                return mechanics.getMaterialCounterMechanic().limits()::isAllowedFor;
+            }
+            case "portable_inventory" -> {
+                InventoryLoaders.loadPortableInventoryMechanic(item, mechanics);
+                assertNotNull(mechanics.getPortableInventoryMechanic(), id);
+                return mechanics.getPortableInventoryMechanic().limits()::isAllowedFor;
+            }
+            case "durability_regen" -> {
+                // Item-Filter fragen Nexo zur Laufzeit ab und ändern nichts an den Welt-/Plotregeln.
+                item.set("Mechanics.durability_regen.whitelist", null);
+                item.set("Mechanics.durability_regen.blacklist", null);
+                InventoryLoaders.loadDurabilityRegenMechanic(item, mechanics);
+                assertNotNull(mechanics.getDurabilityRegenMechanic(), id);
+                return mechanics.getDurabilityRegenMechanic().limits()::isAllowedFor;
+            }
+            case "repair" -> {
+                final var method = ItemConfigUtil.class.getDeclaredMethod("loadRepairMechanic",
+                    ConfigurationSection.class, Mechanics.class);
+                method.setAccessible(true);
+                method.invoke(null, item, mechanics);
+                assertNotNull(mechanics.getRepair(), id);
+                return mechanics.getRepair().limits()::isAllowedFor;
             }
             default -> throw new AssertionError("Ungeprüfter Loader: " + key);
         }
